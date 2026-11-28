@@ -1139,3 +1139,65 @@ body {
     opacity: 1;
   }
 }
+
+/* ── Print Styles (PS-04 One-Page Impact Report) ───────── */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  .shell,
+  .main-area,
+  .page-content,
+  .investigate-page,
+  .results-tabs,
+  .tab-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    display: block !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .tab-bar,
+  .ps04-no-print {
+    display: none !important;
+  }
+
+  .ps04-impact-report-printable {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 8px !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  .ps04-impact-report-printable * {
+    color: #111111 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .ps04-impact-report-printable .ps04-report-card {
+    background: #f8fafc !important;
+    padding: 6px 8px !important;
+    break-inside: avoid;
+  }
+
+  .ps04-impact-report-printable .risk-badge {
+    background: #f1f5f9 !important;
+    border: 1px solid #94a3b8 !important;
+    padding: 1px 5px !important;
+    font-size: 9px !important;
+  }
+}

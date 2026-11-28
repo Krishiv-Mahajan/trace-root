@@ -51,6 +51,22 @@ cargo run --locked -p wb-core-engine --features ps04-xlsx --bin ps04-export -- d
 
 The ignored `out/` directory receives one JSON array per change and `impacts.csv` with `change_id` on every row. CSV stores `path` as a JSON array string and leaves `confidence` blank when JSON reports `null`.
 
+### Running the PS-04 Local Demo UI
+To explore the 36 practice changes and topology graph interactively without requiring PostgreSQL or Kubernetes:
+
+```bash
+# Terminal 1 — Rust Core gRPC server (port 50051)
+cargo build -p wb-core-server && ./target/debug/wb-core-server
+
+# Terminal 2 — Go Platform API (port 8080)
+go run ./cmd/wb --api-port=8080 --health-port=8081 --core-engine-addr=127.0.0.1:50051
+
+# Terminal 3 — React/Vite frontend (port 3000)
+cd web && npm install && npm run dev
+```
+
+Open `http://localhost:3000` and select **PS-04 Demo** in the left sidebar. See [PS-04 36-Change Benchmark](docs/ps04-36-change-benchmark.md) and [PS-04 Benchmark Harness](scripts/PS04_BENCHMARK_README.md) for reproducible evaluation details.
+
 ## 1. Project Introduction
 
 ### The Problem
@@ -352,6 +368,74 @@ Contributions, bug reports, and pull requests are welcome. Please read our [Cont
 3. Verify all tests pass with `./scripts/test.sh`.
 4. Open a GitHub Pull Request with a clear explanation of changes.
 
+#### Component Contribution Map
+| Area / Component | Responsibility | Where to Look |
+| :--- | :--- | :--- |
+| **Core Graph & Impact Engine** | Resource/edge models, BFS traversal, propagation policy, `AnswerEngine` | [`core-engine/src/`](core-engine/src/) (`graph.rs`, `traversal.rs`, `impact.rs`, `answer.rs`) |
+| **Analysis Intelligence** | Deterministic risk, confidence, explanation, recommendations, assembly | [`core-engine/src/`](core-engine/src/) (`risk.rs`, `confidence.rs`, `explain.rs`, `recommendations.rs`, `output.rs`) |
+| **PS-04 Workbook Engine** | XLSX loader, R1–R6 `ImpactGraph`, telemetry matching, critical path, export | [`core-engine/src/ps04/`](core-engine/src/ps04/) & [`core-engine/tests/ps04_*.rs`](core-engine/tests/) |
+| **gRPC Transport & Protobuf** | `wb.core.v1` contract and Rust/Go serialization adapters | [`proto/wb/core/v1/core.proto`](proto/wb/core/v1/core.proto), [`core-engine-server/src/`](core-engine-server/src/) |
+| **Go Control Plane & Collectors** | REST API, CSRF/rate-limit middleware, K8s collector, PostgreSQL state | [`cmd/wb/`](cmd/wb/), [`internal/api/`](internal/api/), [`internal/collector/k8s/`](internal/collector/k8s/), [`internal/state/`](internal/state/) |
+| **React Dashboard** | Actionable Investigate workflow, PS-04 Demo UI, topology graphs | [`web/src/components/`](web/src/components/), [`web/src/api/client.ts`](web/src/api/client.ts) |
+| **Benchmarks & Docs** | 36-scenario PS-04 API benchmark, contracts, setup & architecture docs | [`scripts/ps04_benchmark.py`](scripts/ps04_benchmark.py), [`docs/`](docs/) |
+
+### Reuse & Extensibility
+- **Custom PS-04 Workbooks**: Point `WB_PS04_WORKBOOK_PATH` at any `.xlsx` matching the [PS-04 Contract](docs/contract.md) sheet headers (`Components`, `Dependencies`, `Telemetry`, `Changes`, `Rules`), or run `ps04-export` offline.
+- **Discovery & Propagation Rules**: New observation-to-edge rules can implement `DiscoveryRule` in [`core-engine/src/discovery.rs`](core-engine/src/discovery.rs); runtime propagation kinds are governed by `propagates_impact` in [`core-engine/src/impact.rs`](core-engine/src/impact.rs).
+- **Offline Topology Diff & Candidate Inference**: `ps04::diff::compare_datasets` and `WorkbookData::inferred_links` exist in [`core-engine/src/ps04/`](core-engine/src/ps04/) as library utilities for offline inspection (not wired into production impact traversal).
+
+### Future Source Adapters (Conceptual)
+> [!NOTE]
+> The PS-04 path currently implements **only** the Excel workbook source (`data/PS04_Before_It_Breaks.xlsx` / `.xlsx` files). The adapter pattern below describes a planned conceptual boundary and is **not** yet implemented as a multi-source plugin layer.
+
+- **Why Source Adapters Are Needed**: Today, the PS-04 loader reads `.xlsx` sheets directly into workbook-backed structures. Introducing a source-adapter boundary would allow WhatBreaks to ingest dependency inventories from other systems without coupling the core impact-analysis engine to source-specific schemas, file formats, or transport protocols.
+- **Conceptual Adapter Boundary**: An adapter sits between an external data source and the core engine. Its contract is to read raw source records and emit a canonical, normalized graph representation (components/nodes, directed dependency edges with contract/strength/evidence metadata, optional telemetry, and proposed changes) ready for traversal.
+- **Data Flow**:
+  ```text
+  external source → source adapter → canonical/normalized graph representation → core impact engine → impact results
+  ```
+- **Adapter Responsibilities**:
+  - **Extraction**: Read records from the source format or endpoint (e.g., file rows, JSON payloads, or query results).
+  - **Mapping**: Translate source-specific fields into WhatBreaks' canonical component, dependency, telemetry, and change fields.
+  - **Normalization**: Standardize identifiers, trim whitespace, and map domain/strength/evidence values to canonical enumerations.
+  - **Validation**: Verify required fields, referential integrity (e.g., edges referencing known components), and schema expectations before analysis.
+  - **Handling Invalid or Incomplete Data**: Reject malformed required records deterministically, surface non-fatal data-quality warnings (mirroring the current PS-04 warnings model), and preserve unknown/missing strength or evidence so the engine classifies uncertainty honestly rather than fabricating links.
+- **Hypothetical Future Examples** *(not implemented)*:
+  - **CSV / JSON Adapter**: Map exported architecture spreadsheets, CMDB dumps, or IaC dependency JSON into canonical components and edges.
+  - **REST / GraphQL API Adapter**: Pull service-catalog and ownership metadata from platforms such as Backstage or internal service registries.
+  - **Database / Graph Store Adapter**: Query relational CMDB tables or existing graph databases to materialize a point-in-time snapshot for impact simulation.
+- **Keeping the Engine Source-Agnostic**: Because the core impact engine (`ImpactGraph` and the R1–R6 traversal/risk rules) operates solely on the normalized in-memory graph representation, adding a new source in the future only requires implementing a new adapter that targets that canonical model—leaving traversal, risk classification, path selection, and UI reporting unchanged.
+
+### Future CLI (Conceptual)
+> [!NOTE]
+> The unified `whatbreaks` CLI shown below is **conceptual and not currently implemented**; these commands are illustrative only and cannot be executed. Today, WhatBreaks provides the Excel workbook-backed `ps04-export` binary for offline batch export and the local API/UI for interactive simulation.
+
+- **Why a CLI Could Be Useful**: A dedicated CLI would support repeatable terminal-based impact analysis, shell scripting, CI/CD checks, and faster pre-change verification without opening the browser UI.
+- **Hypothetical Example Commands** *(not implemented)*:
+  ```bash
+  # Analyze a single proposed change from the current Excel workbook source
+  whatbreaks analyze --source data/PS04_Before_It_Breaks.xlsx --change CH013
+
+  # Analyze multiple changes in one run
+  whatbreaks analyze --source data/PS04_Before_It_Breaks.xlsx --changes CH009,CH013
+
+  # Export structured impact results to JSON
+  whatbreaks analyze --source data/PS04_Before_It_Breaks.xlsx --change CH013 --format json --out impact-report.json
+
+  # Specify an alternative input source (requires a future source adapter)
+  whatbreaks analyze --source ./topology.json --component S006 --change-type Unavailable
+  ```
+- **Possible Output**: A CLI run would return a concise summary of risk classification (`High`, `Degraded`, `Uncertain`), affected direct and indirect components, dependency paths and hop counts, impacted domain breakdown, pre-change test recommendations, and any data-quality warnings or analysis limitations.
+- **Automation Use Cases**:
+  - **CI/CD Pull-Request Checks**: Run deterministic blast-radius checks when service manifests or dependency inventories change.
+  - **Pre-Deployment Gates**: Surface High-risk downstream exposures and required validation steps before rollout.
+  - **Release Pipelines & Local Workflows**: Script repeatable comparisons or archive JSON impact snapshots alongside release artifacts.
+
+### Credits & Acknowledgements
+- **Contributors**: [Aaradhy Chinche](https://github.com/aaradhychinche-alt) and [Krishiv Mahajan](https://github.com/Krishiv-Mahajan).
+- **Problem Context**: Built for **INNOVEDAM 2026 — Problem Statement PS-04 (*Before It Breaks*)**.
+- **Core Open-Source Ecosystem**: Powered by Rust (`tonic`, `prost`, `calamine`, `serde`), Go (`net/http`, `pgx`, `google.golang.org/grpc`), PostgreSQL, and React + TypeScript + Vite (`lucide-react`).
+
 ### License
 WhatBreaks is open-source software licensed under the [MIT License](LICENSE). Copyright &copy; 2026 Aaradhy Chinche. See the [LICENSE](LICENSE) file for the full license text.
 
@@ -362,6 +446,9 @@ WhatBreaks is open-source software licensed under the [MIT License](LICENSE). Co
 Detailed documentation is available in the [`docs/`](docs/) directory:
 
 - [System Architecture & Data Flow](docs/architecture.md)
+- [Per-Component Output Contracts](docs/component-output-contracts.md)
+- [PS-04 Impact Contract](docs/contract.md)
+- [PS-04 36-Change Benchmark](docs/ps04-36-change-benchmark.md)
 - [Installation & Quick Start](docs/installation.md)
 - [Kubernetes Setup & RBAC](docs/kubernetes-setup.md)
 - [Configuration Reference](docs/configuration.md)

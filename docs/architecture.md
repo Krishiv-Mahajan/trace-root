@@ -206,3 +206,13 @@ WhatBreaks enforces strict multi-tenancy and data hygiene safeguards:
    Before materializing a graph or evaluating impact, the system verifies that the workspace contains no ambiguous or legacy identities lacking cluster qualification. If legacy records exist, queries are halted with HTTP `422 Unprocessable Entity` until administrative recovery is executed.
 4. **Administrative Recovery (`internal/state/recovery.go`)**:
    Provides an audited, transactional workflow (`POST /api/v1/system/recover`) to archive legacy state, wipe un-prefixed records, and trigger fresh, cluster-qualified discovery sweeps.
+
+---
+
+## 7. Isolated PS-04 Workbook Simulation Path
+
+Alongside the production Kubernetes pipeline above, WhatBreaks includes an isolated **PS-04 Workbook Simulation** path (`core-engine/src/ps04/`, `core-engine-server/src/ps04_service.rs`, `internal/api/ps04.go`, `web/src/components/Ps04DemoPage.tsx`):
+
+- Loads `WB_PS04_WORKBOOK_PATH` (default `data/PS04_Before_It_Breaks.xlsx`) via `load_workbook`.
+- Evaluates PS-04 rules R1–R6 using `ps04::ImpactGraph`, enriches path edges with `TelemetryEvidence` and `select_critical_path`, and exposes `GET /api/v1/ps04/dataset` and `POST /api/v1/ps04/analyze`.
+- Kept strictly separate from `AnswerEngine` and production traversal semantics. See [PS-04 Impact Contract](./contract.md) and [Per-Component Output Contracts](./component-output-contracts.md) for exact schemas and guarantees.

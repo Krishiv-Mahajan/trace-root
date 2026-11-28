@@ -87,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <NavIcon size={17} />
           </div>
           <div className="sidebar-logo-text">
-            <span className="sidebar-logo-name">WhatBreaks</span>
+            <span className="sidebar-logo-name">Trace root</span>
             <span className="sidebar-logo-sub">Impact Analysis</span>
           </div>
           {onClose && (

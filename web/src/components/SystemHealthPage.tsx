@@ -262,7 +262,7 @@ export const SystemHealthPage: React.FC<SystemHealthPageProps> = ({ workspaceId 
     if (!diagnosticResult) return;
 
     const reportLines = [
-      `# WhatBreaks Diagnostics Report`,
+      `# Trace root Diagnostics Report`,
       `Component: ${(diagnosticResult.component || "").toUpperCase()}`,
       `Status: ${(diagnosticResult.status || "").toUpperCase()}`,
       `Timestamp: ${diagnosticResult.timestamp || new Date().toISOString()}`,
@@ -795,7 +795,7 @@ export const SystemHealthPage: React.FC<SystemHealthPageProps> = ({ workspaceId 
                         lineHeight: 1.5,
                       }}
                     >
-                      🛡 <strong>Safe Invariant:</strong> WhatBreaks Discovery maintains strict read-only observation. Credentials, kubeconfig contexts, and Kubernetes workloads are never automatically altered.
+                      🛡 <strong>Safe Invariant:</strong> Trace root Discovery maintains strict read-only observation. Credentials, kubeconfig contexts, and Kubernetes workloads are never automatically altered.
                     </div>
                   </div>
                 )}

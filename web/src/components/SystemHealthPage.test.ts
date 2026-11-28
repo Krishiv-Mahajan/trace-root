@@ -57,7 +57,7 @@ test("Priority 1: Sanitized diagnostic reports never leak credentials or secret 
   };
 
   const report = [
-    `# WhatBreaks Diagnostics Report`,
+    `# Trace root Diagnostics Report`,
     `Component: ${mockDiagnostic.component.toUpperCase()}`,
     `Status: ${mockDiagnostic.status.toUpperCase()}`,
     ...mockDiagnostic.steps.map((s) => `- [${s.status.toUpperCase()}] ${s.name}: ${s.message}`),

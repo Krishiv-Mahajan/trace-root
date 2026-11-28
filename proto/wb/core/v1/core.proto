@@ -369,6 +369,228 @@ message AnalyzeImpactResponse {
   ChangeAssessment change_assessment = 8;
   AnalysisCompleteness completeness = 9;
   repeated DiagnosticItem diagnostics = 10;
+
+  // Assembled deterministic intelligence (risk, confidence, explanation, recommendations, warnings).
+  AnalysisIntelligence intelligence = 11;
+}
+
+// ---------------------------------------------------------------------------
+// Analysis Intelligence Messages
+//
+// Assembled deterministic risk, confidence, explanation, and recommendation outputs.
+// ---------------------------------------------------------------------------
+
+enum OutputStatus {
+  OUTPUT_STATUS_UNSPECIFIED = 0;
+  OUTPUT_STATUS_COMPLETE = 1;
+  OUTPUT_STATUS_PARTIAL = 2;
+  OUTPUT_STATUS_DEGRADED = 3;
+}
+
+enum RiskLevel {
+  RISK_LEVEL_UNSPECIFIED = 0;
+  RISK_LEVEL_LOW = 1;
+  RISK_LEVEL_MEDIUM = 2;
+  RISK_LEVEL_HIGH = 3;
+  RISK_LEVEL_CRITICAL = 4;
+}
+
+enum ConfidenceLevel {
+  CONFIDENCE_LEVEL_UNSPECIFIED = 0;
+  CONFIDENCE_LEVEL_LOW = 1;
+  CONFIDENCE_LEVEL_MEDIUM = 2;
+  CONFIDENCE_LEVEL_HIGH = 3;
+}
+
+enum ReasonCategory {
+  REASON_CATEGORY_UNSPECIFIED = 0;
+  REASON_CATEGORY_EXPOSURE = 1;
+  REASON_CATEGORY_PROPAGATION = 2;
+  REASON_CATEGORY_RELATIONSHIP = 3;
+  REASON_CATEGORY_EVIDENCE = 4;
+  REASON_CATEGORY_UNCERTAINTY = 5;
+  REASON_CATEGORY_LIMITATION = 6;
+}
+
+enum RecommendationPriority {
+  RECOMMENDATION_PRIORITY_UNSPECIFIED = 0;
+  RECOMMENDATION_PRIORITY_LOW = 1;
+  RECOMMENDATION_PRIORITY_MEDIUM = 2;
+  RECOMMENDATION_PRIORITY_HIGH = 3;
+  RECOMMENDATION_PRIORITY_CRITICAL = 4;
+}
+
+enum RecommendationCategory {
+  RECOMMENDATION_CATEGORY_UNSPECIFIED = 0;
+  RECOMMENDATION_CATEGORY_VALIDATION = 1;
+  RECOMMENDATION_CATEGORY_MONITORING = 2;
+  RECOMMENDATION_CATEGORY_ISOLATION = 3;
+  RECOMMENDATION_CATEGORY_ROLLBACK = 4;
+  RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW = 5;
+  RECOMMENDATION_CATEGORY_TESTING = 6;
+  RECOMMENDATION_CATEGORY_INVESTIGATION = 7;
+}
+
+message AnalysisMetadata {
+  string engine_name = 1;
+  string engine_version = 2;
+  string schema_version = 3;
+}
+
+message OutputSummary {
+  ResourceIdentity target = 1;
+  OutputStatus status = 2;
+  uint32 impacted_count = 3;
+  uint32 direct_count = 4;
+  uint32 indirect_count = 5;
+  uint32 max_depth = 6;
+  RiskLevel risk_level = 7;
+  uint32 risk_score = 8;
+  ConfidenceLevel confidence_level = 9;
+  uint32 confidence_score = 10;
+  uint32 recommendation_count = 11;
+  uint32 warning_count = 12;
+}
+
+message AssemblyWarning {
+  string code = 1;
+  string message = 2;
+}
+
+message RiskFactor {
+  string rule_id = 1;
+  uint32 points = 2;
+  string description = 3;
+}
+
+message ComponentRisk {
+  ResourceIdentity resource = 1;
+  uint32 depth = 2;
+  string impact_type = 3;
+  uint32 score = 4;
+  RiskLevel level = 5;
+  repeated RiskFactor factors = 6;
+}
+
+message BlastRadiusRisk {
+  ResourceIdentity target = 1;
+  uint32 score = 2;
+  RiskLevel level = 3;
+  repeated RiskFactor summary_factors = 4;
+  repeated ComponentRisk components = 5;
+}
+
+message ConfidenceFactor {
+  string rule_id = 1;
+  int32 delta = 2;
+  string description = 3;
+}
+
+message AnalysisConfidence {
+  ResourceIdentity target = 1;
+  uint32 score = 2;
+  ConfidenceLevel level = 3;
+  string summary = 4;
+  repeated ConfidenceFactor factors = 5;
+}
+
+message ExplanationReason {
+  string rule_id = 1;
+  ReasonCategory category = 2;
+  string text = 3;
+}
+
+message EvidenceReference {
+  string id = 1;
+  bool resolved = 2;
+  optional string provider = 3;
+  optional string collector = 4;
+  optional string observation_type = 5;
+  optional string observed_at = 6;
+}
+
+message RelationshipExplanation {
+  ResourceIdentity source = 1;
+  ResourceIdentity target = 2;
+  string kind = 3;
+  string category = 4;
+  string state = 5;
+  string description = 6;
+  repeated string evidence_ids = 7;
+}
+
+message PropagationExplanation {
+  uint32 depth = 1;
+  repeated ResourceIdentity chain = 2;
+  repeated RelationshipExplanation relationships = 3;
+  repeated EvidenceReference evidence_references = 4;
+  string summary = 5;
+}
+
+message ComponentExplanation {
+  ResourceIdentity resource = 1;
+  string impact_type = 2;
+  uint32 depth = 3;
+  string summary = 4;
+  repeated ExplanationReason reasons = 5;
+  repeated PropagationExplanation paths = 6;
+  repeated RelationshipExplanation relationships = 7;
+  repeated EvidenceReference evidence_references = 8;
+}
+
+message UncertaintyItem {
+  string rule_id = 1;
+  string source = 2;
+  string message = 3;
+}
+
+message ImpactExplanation {
+  ResourceIdentity target = 1;
+  optional string change_type = 2;
+  string overall_summary = 3;
+  repeated ComponentExplanation components = 4;
+  repeated PropagationExplanation propagations = 5;
+  repeated EvidenceReference supporting_evidence = 6;
+  repeated UncertaintyItem uncertainties_and_limitations = 7;
+}
+
+message RecommendationTrigger {
+  string source = 1;
+  string fact = 2;
+}
+
+message RecommendationEvidence {
+  repeated string evidence_ids = 1;
+  repeated string rule_references = 2;
+}
+
+message EngineeringRecommendation {
+  string rule_id = 1;
+  RecommendationCategory category = 2;
+  RecommendationPriority priority = 3;
+  string title = 4;
+  string action = 5;
+  repeated RecommendationTrigger triggers = 6;
+  repeated ResourceIdentity affected_components = 7;
+  RecommendationEvidence references = 8;
+  optional string uncertainty_note = 9;
+}
+
+message RecommendationSet {
+  ResourceIdentity target = 1;
+  string summary = 2;
+  repeated EngineeringRecommendation recommendations = 3;
+}
+
+message AnalysisIntelligence {
+  AnalysisMetadata metadata = 1;
+  OutputStatus status = 2;
+  OutputSummary summary = 3;
+  BlastRadiusRisk risk = 4;
+  AnalysisConfidence confidence = 5;
+  ImpactExplanation explanation = 6;
+  RecommendationSet recommendations = 7;
+  repeated AssemblyWarning warnings = 8;
 }
 
 // ---------------------------------------------------------------------------

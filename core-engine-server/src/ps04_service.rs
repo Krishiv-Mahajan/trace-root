@@ -3,7 +3,7 @@
 //! Delegates all ingestion, traversal, telemetry matching, critical path, and
 //! diagnostics directly to `wb_core_engine::ps04`.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -12,8 +12,8 @@ use wb_core_engine::ps04::critical_path::select_critical_path;
 use wb_core_engine::ps04::diagnostics::WarningKind;
 use wb_core_engine::ps04::telemetry::TelemetryEvidence;
 use wb_core_engine::ps04::{
-    load_workbook, Change, ChangeType, Component, ContractType, Dependency, Evidence, ImpactGraph,
-    Risk, Strength, WorkbookData,
+    load_workbook, Change, ChangeType, Component, ContractType, Dependency, Evidence, Exposure,
+    ImpactGraph, Observation, Risk, Strength, WorkbookData,
 };
 use wb_core_proto::core_v1::ps04_service_server::Ps04Service;
 use wb_core_proto::core_v1::{
@@ -322,6 +322,11 @@ impl Ps04Service for Ps04ServiceImpl {
                 "Dataset contains {no_tel_count} declared dependency edge(s) with no matching telemetry observations."
             ));
         }
+        limitations.extend(summarize_scenario_telemetry(
+            wb,
+            &raw_exposures,
+            &telemetry_ev,
+        ));
 
         let summary = Ps04AnalyzeSummary {
             total_exposed: direct_count + indirect_count,
@@ -460,6 +465,104 @@ fn change_to_proto(c: &Change) -> Ps04Change {
         description: c.description.clone().unwrap_or_default(),
         urgency: c.urgency.clone().unwrap_or_default(),
     }
+}
+
+fn summarize_scenario_telemetry(
+    wb: &WorkbookData,
+    raw_exposures: &[Exposure],
+    telemetry_ev: &TelemetryEvidence<'_>,
+) -> Vec<String> {
+    let path_edges: BTreeSet<&str> = raw_exposures
+        .iter()
+        .flat_map(|e| e.path.iter().map(String::as_str))
+        .collect();
+    if path_edges.is_empty() {
+        return Vec::new();
+    }
+
+    let obs_by_row: HashMap<usize, &Observation> =
+        wb.telemetry.iter().map(|o| (o.source_row, o)).collect();
+
+    let mut covered_edges = 0usize;
+    let mut matched_rows: BTreeSet<usize> = BTreeSet::new();
+    for edge_id in &path_edges {
+        if let Some(edge_tel) = telemetry_ev.for_edge(edge_id) {
+            covered_edges += 1;
+            for &row in &edge_tel.source_rows {
+                matched_rows.insert(row);
+            }
+        }
+    }
+
+    let total_edges = path_edges.len();
+    let missing_edges = total_edges - covered_edges;
+    let obs_count = matched_rows.len();
+
+    let mut out = vec![format!(
+        "Telemetry coverage on analyzed paths: {covered_edges}/{total_edges} unique edge(s) corroborated by {obs_count} observation(s); {missing_edges} edge(s) have no matching telemetry."
+    )];
+
+    if obs_count == 0 {
+        return out;
+    }
+
+    let mut total_calls: u64 = 0;
+    let mut calls_present = 0usize;
+    let mut status_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut min_latency: Option<u32> = None;
+    let mut max_latency: Option<u32> = None;
+    let mut incomplete_rows = 0usize;
+
+    for row in matched_rows {
+        if let Some(obs) = obs_by_row.get(&row) {
+            if obs.timestamp.is_none()
+                || obs.calls.is_none()
+                || obs.status.is_none()
+                || obs.latency_ms.is_none()
+            {
+                incomplete_rows += 1;
+            }
+            if let Some(c) = obs.calls {
+                total_calls += u64::from(c);
+                calls_present += 1;
+            }
+            if let Some(s) = obs.status.as_deref() {
+                *status_counts.entry(s).or_insert(0) += 1;
+            }
+            if let Some(lat) = obs.latency_ms {
+                min_latency = Some(min_latency.map_or(lat, |m| m.min(lat)));
+                max_latency = Some(max_latency.map_or(lat, |m| m.max(lat)));
+            }
+        }
+    }
+
+    let mut parts = Vec::new();
+    if calls_present > 0 {
+        parts.push(format!("{total_calls} total calls"));
+    }
+    if !status_counts.is_empty() {
+        let statuses: Vec<String> = status_counts
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect();
+        parts.push(format!("status counts [{}]", statuses.join(", ")));
+    }
+    if let (Some(min_l), Some(max_l)) = (min_latency, max_latency) {
+        parts.push(format!("latency {min_l}–{max_l} ms"));
+    }
+    if !parts.is_empty() {
+        out.push(format!(
+            "Observed path telemetry (simulated dataset, not outage probability): {}.",
+            parts.join("; ")
+        ));
+    }
+    if incomplete_rows > 0 {
+        out.push(format!(
+            "Path telemetry quality: {incomplete_rows} observation(s) on analyzed paths have blank timestamp, calls, status, or latency_ms fields."
+        ));
+    }
+
+    out
 }
 
 fn rule_to_proto(r: &wb_core_engine::ps04::Rule) -> Ps04Rule {
@@ -675,5 +778,84 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(bad_type.code(), tonic::Code::InvalidArgument);
+    }
+
+    #[tokio::test]
+    async fn test_telemetry_coverage_and_metrics_on_analyzed_paths() {
+        let svc = Ps04ServiceImpl::from_workbook("mem://test.xlsx", sample_workbook());
+        let res = svc
+            .analyze_change(Request::new(AnalyzePs04ChangeRequest {
+                change_id: "CH001".into(),
+                component_id: String::new(),
+                change_type: String::new(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+
+        assert!(
+            res.limitations.iter().any(|l| l.contains(
+                "Telemetry coverage on analyzed paths: 1/2 unique edge(s) corroborated by 1 observation(s); 1 edge(s) have no matching telemetry."
+            )),
+            "limitations were: {:?}",
+            res.limitations
+        );
+        assert!(
+            res.limitations.iter().any(|l| l.contains(
+                "Observed path telemetry (simulated dataset, not outage probability): 120 total calls; status counts [OK=1]; latency 12–12 ms."
+            )),
+            "limitations were: {:?}",
+            res.limitations
+        );
+    }
+
+    #[tokio::test]
+    async fn test_telemetry_missing_fields_and_zero_exposure() {
+        let mut wb = sample_workbook();
+        wb.telemetry.push(Observation {
+            observation_id: "O2".into(),
+            edge_id: Some("L001".into()),
+            source_row: 3,
+            timestamp: None,
+            consumer_id: "S002".into(),
+            provider_id: "S001".into(),
+            calls: None,
+            status: Some("Timeout".into()),
+            latency_ms: None,
+        });
+        let svc = Ps04ServiceImpl::from_workbook("mem://test.xlsx", wb);
+
+        let res = svc
+            .analyze_change(Request::new(AnalyzePs04ChangeRequest {
+                change_id: "CH001".into(),
+                component_id: String::new(),
+                change_type: String::new(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert!(res
+            .limitations
+            .iter()
+            .any(|l| l.contains("status counts [OK=1, Timeout=1]")));
+        assert!(res
+            .limitations
+            .iter()
+            .any(|l| l.contains("Path telemetry quality: 1 observation(s)")));
+
+        // Zero-exposure scenario should not emit path-telemetry coverage
+        let zero = svc
+            .analyze_change(Request::new(AnalyzePs04ChangeRequest {
+                change_id: "CH003".into(),
+                component_id: String::new(),
+                change_type: String::new(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert!(!zero
+            .limitations
+            .iter()
+            .any(|l| l.contains("Telemetry coverage on analyzed paths")));
     }
 }

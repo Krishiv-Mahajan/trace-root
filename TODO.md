@@ -65,7 +65,7 @@ Our assumptions in the README specify `Schema incompatible → Data`, `High > De
 | [ ] Summarize blast radius by risk and domain. | P2 (teammate) | `ps04-demo/src/output.rs`, `web/src/ps04/` | Deferred |
 | [ ] Rank mitigation options with an explicit rationale. | P2 (teammate) | `ps04-demo/src/recommendation.rs`, `web/src/ps04/` | Deferred |
 | [ ] Identify a critical impact path and explain its selection. | P1 | `core-engine/src/ps04/impact.rs` | Deferred |
-| [ ] Surface data-quality warnings for missing, conflicting, or unresolved information. | P1 | `core-engine/src/ps04/xlsx.rs`, `core-engine/src/ps04/diagnostics.rs` | Deferred |
+| [x] Surface data-quality warnings for missing, conflicting, or unresolved information. | P1 | `core-engine/src/ps04/diagnostics.rs`, `core-engine/src/ps04/telemetry.rs`, `core-engine/tests/ps04_diagnostics.rs` | Engine warnings with workbook record IDs and telemetry row references |
 | [ ] Generate a one-page change impact report. | P2 (teammate) | `ps04-demo/src/report.rs`, `web/src/ps04/` | Deferred |
 | [ ] Compare two proposed changes side by side. | P2 (teammate) | `web/src/ps04/` | Deferred |
 

@@ -33,6 +33,7 @@ pub mod graph;
 pub mod history;
 pub mod impact;
 pub mod provenance;
+pub mod recommendations;
 pub mod relationship;
 pub mod resource;
 pub mod risk;

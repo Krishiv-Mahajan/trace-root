@@ -185,38 +185,14 @@ impl ProposedChange {
         self
     }
 
-    /// Evaluates whether this change type propagates across a given relationship kind.
-    ///
-    /// Propagation Policy (v1):
-    /// - DELETE: propagates across DEPENDS_ON, CALLS, READS_FROM, WRITES_TO.
-    /// - UPDATE: propagates across DEPENDS_ON, CALLS, READS_FROM, WRITES_TO (up to max depth 1).
-    /// - SCALE: propagates ONLY across CALLS (runtime network/invocation traffic). Suppresses declarative DEPENDS_ON.
-    /// - REPLACE: propagates across DEPENDS_ON, CALLS, READS_FROM, WRITES_TO (up to max depth 1).
-    ///
-    /// Non-propagating boundary kinds (OWNS, RUNS_ON, AUTHORIZES) are NEVER traversed for any change.
+    /// All supported changes can expose runtime and declared consumers.
     pub fn propagates(&self, kind: &RelationshipKind) -> bool {
-        match self.change_type {
-            ChangeType::Delete => propagates_impact(kind),
-            ChangeType::Update => propagates_impact(kind),
-            ChangeType::Scale => matches!(kind.as_str(), "CALLS"),
-            ChangeType::Replace => propagates_impact(kind),
-        }
+        propagates_impact(kind)
     }
 
-    /// Returns the effective maximum traversal depth under this change policy.
-    ///
-    /// Traversal Depth Policy (v1):
-    /// - DELETE: Full requested depth (multi-hop transitive blast radius).
-    /// - UPDATE: Restricted to depth 1 (direct dependents only; indirect propagation suppressed without key-level semantic diffs).
-    /// - SCALE: Restricted to depth 1 (direct callers only).
-    /// - REPLACE: Restricted to depth 1 (transient rollover window affecting direct connections only).
+    /// Honor the caller's depth limit for every change type.
     pub fn effective_max_depth(&self, requested_depth: usize) -> usize {
-        match self.change_type {
-            ChangeType::Delete => requested_depth,
-            ChangeType::Update => requested_depth.min(1),
-            ChangeType::Scale => requested_depth.min(1),
-            ChangeType::Replace => requested_depth.min(1),
-        }
+        requested_depth
     }
 
     /// Factual explanation of why a resource is impacted at a specific depth and relationship kind.
@@ -271,9 +247,7 @@ impl ProposedChange {
                     }
                     Some(k) => format!("Direct connection via {}: {}", k, consequence),
                     None => {
-                        if self.change_type == ChangeType::Scale {
-                            format!("Direct runtime caller via {}: {}", kind_str, consequence)
-                        } else if self.change_type == ChangeType::Replace {
+                        if self.change_type == ChangeType::Replace {
                             format!("Direct connection via {}: {}", kind_str, consequence)
                         } else {
                             format!("Direct dependent via {}: {}", kind_str, consequence)
@@ -297,9 +271,7 @@ impl ProposedChange {
                         format!("Direct outgoing connection via {}: {}", k, consequence)
                     }
                     None => {
-                        if self.change_type == ChangeType::Scale {
-                            format!("Direct runtime callee via {}: {}", kind_str, consequence)
-                        } else if self.change_type == ChangeType::Replace {
+                        if self.change_type == ChangeType::Replace {
                             format!("Direct connection via {}: {}", kind_str, consequence)
                         } else {
                             format!("Direct dependency via {}: {}", kind_str, consequence)
@@ -310,24 +282,14 @@ impl ProposedChange {
         } else {
             match direction {
                 TraversalDirection::Incoming => {
-                    if self.change_type == ChangeType::Scale {
-                        format!(
-                            "Indirect runtime caller at depth {}: {}",
-                            depth, consequence
-                        )
-                    } else if self.change_type == ChangeType::Replace {
+                    if self.change_type == ChangeType::Replace {
                         format!("Indirect connection at depth {}: {}", depth, consequence)
                     } else {
                         format!("Indirect dependent at depth {}: {}", depth, consequence)
                     }
                 }
                 TraversalDirection::Outgoing => {
-                    if self.change_type == ChangeType::Scale {
-                        format!(
-                            "Indirect runtime callee at depth {}: {}",
-                            depth, consequence
-                        )
-                    } else if self.change_type == ChangeType::Replace {
+                    if self.change_type == ChangeType::Replace {
                         format!("Indirect connection at depth {}: {}", depth, consequence)
                     } else {
                         format!("Indirect dependency at depth {}: {}", depth, consequence)
@@ -351,15 +313,15 @@ impl ProposedChange {
             ],
             ChangeType::Update => vec![
                 "Target update modifies configuration or schema; direct consumers may require reconciliation or restart.".to_string(),
-                "Transitive multi-hop propagation is suppressed in v1 due to absence of field-level change diffs.".to_string(),
+                "Indirect dependents may be exposed through changes to the behavior of direct consumers.".to_string(),
             ],
             ChangeType::Scale => vec![
                 "Target scale event alters runtime throughput and concurrency without altering resource interface contracts.".to_string(),
-                "Only direct runtime CALLS edges are affected; static configuration dependencies remain intact.".to_string(),
+                "Capacity effects may travel through runtime and declared dependency chains.".to_string(),
             ],
             ChangeType::Replace => vec![
                 "Target replacement implies temporary disruption during teardown and recreation of the resource instance.".to_string(),
-                "Interface identity is preserved post-rollover; long-term multi-hop cascade is not assumed.".to_string(),
+                "Dependents may be exposed to transient disruption along the dependency chain.".to_string(),
             ],
         }
     }
@@ -373,15 +335,15 @@ impl ProposedChange {
             ],
             ChangeType::Update => vec![
                 "Does not perform schema or key-level diffing of the updated resource content.".to_string(),
-                "Multi-hop propagation beyond depth 1 is not modeled in v1 without semantic change payloads.".to_string(),
+                "Topology alone does not establish which downstream behavior will change.".to_string(),
             ],
             ChangeType::Scale => vec![
                 "Does not evaluate pod replica counts, autoscale thresholds, or specific load profiles.".to_string(),
-                "Static/declarative dependencies (DEPENDS_ON) are excluded; only runtime invocation edges (CALLS) are evaluated.".to_string(),
+                "Topology alone does not show whether a dependent is capacity-sensitive.".to_string(),
             ],
             ChangeType::Replace => vec![
                 "Does not verify rolling update parameters (maxSurge/maxUnavailable) or zero-downtime mechanisms.".to_string(),
-                "Impact is limited to direct connections during the replacement transition window.".to_string(),
+                "Topology alone does not establish the duration of downstream disruption.".to_string(),
             ],
         }
     }
@@ -469,37 +431,13 @@ impl ChangeAssessment {
                     TraversalDirection::Incoming => graph.get_relationships_to(target),
                     TraversalDirection::Outgoing => graph.get_relationships_from(target),
                 };
-
-                match change.change_type {
-                    ChangeType::Scale => {
-                        let has_declarative = adjacent_rels.iter().any(|r| {
-                            matches!(r.kind.as_str(), "DEPENDS_ON" | "READS_FROM" | "WRITES_TO")
-                        });
-                        if has_declarative {
-                            assessment.limitations.push(
-                                "Target resource has declarative dependencies (e.g. DEPENDS_ON), but no runtime CALLS relationships were observed. Under the v1 SCALE policy, declarative dependencies are excluded from scaling impact; zero identified impacts reflects an absence of qualifying runtime caller evidence in the current model, not confirmed absence of operational scaling consequences.".to_string(),
-                            );
-                        } else {
-                            assessment.limitations.push(
-                                "No runtime caller (CALLS) relationships or evidence were observed for the target resource. Zero identified impacts reflects an absence of caller evidence in the current model, not confirmed absence of scaling consequences.".to_string(),
-                            );
-                        }
-                    }
-                    ChangeType::Delete => {
-                        assessment.limitations.push(
-                            "No qualifying incoming relationships (DEPENDS_ON, CALLS, READS_FROM, WRITES_TO) were observed for the target resource. Zero identified impacts reflects an absence of dependent relationships in the current graph model, not a guarantee that deletion will have no external impact.".to_string(),
-                        );
-                    }
-                    ChangeType::Update => {
-                        assessment.limitations.push(
-                            "No qualifying direct dependents (depth 1) were observed for the target resource. Zero identified impacts reflects an absence of direct dependency relationships in the current graph model, not a guarantee that configuration changes will have no operational effect.".to_string(),
-                        );
-                    }
-                    ChangeType::Replace => {
-                        assessment.limitations.push(
-                            "No qualifying direct connections (depth 1) were observed for the target resource. Zero identified impacts reflects an absence of direct connection relationships in the current graph model during the replacement transition window.".to_string(),
-                        );
-                    }
+                if !adjacent_rels
+                    .iter()
+                    .any(|edge| change.propagates(&edge.kind))
+                {
+                    assessment.limitations.push(
+                        "No qualifying dependency relationships were observed in the requested direction. Zero identified impacts reflects the current graph.".to_string(),
+                    );
                 }
             }
         }
@@ -1591,163 +1529,26 @@ mod tests {
     }
 
     #[test]
-    fn test_change_aware_update_depth_one_limit() {
-        // A -> B -> Target
-        let mut g = Graph::new();
-        g.add_relationship(make_rel("b", "target", RelationshipKind::DEPENDS_ON));
-        g.add_relationship(make_rel("a", "b", RelationshipKind::DEPENDS_ON));
-
-        let req = ImpactRequest::incoming(make_identity("target"), 5)
-            .with_proposed_change(ProposedChange::new(ChangeType::Update));
-        let res = ImpactEngine::analyze(&g, &req);
-
-        // Under UPDATE, propagation is strictly limited to depth 1 in v1
-        assert_eq!(res.len(), 1);
-        assert_eq!(res.impacted[0].resource, make_identity("b"));
-        assert_eq!(res.impacted[0].depth, 1);
-        assert_eq!(res.impacted[0].impact_type.as_deref(), Some("DIRECT"));
-        assert!(!res.contains(&make_identity("a")));
-    }
-
-    #[test]
-    fn test_change_aware_scale_calls_only() {
-        // caller --CALLS--> target
-        // dep --DEPENDS_ON--> target
-        // reader --READS_FROM--> target
-        // transitive_caller --CALLS--> caller
-        let mut g = Graph::new();
-        g.add_relationship(make_rel("caller", "target", RelationshipKind::CALLS));
-        g.add_relationship(make_rel("dep", "target", RelationshipKind::DEPENDS_ON));
-        g.add_relationship(make_rel("reader", "target", RelationshipKind::READS_FROM));
-        g.add_relationship(make_rel(
-            "transitive_caller",
-            "caller",
-            RelationshipKind::CALLS,
-        ));
-
-        let req = ImpactRequest::incoming(make_identity("target"), 5)
-            .with_proposed_change(ProposedChange::new(ChangeType::Scale));
-        let res = ImpactEngine::analyze(&g, &req);
-
-        // Under SCALE, only direct CALLS edges propagate (depth 1)
-        assert_eq!(res.len(), 1);
-        assert_eq!(res.impacted[0].resource, make_identity("caller"));
-        assert_eq!(res.impacted[0].depth, 1);
-        assert_eq!(res.impacted[0].impact_type.as_deref(), Some("DIRECT"));
-
-        // Declarative dependencies (DEPENDS_ON, READS_FROM) and multi-hop callers must NOT be included
-        assert!(!res.contains(&make_identity("dep")));
-        assert!(!res.contains(&make_identity("reader")));
-        assert!(!res.contains(&make_identity("transitive_caller")));
-    }
-
-    #[test]
-    fn test_change_aware_replace_depth_one_limit() {
-        // direct_dep --DEPENDS_ON--> target
-        // direct_caller --CALLS--> target
-        // indirect_dep --DEPENDS_ON--> direct_dep
-        let mut g = Graph::new();
-        g.add_relationship(make_rel(
-            "direct_dep",
-            "target",
-            RelationshipKind::DEPENDS_ON,
-        ));
-        g.add_relationship(make_rel("direct_caller", "target", RelationshipKind::CALLS));
-        g.add_relationship(make_rel(
-            "indirect_dep",
-            "direct_dep",
-            RelationshipKind::DEPENDS_ON,
-        ));
-
-        let req = ImpactRequest::incoming(make_identity("target"), 5)
-            .with_proposed_change(ProposedChange::new(ChangeType::Replace));
-        let res = ImpactEngine::analyze(&g, &req);
-
-        // Under REPLACE, only direct connections (depth 1) are included
-        assert_eq!(res.len(), 2);
-        assert!(res.contains(&make_identity("direct_dep")));
-        assert!(res.contains(&make_identity("direct_caller")));
-        assert!(!res.contains(&make_identity("indirect_dep")));
-        assert_eq!(res.impacted[0].depth, 1);
-        assert_eq!(res.impacted[1].depth, 1);
-    }
-
-    #[test]
-    fn test_change_aware_replace_multihop_and_owns_boundary() {
-        // hop3 --DEPENDS_ON--> hop2 --CALLS--> hop1 --DEPENDS_ON--> target
-        // owner --OWNS--> target
-        let mut g = Graph::new();
-        g.add_relationship(make_rel("hop1", "target", RelationshipKind::DEPENDS_ON));
-        g.add_relationship(make_rel("hop2", "hop1", RelationshipKind::CALLS));
-        g.add_relationship(make_rel("hop3", "hop2", RelationshipKind::DEPENDS_ON));
-        g.add_relationship(make_rel("owner", "target", RelationshipKind::OWNS));
-
-        let req = ImpactRequest::incoming(make_identity("target"), 5)
-            .with_proposed_change(ProposedChange::new(ChangeType::Replace));
-        let res = ImpactEngine::analyze(&g, &req);
-
-        // Only hop1 is included at depth 1; hop2 and hop3 are suppressed by depth 1 limit.
-        // owner is excluded by the non-propagating OWNS boundary.
-        assert_eq!(res.len(), 1);
-        assert_eq!(res.impacted[0].resource, make_identity("hop1"));
-        assert_eq!(res.impacted[0].depth, 1);
-        assert_eq!(res.impacted[0].impact_type.as_deref(), Some("DIRECT"));
-        assert!(!res.contains(&make_identity("hop2")));
-        assert!(!res.contains(&make_identity("hop3")));
-        assert!(!res.contains(&make_identity("owner")));
-    }
-
-    #[test]
-    fn test_change_assessment_scale_zero_impact_with_depends_on() {
-        let mut g = Graph::new();
-        g.add_relationship(make_rel("dep", "target", RelationshipKind::DEPENDS_ON));
-
-        let change = ProposedChange::new(ChangeType::Scale);
-        let assessment = ChangeAssessment::for_analysis(
-            &change,
-            &g,
-            &make_identity("target"),
-            TraversalDirection::Incoming,
-            0,
-        );
-
-        assert_eq!(assessment.change_type, ChangeType::Scale);
-        assert_eq!(assessment.impact_nature, "POTENTIAL_IMPACT");
-        // Must explain that target has declarative dependencies, but CALLS was not observed
-        let has_dep_explanation = assessment.limitations.iter().any(|l| {
-            l.contains("declarative dependencies (e.g. DEPENDS_ON)")
-                && l.contains("no runtime CALLS relationships were observed")
-        });
-        assert!(
-            has_dep_explanation,
-            "limitations: {:?}",
-            assessment.limitations
-        );
-    }
-
-    #[test]
-    fn test_change_assessment_scale_zero_impact_with_no_relationships() {
-        let mut g = Graph::new();
-        g.add_resource(make_identity("target"));
-
-        let change = ProposedChange::new(ChangeType::Scale);
-        let assessment = ChangeAssessment::for_analysis(
-            &change,
-            &g,
-            &make_identity("target"),
-            TraversalDirection::Incoming,
-            0,
-        );
-
-        assert_eq!(assessment.change_type, ChangeType::Scale);
-        let has_no_caller_explanation = assessment.limitations.iter().any(|l| {
-            l.contains("No runtime caller (CALLS) relationships or evidence were observed")
-        });
-        assert!(
-            has_no_caller_explanation,
-            "limitations: {:?}",
-            assessment.limitations
-        );
+    fn test_change_aware_multihop_with_mixed_relationships_and_depth_limit() {
+        let mut graph = Graph::new();
+        graph.add_relationship(make_rel("a", "target", RelationshipKind::DEPENDS_ON));
+        graph.add_relationship(make_rel("b", "a", RelationshipKind::CALLS));
+        graph.add_relationship(make_rel("c", "b", RelationshipKind::READS_FROM));
+        graph.add_relationship(make_rel("d", "c", RelationshipKind::WRITES_TO));
+        graph.add_relationship(make_rel("owner", "a", RelationshipKind::OWNS));
+        for change in [ChangeType::Update, ChangeType::Scale, ChangeType::Replace] {
+            for max_depth in [3, 4] {
+                let request = ImpactRequest::incoming(make_identity("target"), max_depth)
+                    .with_proposed_change(ProposedChange::new(change));
+                let result = ImpactEngine::analyze(&graph, &request);
+                assert_eq!(result.len(), max_depth, "{change:?}");
+                for (index, id) in ["a", "b", "c", "d"].into_iter().take(max_depth).enumerate() {
+                    assert_eq!(result.impacted[index].resource, make_identity(id));
+                    assert_eq!(result.impacted[index].depth, index + 1);
+                }
+                assert!(!result.contains(&make_identity("owner")));
+            }
+        }
     }
 
     #[test]

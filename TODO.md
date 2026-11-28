@@ -50,7 +50,7 @@ Our assumptions in the README specify `Schema incompatible → Data`, `High > De
 
 | Checklist | Owner | Files | Status |
 | --- | --- | --- | --- |
-| [ ] Attach telemetry evidence to edges. Reconcile the stated 600 illustrative observations and retain source references. | P1 | `core-engine/src/ps04/xlsx.rs`, `core-engine/src/ps04/telemetry.rs`, `core-engine/src/provenance.rs` | Deferred |
+| [ ] Attach telemetry evidence to edges. Reconcile the stated 600 illustrative observations and retain source references. | P1 | `core-engine/src/ps04/mod.rs`, `core-engine/src/ps04/xlsx.rs`, `core-engine/src/ps04/telemetry.rs`, `core-engine/tests/ps04_telemetry.rs` | Engine verified on all 600 rows. Optional result view tested. Standard exporter integration requires P2 (teammate). |
 | [ ] Infer candidate links from telemetry, label them `inferred`, and preserve their evidence and uncertainty. | P1 | `core-engine/src/ps04/telemetry.rs`, `core-engine/src/ps04/model.rs` | Deferred |
 | [ ] Add an evidence-based confidence score with a reason. Account for distance, underlying evidence, and inference. | P2 (teammate) | `ps04-demo/src/risk.rs`, `ps04-demo/src/output.rs`, `docs/contract.md`, `README.md` | Deferred |
 | [ ] Show which rule fired and the facts that triggered it. | P2 (teammate) | `ps04-demo/src/risk.rs`, `ps04-demo/src/output.rs`, `web/src/ps04/`, `README.md` | Deferred |

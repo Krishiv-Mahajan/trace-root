@@ -122,9 +122,11 @@ pub fn load_workbook(path: impl AsRef<Path>) -> Result<WorkbookData, ImportError
         |row, observation_id| {
             Ok(Observation {
                 observation_id,
+                edge_id: row.optional_text("edge_id")?,
+                source_row: row.line,
                 timestamp: row.text("timestamp")?,
-                consumer_id: row.component("consumer_id", &component_ids)?,
-                provider_id: row.component("provider_id", &component_ids)?,
+                consumer_id: row.required("consumer_id")?,
+                provider_id: row.required("provider_id")?,
                 calls: row.number("calls")?,
                 status: row.text("status")?,
                 latency_ms: row.number("latency_ms")?,
@@ -264,6 +266,14 @@ impl Row<'_> {
             None => Ok(None),
             Some(Data::String(value)) => Ok(Some(value.trim().to_owned())),
             Some(_) => Err(self.error(column, "expected text")),
+        }
+    }
+
+    fn optional_text(&self, column: &str) -> Result<Option<String>, ImportError> {
+        if self.columns.contains_key(column) {
+            self.text(column)
+        } else {
+            Ok(None)
         }
     }
 

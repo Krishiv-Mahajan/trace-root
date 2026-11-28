@@ -1,6 +1,7 @@
 //! Dataset input for the PS-04 simulation.
 
 mod impact;
+pub mod telemetry;
 mod xlsx;
 
 pub use impact::{Exposure, ImpactGraph, Risk, UnknownComponent};
@@ -75,6 +76,9 @@ pub struct Dependency {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Observation {
     pub observation_id: String,
+    pub edge_id: Option<String>,
+    /// One-based row number in the Telemetry worksheet.
+    pub source_row: usize,
     /// Local workbook time (IST).
     pub timestamp: Option<String>,
     pub consumer_id: String,

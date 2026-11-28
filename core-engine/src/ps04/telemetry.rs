@@ -26,32 +26,11 @@ impl<'a> TelemetryEvidence<'a> {
     /// Match observations to declared edges. A directional pair must identify a single edge.
     /// An explicit edge ID with conflicting endpoints stays unmatched.
     pub fn new(dependencies: &'a [Dependency], observations: &'a [Observation]) -> Self {
-        let mut by_id = HashMap::new();
-        let mut by_pair = HashMap::new();
-        for edge in dependencies {
-            let pair = (edge.consumer_id.as_str(), edge.provider_id.as_str());
-            by_id.insert(edge.edge_id.as_str(), pair);
-            by_pair
-                .entry(pair)
-                .and_modify(|edge| *edge = None)
-                .or_insert(Some(edge.edge_id.as_str()));
-        }
-
+        let lookup = DependencyLookup::new(dependencies);
         let mut by_edge = HashMap::new();
         let mut unmatched = Vec::new();
         for observation in observations {
-            let pair = (
-                observation.consumer_id.as_str(),
-                observation.provider_id.as_str(),
-            );
-            let edge = match observation.edge_id.as_deref() {
-                Some(id) => by_id
-                    .get_key_value(id)
-                    .filter(|(_, endpoints)| **endpoints == pair)
-                    .map(|(&id, _)| id),
-                None => by_pair.get(&pair).copied().flatten(),
-            };
-            let Some(edge_id) = edge else {
+            let Ok(edge_id) = lookup.resolve(observation) else {
                 unmatched.push(observation);
                 continue;
             };
@@ -104,6 +83,56 @@ impl<'a> TelemetryEvidence<'a> {
                 .filter_map(|edge_id| self.for_edge(edge_id))
                 .collect(),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum LinkIssue {
+    UnknownEdge,
+    EndpointMismatch,
+    AmbiguousPair,
+    UndeclaredPair,
+}
+
+type EndpointPair<'a> = (&'a str, &'a str);
+
+pub(crate) struct DependencyLookup<'a> {
+    by_id: HashMap<&'a str, EndpointPair<'a>>,
+    by_pair: HashMap<EndpointPair<'a>, Option<&'a str>>,
+}
+
+impl<'a> DependencyLookup<'a> {
+    pub(crate) fn new(dependencies: &'a [Dependency]) -> Self {
+        let mut by_id = HashMap::new();
+        let mut by_pair = HashMap::new();
+        for edge in dependencies {
+            let pair = (edge.consumer_id.as_str(), edge.provider_id.as_str());
+            by_id.insert(edge.edge_id.as_str(), pair);
+            by_pair
+                .entry(pair)
+                .and_modify(|edge| *edge = None)
+                .or_insert(Some(edge.edge_id.as_str()));
+        }
+        Self { by_id, by_pair }
+    }
+
+    pub(crate) fn resolve(&self, observation: &Observation) -> Result<&'a str, LinkIssue> {
+        let pair = (
+            observation.consumer_id.as_str(),
+            observation.provider_id.as_str(),
+        );
+        if let Some(id) = observation.edge_id.as_deref() {
+            let (&id, &endpoints) = self.by_id.get_key_value(id).ok_or(LinkIssue::UnknownEdge)?;
+            return if endpoints == pair {
+                Ok(id)
+            } else {
+                Err(LinkIssue::EndpointMismatch)
+            };
+        }
+        self.by_pair
+            .get(&pair)
+            .ok_or(LinkIssue::UndeclaredPair)?
+            .ok_or(LinkIssue::AmbiguousPair)
     }
 }
 

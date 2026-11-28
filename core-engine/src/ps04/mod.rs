@@ -1,5 +1,6 @@
 //! Dataset input for the PS-04 simulation.
 
+pub mod diagnostics;
 mod impact;
 pub mod telemetry;
 mod xlsx;
@@ -7,7 +8,7 @@ mod xlsx;
 pub use impact::{Exposure, ImpactGraph, Risk, UnknownComponent};
 pub use xlsx::{load_workbook, ImportError};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ContractType {
     Api,
     Event,

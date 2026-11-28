@@ -2,6 +2,7 @@
 
 pub mod diagnostics;
 mod impact;
+pub mod inference;
 pub mod telemetry;
 mod xlsx;
 

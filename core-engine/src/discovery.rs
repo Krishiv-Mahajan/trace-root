@@ -2690,13 +2690,13 @@ mod tests {
             .with_proposed_change(ProposedChange::new(ChangeType::Scale));
         let scale_result = ImpactEngine::analyze(&graph, &scale_req);
 
-        // Invariant: SCALE reaches caller_pod (CALLS) and config_dep (DEPENDS_ON)
-        assert_eq!(scale_result.len(), 2);
-        assert!(scale_result.contains(&caller_pod));
-        assert!(scale_result.contains(&config_dep));
-        assert!(scale_result.impacted.iter().all(|row| row.depth == 1));
+        // Invariant: SCALE reaches caller_pod (CALLS) and SUPPRESSES config_dep (DEPENDS_ON)
+        assert_eq!(scale_result.len(), 1);
+        assert_eq!(scale_result.impacted[0].resource, caller_pod);
+        assert_eq!(scale_result.impacted[0].depth, 1);
+        assert!(!scale_result.contains(&config_dep));
 
-        // 4. DELETE also reaches caller_pod and config_dep
+        // 4. Contrast with DELETE: reaches BOTH caller_pod and config_dep
         let delete_req = ImpactRequest::incoming(target_svc.clone(), 5)
             .with_proposed_change(ProposedChange::new(ChangeType::Delete));
         let delete_result = ImpactEngine::analyze(&graph, &delete_req);

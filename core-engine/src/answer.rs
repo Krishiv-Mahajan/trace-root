@@ -1055,6 +1055,12 @@ impl AnswerEngine {
 
                 let role = match direction {
                     TraversalDirection::Incoming => match change.change_type {
+                        ChangeType::Scale => {
+                            format!(
+                                "Indirect runtime caller at depth {} via chain {}",
+                                depth, chain_str
+                            )
+                        }
                         ChangeType::Replace => {
                             format!(
                                 "Indirect connection at depth {} via chain {}",
@@ -1069,6 +1075,12 @@ impl AnswerEngine {
                         }
                     },
                     TraversalDirection::Outgoing => match change.change_type {
+                        ChangeType::Scale => {
+                            format!(
+                                "Indirect runtime callee at depth {} via chain {}",
+                                depth, chain_str
+                            )
+                        }
                         ChangeType::Replace => {
                             format!(
                                 "Indirect connection at depth {} via chain {}",
@@ -2272,10 +2284,10 @@ mod tests {
     }
 
     // -----------------------------------------------------------------------
-    // 31. Change-Aware: SCALE through DEPENDS_ON Relationships
+    // 31. Change-Aware: SCALE Zero Impact with Only DEPENDS_ON Relationships
     // -----------------------------------------------------------------------
     #[test]
-    fn test_31_scale_propagates_through_depends_on() {
+    fn test_31_scale_zero_impact_with_depends_on() {
         let mut g = Graph::new();
         let mut prov = ProvenanceStore::new();
 
@@ -2290,13 +2302,20 @@ mod tests {
             .with_proposed_change(ProposedChange::new(crate::impact::ChangeType::Scale));
         let ans = AnswerEngine::analyze(&g, &prov, &[], &req);
 
-        assert_eq!(ans.summary.impacted_count, 1);
-        assert_eq!(ans.impacted_resources[0].depth, 1);
-        assert!(ans.impacted_resources[0]
-            .impact_reason
-            .as_deref()
-            .unwrap()
-            .contains("DEPENDS_ON"));
+        assert_eq!(ans.summary.impacted_count, 0);
+        assert!(ans.impacted_resources.is_empty());
+        let assessment = ans.change_assessment.expect("assessment must be present");
+        assert_eq!(assessment.change_type, crate::impact::ChangeType::Scale);
+        assert_eq!(assessment.impact_nature, "POTENTIAL_IMPACT");
+        let has_dep_explanation = assessment.limitations.iter().any(|l| {
+            l.contains("declarative dependencies (e.g. DEPENDS_ON)")
+                && l.contains("no runtime CALLS relationships were observed")
+        });
+        assert!(
+            has_dep_explanation,
+            "limitations must explain DEPENDS_ON exclusion: {:?}",
+            assessment.limitations
+        );
     }
 
     // -----------------------------------------------------------------------
@@ -2316,10 +2335,9 @@ mod tests {
 
         assert_eq!(ans.summary.impacted_count, 0);
         let assessment = ans.change_assessment.expect("assessment must be present");
-        let has_no_caller_explanation = assessment
-            .limitations
-            .iter()
-            .any(|l| l.contains("No qualifying dependency relationships were observed"));
+        let has_no_caller_explanation = assessment.limitations.iter().any(|l| {
+            l.contains("No runtime caller (CALLS) relationships or evidence were observed")
+        });
         assert!(
             has_no_caller_explanation,
             "limitations must explain lack of caller evidence: {:?}",
@@ -2374,10 +2392,10 @@ mod tests {
     }
 
     // -----------------------------------------------------------------------
-    // 34. Change-Aware: REPLACE multi-hop and OWNS boundary
+    // 34. Change-Aware: REPLACE Depth-1 Limit and OWNS Boundary
     // -----------------------------------------------------------------------
     #[test]
-    fn test_34_replace_multihop_and_owns_boundary() {
+    fn test_34_replace_depth_one_limit_and_owns_boundary() {
         let mut g = Graph::new();
         let mut prov = ProvenanceStore::new();
 
@@ -2401,11 +2419,8 @@ mod tests {
             .with_proposed_change(ProposedChange::new(crate::impact::ChangeType::Replace));
         let ans = AnswerEngine::analyze(&g, &prov, &[], &req);
 
-        assert_eq!(ans.summary.impacted_count, 2);
-        assert!(ans
-            .paths
-            .iter()
-            .any(|path| path.resources == [hop2.clone(), hop1.clone(), target.clone()]));
+        // Only hop1 (depth 1) is included; hop2 (depth 2) suppressed; owner (OWNS) suppressed
+        assert_eq!(ans.summary.impacted_count, 1);
         assert_eq!(ans.impacted_resources[0].resource, hop1);
         assert_eq!(ans.impacted_resources[0].depth, 1);
         assert_eq!(
@@ -2417,7 +2432,7 @@ mod tests {
             .as_deref()
             .unwrap_or_default();
         assert!(reason.contains("transient rollover or reconnection"));
-        assert!(ans.contains(&hop2));
+        assert!(!ans.contains(&hop2));
         assert!(!ans.contains(&owner));
 
         let assessment = ans.change_assessment.expect("assessment must be present");

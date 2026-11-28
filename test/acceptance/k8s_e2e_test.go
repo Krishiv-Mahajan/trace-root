@@ -1060,7 +1060,10 @@ func TestKubernetes_RealEndToEndFlow(t *testing.T) {
 		t.Fatalf("expected non-zero impact for ConfigMap UPDATE on dependent Pod, got 0")
 	}
 	for _, ir := range ansCMUpdate.ImpactedResources {
-		if ir.Depth == 1 && ir.ImpactType != "DIRECT" {
+		if ir.Depth != 1 {
+			t.Errorf("UPDATE expected depth 1 only, got depth %d for %s", ir.Depth, ir.Resource.ProviderID)
+		}
+		if ir.ImpactType != "DIRECT" {
 			t.Errorf("expected DIRECT impact_type, got %s", ir.ImpactType)
 		}
 		if ir.ImpactReason == "" {
@@ -1071,7 +1074,8 @@ func TestKubernetes_RealEndToEndFlow(t *testing.T) {
 		ansCMUpdate.Target.ProviderID, ansCMUpdate.Summary.ImpactedCount, ansCMUpdate.ChangeAssessment.ImpactNature)
 
 	// 2. Proposed SCALE on ConfigMap backend-config:
-	// SCALE follows the declared dependency edges to consumers.
+	// ConfigMap only has declarative DEPENDS_ON relations. SCALE only propagates across runtime CALLS edges.
+	// Therefore, SCALE on ConfigMap must produce 0 impacted resources.
 	ansCMScale, err := answerSvc.AnalyzeImpact(ctx, answer.ImpactRequest{
 		WorkspaceID: workspaceID,
 		Target:      impactTargetCM,
@@ -1085,8 +1089,8 @@ func TestKubernetes_RealEndToEndFlow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("AnalyzeImpact SCALE on ConfigMap failed: %v", err)
 	}
-	if ansCMScale.Summary.ImpactedCount == 0 {
-		t.Errorf("SCALE on ConfigMap expected a dependent, got %d",
+	if ansCMScale.Summary.ImpactedCount != 0 {
+		t.Errorf("SCALE on ConfigMap expected 0 impacted resources (declarative DEPENDS_ON suppressed), got %d",
 			ansCMScale.Summary.ImpactedCount)
 	}
 	if ansCMScale.ChangeAssessment == nil {
@@ -1095,7 +1099,21 @@ func TestKubernetes_RealEndToEndFlow(t *testing.T) {
 	if ansCMScale.ChangeAssessment.ChangeType != answer.ChangeTypeScale {
 		t.Errorf("expected ChangeType SCALE, got %s", ansCMScale.ChangeAssessment.ChangeType)
 	}
-	// 2b. Proposed REPLACE on ConfigMap backend-config.
+	hasDepExplanation := false
+	for _, lim := range ansCMScale.ChangeAssessment.Limitations {
+		if strings.Contains(lim, "declarative dependencies (e.g. DEPENDS_ON)") && strings.Contains(lim, "no runtime CALLS relationships were observed") {
+			hasDepExplanation = true
+			break
+		}
+	}
+	if !hasDepExplanation {
+		t.Errorf("SCALE limitations must explain DEPENDS_ON exclusion, got: %+v", ansCMScale.ChangeAssessment.Limitations)
+	}
+	t.Logf("ConfigMap SCALE Impact: target=%s, impacted_count=0 (policy correctly suppressed declarative DEPENDS_ON)",
+		ansCMScale.Target.ProviderID)
+
+	// 2b. Proposed REPLACE on ConfigMap backend-config:
+	// REPLACE propagates across DEPENDS_ON up to depth 1.
 	ansCMReplace, err := answerSvc.AnalyzeImpact(ctx, answer.ImpactRequest{
 		WorkspaceID: workspaceID,
 		Target:      impactTargetCM,
@@ -1119,10 +1137,13 @@ func TestKubernetes_RealEndToEndFlow(t *testing.T) {
 		t.Fatalf("expected non-zero impact for ConfigMap REPLACE on dependent Pod, got 0")
 	}
 	for _, ir := range ansCMReplace.ImpactedResources {
-		if ir.Depth == 1 && ir.ImpactType != "DIRECT" {
+		if ir.Depth != 1 {
+			t.Errorf("REPLACE expected depth 1 only, got depth %d for %s", ir.Depth, ir.Resource.ProviderID)
+		}
+		if ir.ImpactType != "DIRECT" {
 			t.Errorf("expected DIRECT impact_type, got %s", ir.ImpactType)
 		}
-		if ir.Depth == 1 && !strings.Contains(ir.ImpactReason, "transient rollover or reconnection") {
+		if !strings.Contains(ir.ImpactReason, "transient rollover or reconnection") {
 			t.Errorf("expected rollover explanation, got %q", ir.ImpactReason)
 		}
 	}

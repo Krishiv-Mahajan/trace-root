@@ -75,14 +75,12 @@ function formatDelta(a: number, b: number, unit = ""): string {
 
 // ── Layered SVG Propagation Graph ───────────────────────────────────────────
 
-function AnalysisLoading({ detail }: { detail: string }) {
+function AnalysisLoading({ subject }: { subject: string }) {
   return (
     <div className="ps04-loading" role="status">
       <span className="ps04-spinner" aria-hidden="true" />
-      <div>
-        <strong>Analysing impact…</strong>
-        <div>{detail}</div>
-      </div>
+      <strong>Analysing {subject}</strong>
+      <div>Applying rules R1 to R6 to the workbook dependencies…</div>
     </div>
   );
 }
@@ -988,9 +986,9 @@ export const Ps04DemoPage: React.FC = () => {
         )}
 
         {mode !== "compare" && analyzing && lastAnalysis && (
-          <AnalysisLoading detail={
+          <AnalysisLoading subject={
             lastAnalysis.change_id
-              ? `Change ${lastAnalysis.change_id}`
+              ? lastAnalysis.change_id
               : `${lastAnalysis.component_id} · ${lastAnalysis.change_type}`
           } />
         )}
@@ -1015,7 +1013,7 @@ export const Ps04DemoPage: React.FC = () => {
             )}
 
             {comparing && lastComparison && (
-              <AnalysisLoading detail={`Changes ${lastComparison[0]} and ${lastComparison[1]}`} />
+              <AnalysisLoading subject={`${lastComparison[0]} and ${lastComparison[1]}`} />
             )}
 
             {!comparing && !compareError && !comparePair && (

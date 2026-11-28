@@ -1847,10 +1847,14 @@ body {
 
 .ps04-loading {
   display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 14px;
-  min-height: 96px;
-  padding: 18px;
+  gap: 10px;
+  min-height: 200px;
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-mono);
   margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1858,13 +1862,17 @@ body {
   color: var(--text-secondary);
 }
 
-.ps04-loading strong { color: var(--text-primary); }
+.ps04-loading strong {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
 
 .ps04-spinner {
   flex: none;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--border-strong);
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
   border-top-color: var(--text-primary);
   border-radius: 50%;
   animation: ps04-spin 0.8s linear infinite;

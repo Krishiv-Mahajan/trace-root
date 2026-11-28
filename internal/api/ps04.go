@@ -1,9 +1,12 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
+	"path/filepath"
 	"strings"
 
 	corev1 "github.com/aaradhychinche-alt/WhatBreaks/gen/go/wb/core/v1"
@@ -12,10 +15,14 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+const maxPs04WorkbookBytes = 10 << 20 // 10 MiB
+
 // Ps04Client defines the gRPC transport contract for PS-04 workbook demo operations.
 type Ps04Client interface {
 	GetPs04Dataset(ctx context.Context, req *corev1.GetPs04DatasetRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error)
 	AnalyzePs04Change(ctx context.Context, req *corev1.AnalyzePs04ChangeRequest, opts ...grpc.CallOption) (*corev1.AnalyzePs04ChangeResponse, error)
+	ImportPs04Workbook(ctx context.Context, req *corev1.ImportPs04WorkbookRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error)
+	ResetPs04Workbook(ctx context.Context, req *corev1.ResetPs04WorkbookRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error)
 }
 
 type Ps04ComponentDTO struct {
@@ -70,6 +77,7 @@ type Ps04DatasetSummaryDTO struct {
 
 type Ps04DatasetResponse struct {
 	WorkbookPath string                      `json:"workbook_path"`
+	IsCustom     bool                        `json:"is_custom"`
 	Summary      *Ps04DatasetSummaryDTO      `json:"summary,omitempty"`
 	Components   []Ps04ComponentDTO          `json:"components"`
 	Dependencies []Ps04DependencyDTO         `json:"dependencies"`
@@ -186,6 +194,90 @@ func (s *Server) handlePs04Analyze() http.Handler {
 	})
 }
 
+func (s *Server) handlePs04Import() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.cfg.Ps04Client == nil {
+			writeErrorResponse(w, http.StatusServiceUnavailable, "PS-04 core engine client is not configured", "CORE_UNAVAILABLE")
+			return
+		}
+
+		defer func() {
+			if r.MultipartForm != nil {
+				_ = r.MultipartForm.RemoveAll()
+			}
+		}()
+
+		r.Body = http.MaxBytesReader(w, r.Body, maxPs04WorkbookBytes+1024*1024)
+		if err := r.ParseMultipartForm(maxPs04WorkbookBytes); err != nil {
+			writeErrorResponse(w, http.StatusBadRequest, "Invalid multipart upload or workbook exceeds 10 MiB limit", "VALIDATION_ERROR")
+			return
+		}
+
+		file, header, err := r.FormFile("file")
+		if err != nil {
+			writeErrorResponse(w, http.StatusBadRequest, "Missing workbook file in 'file' form field", "VALIDATION_ERROR")
+			return
+		}
+		defer file.Close()
+
+		filename := filepath.Base(strings.TrimSpace(header.Filename))
+		if !strings.EqualFold(filepath.Ext(filename), ".xlsx") {
+			writeErrorResponse(w, http.StatusBadRequest, "Unsupported file format: only .xlsx workbooks are supported", "VALIDATION_ERROR")
+			return
+		}
+
+		limited := io.LimitReader(file, maxPs04WorkbookBytes+1)
+		content, err := io.ReadAll(limited)
+		if err != nil {
+			writeErrorResponse(w, http.StatusBadRequest, "Failed to read uploaded workbook", "BAD_REQUEST")
+			return
+		}
+		if len(content) == 0 {
+			writeErrorResponse(w, http.StatusBadRequest, "Uploaded workbook file is empty", "VALIDATION_ERROR")
+			return
+		}
+		if len(content) > maxPs04WorkbookBytes {
+			writeErrorResponse(w, http.StatusRequestEntityTooLarge, "Workbook exceeds maximum upload size of 10 MiB", "PAYLOAD_TOO_LARGE")
+			return
+		}
+		if len(content) < 4 || !bytes.HasPrefix(content, []byte("PK\x03\x04")) {
+			writeErrorResponse(w, http.StatusBadRequest, "Invalid .xlsx file: expected a valid Office Open XML (.xlsx) archive", "VALIDATION_ERROR")
+			return
+		}
+
+		resp, err := s.cfg.Ps04Client.ImportPs04Workbook(r.Context(), &corev1.ImportPs04WorkbookRequest{
+			Filename: filename,
+			Content:  content,
+		})
+		if err != nil {
+			writePs04GRPCError(w, err)
+			return
+		}
+		out := mapPs04DatasetResponse(resp)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(out)
+	})
+}
+
+func (s *Server) handlePs04Reset() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.cfg.Ps04Client == nil {
+			writeErrorResponse(w, http.StatusServiceUnavailable, "PS-04 core engine client is not configured", "CORE_UNAVAILABLE")
+			return
+		}
+		resp, err := s.cfg.Ps04Client.ResetPs04Workbook(r.Context(), &corev1.ResetPs04WorkbookRequest{})
+		if err != nil {
+			writePs04GRPCError(w, err)
+			return
+		}
+		out := mapPs04DatasetResponse(resp)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(out)
+	})
+}
+
 func writePs04GRPCError(w http.ResponseWriter, err error) {
 	st, ok := status.FromError(err)
 	if !ok {
@@ -267,6 +359,7 @@ func mapPs04DatasetResponse(resp *corev1.GetPs04DatasetResponse) Ps04DatasetResp
 
 	return Ps04DatasetResponse{
 		WorkbookPath: resp.WorkbookPath,
+		IsCustom:     resp.IsCustom,
 		Summary:      summary,
 		Components:   components,
 		Dependencies: dependencies,

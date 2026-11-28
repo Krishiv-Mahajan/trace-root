@@ -156,8 +156,10 @@ var DiscoveryService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Ps04Service_GetDataset_FullMethodName    = "/wb.core.v1.Ps04Service/GetDataset"
-	Ps04Service_AnalyzeChange_FullMethodName = "/wb.core.v1.Ps04Service/AnalyzeChange"
+	Ps04Service_GetDataset_FullMethodName     = "/wb.core.v1.Ps04Service/GetDataset"
+	Ps04Service_AnalyzeChange_FullMethodName  = "/wb.core.v1.Ps04Service/AnalyzeChange"
+	Ps04Service_ImportWorkbook_FullMethodName = "/wb.core.v1.Ps04Service/ImportWorkbook"
+	Ps04Service_ResetWorkbook_FullMethodName  = "/wb.core.v1.Ps04Service/ResetWorkbook"
 )
 
 // Ps04ServiceClient is the client API for Ps04Service service.
@@ -166,6 +168,8 @@ const (
 type Ps04ServiceClient interface {
 	GetDataset(ctx context.Context, in *GetPs04DatasetRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error)
 	AnalyzeChange(ctx context.Context, in *AnalyzePs04ChangeRequest, opts ...grpc.CallOption) (*AnalyzePs04ChangeResponse, error)
+	ImportWorkbook(ctx context.Context, in *ImportPs04WorkbookRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error)
+	ResetWorkbook(ctx context.Context, in *ResetPs04WorkbookRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error)
 }
 
 type ps04ServiceClient struct {
@@ -196,12 +200,34 @@ func (c *ps04ServiceClient) AnalyzeChange(ctx context.Context, in *AnalyzePs04Ch
 	return out, nil
 }
 
+func (c *ps04ServiceClient) ImportWorkbook(ctx context.Context, in *ImportPs04WorkbookRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPs04DatasetResponse)
+	err := c.cc.Invoke(ctx, Ps04Service_ImportWorkbook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ps04ServiceClient) ResetWorkbook(ctx context.Context, in *ResetPs04WorkbookRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPs04DatasetResponse)
+	err := c.cc.Invoke(ctx, Ps04Service_ResetWorkbook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // Ps04ServiceServer is the server API for Ps04Service service.
 // All implementations must embed UnimplementedPs04ServiceServer
 // for forward compatibility.
 type Ps04ServiceServer interface {
 	GetDataset(context.Context, *GetPs04DatasetRequest) (*GetPs04DatasetResponse, error)
 	AnalyzeChange(context.Context, *AnalyzePs04ChangeRequest) (*AnalyzePs04ChangeResponse, error)
+	ImportWorkbook(context.Context, *ImportPs04WorkbookRequest) (*GetPs04DatasetResponse, error)
+	ResetWorkbook(context.Context, *ResetPs04WorkbookRequest) (*GetPs04DatasetResponse, error)
 	mustEmbedUnimplementedPs04ServiceServer()
 }
 
@@ -217,6 +243,12 @@ func (UnimplementedPs04ServiceServer) GetDataset(context.Context, *GetPs04Datase
 }
 func (UnimplementedPs04ServiceServer) AnalyzeChange(context.Context, *AnalyzePs04ChangeRequest) (*AnalyzePs04ChangeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AnalyzeChange not implemented")
+}
+func (UnimplementedPs04ServiceServer) ImportWorkbook(context.Context, *ImportPs04WorkbookRequest) (*GetPs04DatasetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportWorkbook not implemented")
+}
+func (UnimplementedPs04ServiceServer) ResetWorkbook(context.Context, *ResetPs04WorkbookRequest) (*GetPs04DatasetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetWorkbook not implemented")
 }
 func (UnimplementedPs04ServiceServer) mustEmbedUnimplementedPs04ServiceServer() {}
 func (UnimplementedPs04ServiceServer) testEmbeddedByValue()                     {}
@@ -275,6 +307,42 @@ func _Ps04Service_AnalyzeChange_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Ps04Service_ImportWorkbook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportPs04WorkbookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(Ps04ServiceServer).ImportWorkbook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Ps04Service_ImportWorkbook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(Ps04ServiceServer).ImportWorkbook(ctx, req.(*ImportPs04WorkbookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Ps04Service_ResetWorkbook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetPs04WorkbookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(Ps04ServiceServer).ResetWorkbook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Ps04Service_ResetWorkbook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(Ps04ServiceServer).ResetWorkbook(ctx, req.(*ResetPs04WorkbookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Ps04Service_ServiceDesc is the grpc.ServiceDesc for Ps04Service service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -289,6 +357,14 @@ var Ps04Service_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AnalyzeChange",
 			Handler:    _Ps04Service_AnalyzeChange_Handler,
+		},
+		{
+			MethodName: "ImportWorkbook",
+			Handler:    _Ps04Service_ImportWorkbook_Handler,
+		},
+		{
+			MethodName: "ResetWorkbook",
+			Handler:    _Ps04Service_ResetWorkbook_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

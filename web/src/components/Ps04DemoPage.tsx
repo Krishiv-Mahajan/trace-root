@@ -1,13 +1,20 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle,
   Info,
   Play,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
+  Upload,
   X,
 } from "lucide-react";
-import { analyzePs04Change, getPs04Dataset } from "../api/client";
+import {
+  analyzePs04Change,
+  getPs04Dataset,
+  importPs04Workbook,
+  resetPs04Workbook,
+} from "../api/client";
 import { summarizePs04BlastRadiusByDomain } from "./ps04Summary";
 import { buildPs04ImpactReport } from "./ps04Report";
 import {
@@ -15,6 +22,12 @@ import {
   canCompareChanges,
   type Ps04ChangeSideSummary,
 } from "./ps04Comparison";
+import {
+  deriveInitialDatasetSelections,
+  isCustomPs04Dataset,
+  shouldApplyEpochResult,
+  validateWorkbookFile,
+} from "./ps04ImportState";
 import type {
   Ps04AnalyzeResponse,
   Ps04Component,
@@ -503,30 +516,85 @@ export const Ps04DemoPage: React.FC = () => {
   const [impactDomainFilter, setImpactDomainFilter] = useState<string>("ALL");
   const [impactSearch, setImpactSearch] = useState<string>("");
 
+  const [importingWorkbook, setImportingWorkbook] = useState(false);
+  const [resettingWorkbook, setResettingWorkbook] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const datasetEpochRef = useRef(0);
+
+  const applyActivatedDataset = (ds: Ps04DatasetResponse) => {
+    datasetEpochRef.current += 1;
+    const sel = deriveInitialDatasetSelections(ds);
+    setDataset(ds);
+    setSelectedChangeId(sel.selectedChangeId);
+    setSelectedComponentId(sel.selectedComponentId);
+    setCompareChangeIdA(sel.compareChangeIdA);
+    setCompareChangeIdB(sel.compareChangeIdB);
+    setAnalyzing(false);
+    setComparing(false);
+    setAnalysis(null);
+    setAnalysisError(null);
+    setComparePair(null);
+    setCompareError(null);
+    setSelectedCompId(null);
+    setImpactRiskFilter("ALL");
+    setImpactDomainFilter("ALL");
+    setImpactSearch("");
+    setDomainFilter("ALL");
+    setActiveTab("impacts");
+  };
+
   const loadDataset = async () => {
     setLoadingDataset(true);
     setDatasetError(null);
     try {
       const ds = await getPs04Dataset();
       setDataset(ds);
-      if (ds.changes.length > 0 && !selectedChangeId) {
-        setSelectedChangeId(ds.changes[0].change_id);
-      }
-      if (ds.changes.length > 0 && !compareChangeIdA) {
-        setCompareChangeIdA(ds.changes[0].change_id);
-      }
-      if (ds.changes.length > 1 && !compareChangeIdB) {
-        setCompareChangeIdB(ds.changes[1].change_id);
-      } else if (ds.changes.length === 1 && !compareChangeIdB) {
-        setCompareChangeIdB(ds.changes[0].change_id);
-      }
-      if (ds.components.length > 0 && !selectedComponentId) {
-        setSelectedComponentId(ds.components[0].component_id);
-      }
+      const sel = deriveInitialDatasetSelections(ds);
+      if (!selectedChangeId) setSelectedChangeId(sel.selectedChangeId);
+      if (!compareChangeIdA) setCompareChangeIdA(sel.compareChangeIdA);
+      if (!compareChangeIdB) setCompareChangeIdB(sel.compareChangeIdB);
+      if (!selectedComponentId) setSelectedComponentId(sel.selectedComponentId);
     } catch (err) {
       setDatasetError(err instanceof Error ? err.message : "Failed to load PS-04 workbook");
     } finally {
       setLoadingDataset(false);
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const validationErr = validateWorkbookFile(file);
+    if (validationErr) {
+      setImportError(validationErr);
+      return;
+    }
+
+    setImportingWorkbook(true);
+    setImportError(null);
+    try {
+      const nextDs = await importPs04Workbook(file);
+      applyActivatedDataset(nextDs);
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : "Failed to import workbook");
+    } finally {
+      setImportingWorkbook(false);
+    }
+  };
+
+  const handleResetToDefault = async () => {
+    setResettingWorkbook(true);
+    setImportError(null);
+    try {
+      const defaultDs = await resetPs04Workbook();
+      applyActivatedDataset(defaultDs);
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : "Failed to reset to default workbook");
+    } finally {
+      setResettingWorkbook(false);
     }
   };
 
@@ -535,24 +603,30 @@ export const Ps04DemoPage: React.FC = () => {
   }, []);
 
   const runAnalysis = async (req: { change_id?: string; component_id?: string; change_type?: string }) => {
+    const epoch = datasetEpochRef.current;
     setAnalyzing(true);
     setAnalysisError(null);
     setSelectedCompId(null);
     setImpactDomainFilter("ALL");
     try {
       const res = await analyzePs04Change(req);
+      if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setAnalysis(res);
       setActiveTab("impacts");
     } catch (err) {
+      if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setAnalysisError(err instanceof Error ? err.message : "PS-04 analysis failed");
       setAnalysis(null);
     } finally {
-      setAnalyzing(false);
+      if (shouldApplyEpochResult(epoch, datasetEpochRef.current)) {
+        setAnalyzing(false);
+      }
     }
   };
 
   const runComparison = async (idA: string, idB: string) => {
     if (!canCompareChanges(idA, idB)) return;
+    const epoch = datasetEpochRef.current;
     setComparing(true);
     setCompareError(null);
     try {
@@ -560,12 +634,16 @@ export const Ps04DemoPage: React.FC = () => {
         analyzePs04Change({ change_id: idA }),
         analyzePs04Change({ change_id: idB }),
       ]);
+      if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setComparePair({ a, b });
     } catch (err) {
+      if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setCompareError(err instanceof Error ? err.message : "PS-04 comparison failed");
       setComparePair(null);
     } finally {
-      setComparing(false);
+      if (shouldApplyEpochResult(epoch, datasetEpochRef.current)) {
+        setComparing(false);
+      }
     }
   };
 
@@ -628,38 +706,89 @@ export const Ps04DemoPage: React.FC = () => {
               PS-04 Workbook Simulation
             </h1>
             <p className="page-subtitle" style={{ marginBottom: 0 }}>
-              Deterministic dependency impact analysis (R1–R6) across 36 practice scenarios and 60 components.
+              Deterministic dependency impact analysis (R1–R6) across workbook scenarios and components.
             </p>
           </div>
 
-          {dataset?.summary && (
-            <div className="ps04-provenance">
-              <span style={{ fontFamily: "var(--font-mono)", fontWeight: 500, color: "var(--text-primary)" }}>
-                {dataset.workbook_path}
-              </span>
-              <span>·</span>
-              <span>{dataset.summary.component_count} components</span>
-              <span>·</span>
-              <span>{dataset.summary.dependency_count} edges</span>
-              {dataset.summary.warnings_count > 0 && (
-                <>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (mode === "compare") setMode("practice");
-                      setActiveTab("rules");
-                    }}
-                    className="risk-badge medium"
-                    style={{ cursor: "pointer", border: "none" }}
-                  >
-                    {dataset.summary.warnings_count} warnings
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+          <div className="ps04-provenance">
+            {dataset?.summary && (
+              <>
+                <span style={{ fontFamily: "var(--font-mono)", fontWeight: 500, color: "var(--text-primary)" }}>
+                  {dataset.workbook_path}
+                </span>
+                <span>·</span>
+                <span>{dataset.summary.component_count} components</span>
+                <span>·</span>
+                <span>{dataset.summary.dependency_count} edges</span>
+                {dataset.summary.warnings_count > 0 && (
+                  <>
+                    <span>·</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mode === "compare") setMode("practice");
+                        setActiveTab("rules");
+                      }}
+                      className="risk-badge medium"
+                      style={{ cursor: "pointer", border: "none" }}
+                    >
+                      {dataset.summary.warnings_count} warnings
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx"
+              onChange={handleImportFile}
+              style={{ display: "none" }}
+              aria-label="Upload PS-04 workbook file"
+            />
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={importingWorkbook || resettingWorkbook}
+              onClick={() => fileInputRef.current?.click()}
+              title="Import a custom PS-04 .xlsx workbook"
+            >
+              <Upload size={13} />
+              {importingWorkbook ? "Importing…" : "Import Workbook"}
+            </button>
+
+            {isCustomPs04Dataset(dataset) && (
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={importingWorkbook || resettingWorkbook}
+                onClick={handleResetToDefault}
+                title="Restore bundled PS04_Before_It_Breaks.xlsx"
+              >
+                <RotateCcw size={13} />
+                {resettingWorkbook ? "Resetting…" : "Reset to Default"}
+              </button>
+            )}
+          </div>
         </div>
+
+        {importError && (
+          <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+            <ShieldAlert size={18} style={{ flexShrink: 0 }} />
+            <div style={{ flex: 1 }}>
+              <strong>Workbook Import Error:</strong> {importError}
+            </div>
+            <button
+              type="button"
+              className="graph-ctrl-btn"
+              onClick={() => setImportError(null)}
+              aria-label="Dismiss import error"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        )}
 
         {loadingDataset ? (
           <div className="ps04-command-bar" style={{ fontSize: 13, color: "var(--text-secondary)" }}>

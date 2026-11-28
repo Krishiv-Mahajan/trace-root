@@ -272,3 +272,43 @@ export async function analyzePs04Change(
   });
   return handleResponse<import("../types").Ps04AnalyzeResponse>(res);
 }
+
+export async function importPs04Workbook(
+  file: File
+): Promise<import("../types").Ps04DatasetResponse> {
+  if (!cachedCSRFToken) {
+    await fetchCSRFToken();
+  }
+  const headers: Record<string, string> = {};
+  if (cachedCSRFToken) {
+    headers["X-CSRF-Token"] = cachedCSRFToken;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(`${API_BASE_URL}/api/v1/ps04/import`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: formData,
+  });
+  return handleResponse<import("../types").Ps04DatasetResponse>(res);
+}
+
+export async function resetPs04Workbook(): Promise<import("../types").Ps04DatasetResponse> {
+  if (!cachedCSRFToken) {
+    await fetchCSRFToken();
+  }
+  const headers: Record<string, string> = {};
+  if (cachedCSRFToken) {
+    headers["X-CSRF-Token"] = cachedCSRFToken;
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/v1/ps04/reset`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+  });
+  return handleResponse<import("../types").Ps04DatasetResponse>(res);
+}

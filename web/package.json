@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "tsx --test src/components/DependencyGraph.test.ts src/components/SystemHealthPage.test.ts src/components/ResourceInventory.test.tsx src/utils/resource.test.ts src/components/ps04Summary.test.ts src/components/ps04Report.test.ts src/components/ps04Comparison.test.ts",
+    "test": "tsx --test src/components/DependencyGraph.test.ts src/components/SystemHealthPage.test.ts src/components/ResourceInventory.test.tsx src/utils/resource.test.ts src/components/ps04Summary.test.ts src/components/ps04Report.test.ts src/components/ps04Comparison.test.ts src/components/ps04ImportState.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

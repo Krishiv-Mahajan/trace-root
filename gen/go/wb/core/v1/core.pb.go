@@ -4309,6 +4309,94 @@ func (*GetPs04DatasetRequest) Descriptor() ([]byte, []int) {
 	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{49}
 }
 
+type ImportPs04WorkbookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Filename      string                 `protobuf:"bytes,1,opt,name=filename,proto3" json:"filename,omitempty"`
+	Content       []byte                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportPs04WorkbookRequest) Reset() {
+	*x = ImportPs04WorkbookRequest{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportPs04WorkbookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportPs04WorkbookRequest) ProtoMessage() {}
+
+func (x *ImportPs04WorkbookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportPs04WorkbookRequest.ProtoReflect.Descriptor instead.
+func (*ImportPs04WorkbookRequest) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *ImportPs04WorkbookRequest) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+func (x *ImportPs04WorkbookRequest) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type ResetPs04WorkbookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPs04WorkbookRequest) Reset() {
+	*x = ResetPs04WorkbookRequest{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPs04WorkbookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPs04WorkbookRequest) ProtoMessage() {}
+
+func (x *ResetPs04WorkbookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPs04WorkbookRequest.ProtoReflect.Descriptor instead.
+func (*ResetPs04WorkbookRequest) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{51}
+}
+
 type GetPs04DatasetResponse struct {
 	state         protoimpl.MessageState    `protogen:"open.v1"`
 	WorkbookPath  string                    `protobuf:"bytes,1,opt,name=workbook_path,json=workbookPath,proto3" json:"workbook_path,omitempty"`
@@ -4318,13 +4406,14 @@ type GetPs04DatasetResponse struct {
 	Changes       []*Ps04Change             `protobuf:"bytes,5,rep,name=changes,proto3" json:"changes,omitempty"`
 	Rules         []*Ps04Rule               `protobuf:"bytes,6,rep,name=rules,proto3" json:"rules,omitempty"`
 	Warnings      []*Ps04DataQualityWarning `protobuf:"bytes,7,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	IsCustom      bool                      `protobuf:"varint,8,opt,name=is_custom,json=isCustom,proto3" json:"is_custom,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetPs04DatasetResponse) Reset() {
 	*x = GetPs04DatasetResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	mi := &file_wb_core_v1_core_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4336,7 +4425,7 @@ func (x *GetPs04DatasetResponse) String() string {
 func (*GetPs04DatasetResponse) ProtoMessage() {}
 
 func (x *GetPs04DatasetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	mi := &file_wb_core_v1_core_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4349,7 +4438,7 @@ func (x *GetPs04DatasetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPs04DatasetResponse.ProtoReflect.Descriptor instead.
 func (*GetPs04DatasetResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{50}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GetPs04DatasetResponse) GetWorkbookPath() string {
@@ -4401,6 +4490,13 @@ func (x *GetPs04DatasetResponse) GetWarnings() []*Ps04DataQualityWarning {
 	return nil
 }
 
+func (x *GetPs04DatasetResponse) GetIsCustom() bool {
+	if x != nil {
+		return x.IsCustom
+	}
+	return false
+}
+
 type AnalyzePs04ChangeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ChangeId      string                 `protobuf:"bytes,1,opt,name=change_id,json=changeId,proto3" json:"change_id,omitempty"`
@@ -4412,7 +4508,7 @@ type AnalyzePs04ChangeRequest struct {
 
 func (x *AnalyzePs04ChangeRequest) Reset() {
 	*x = AnalyzePs04ChangeRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	mi := &file_wb_core_v1_core_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4424,7 +4520,7 @@ func (x *AnalyzePs04ChangeRequest) String() string {
 func (*AnalyzePs04ChangeRequest) ProtoMessage() {}
 
 func (x *AnalyzePs04ChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	mi := &file_wb_core_v1_core_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4437,7 +4533,7 @@ func (x *AnalyzePs04ChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalyzePs04ChangeRequest.ProtoReflect.Descriptor instead.
 func (*AnalyzePs04ChangeRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{51}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *AnalyzePs04ChangeRequest) GetChangeId() string {
@@ -4473,7 +4569,7 @@ type Ps04EdgeTelemetry struct {
 
 func (x *Ps04EdgeTelemetry) Reset() {
 	*x = Ps04EdgeTelemetry{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[52]
+	mi := &file_wb_core_v1_core_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4485,7 +4581,7 @@ func (x *Ps04EdgeTelemetry) String() string {
 func (*Ps04EdgeTelemetry) ProtoMessage() {}
 
 func (x *Ps04EdgeTelemetry) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[52]
+	mi := &file_wb_core_v1_core_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4498,7 +4594,7 @@ func (x *Ps04EdgeTelemetry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ps04EdgeTelemetry.ProtoReflect.Descriptor instead.
 func (*Ps04EdgeTelemetry) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{52}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *Ps04EdgeTelemetry) GetEdgeId() string {
@@ -4539,7 +4635,7 @@ type Ps04PathEdge struct {
 
 func (x *Ps04PathEdge) Reset() {
 	*x = Ps04PathEdge{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[53]
+	mi := &file_wb_core_v1_core_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4551,7 +4647,7 @@ func (x *Ps04PathEdge) String() string {
 func (*Ps04PathEdge) ProtoMessage() {}
 
 func (x *Ps04PathEdge) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[53]
+	mi := &file_wb_core_v1_core_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4564,7 +4660,7 @@ func (x *Ps04PathEdge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ps04PathEdge.ProtoReflect.Descriptor instead.
 func (*Ps04PathEdge) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{53}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *Ps04PathEdge) GetDependency() *Ps04Dependency {
@@ -4600,7 +4696,7 @@ type Ps04Exposure struct {
 
 func (x *Ps04Exposure) Reset() {
 	*x = Ps04Exposure{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[54]
+	mi := &file_wb_core_v1_core_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4612,7 +4708,7 @@ func (x *Ps04Exposure) String() string {
 func (*Ps04Exposure) ProtoMessage() {}
 
 func (x *Ps04Exposure) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[54]
+	mi := &file_wb_core_v1_core_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4625,7 +4721,7 @@ func (x *Ps04Exposure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ps04Exposure.ProtoReflect.Descriptor instead.
 func (*Ps04Exposure) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{54}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *Ps04Exposure) GetComponentId() string {
@@ -4716,7 +4812,7 @@ type Ps04CriticalPath struct {
 
 func (x *Ps04CriticalPath) Reset() {
 	*x = Ps04CriticalPath{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[55]
+	mi := &file_wb_core_v1_core_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4728,7 +4824,7 @@ func (x *Ps04CriticalPath) String() string {
 func (*Ps04CriticalPath) ProtoMessage() {}
 
 func (x *Ps04CriticalPath) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[55]
+	mi := &file_wb_core_v1_core_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4741,7 +4837,7 @@ func (x *Ps04CriticalPath) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ps04CriticalPath.ProtoReflect.Descriptor instead.
 func (*Ps04CriticalPath) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{55}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *Ps04CriticalPath) GetRisk() string {
@@ -4780,7 +4876,7 @@ type Ps04AnalyzeSummary struct {
 
 func (x *Ps04AnalyzeSummary) Reset() {
 	*x = Ps04AnalyzeSummary{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[56]
+	mi := &file_wb_core_v1_core_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4792,7 +4888,7 @@ func (x *Ps04AnalyzeSummary) String() string {
 func (*Ps04AnalyzeSummary) ProtoMessage() {}
 
 func (x *Ps04AnalyzeSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[56]
+	mi := &file_wb_core_v1_core_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4805,7 +4901,7 @@ func (x *Ps04AnalyzeSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ps04AnalyzeSummary.ProtoReflect.Descriptor instead.
 func (*Ps04AnalyzeSummary) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{56}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *Ps04AnalyzeSummary) GetTotalExposed() uint32 {
@@ -4872,7 +4968,7 @@ type AnalyzePs04ChangeResponse struct {
 
 func (x *AnalyzePs04ChangeResponse) Reset() {
 	*x = AnalyzePs04ChangeResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[57]
+	mi := &file_wb_core_v1_core_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4884,7 +4980,7 @@ func (x *AnalyzePs04ChangeResponse) String() string {
 func (*AnalyzePs04ChangeResponse) ProtoMessage() {}
 
 func (x *AnalyzePs04ChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[57]
+	mi := &file_wb_core_v1_core_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4897,7 +4993,7 @@ func (x *AnalyzePs04ChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalyzePs04ChangeResponse.ProtoReflect.Descriptor instead.
 func (*AnalyzePs04ChangeResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{57}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *AnalyzePs04ChangeResponse) GetChange() *Ps04Change {
@@ -4960,7 +5056,7 @@ type RelationshipEvidence struct {
 
 func (x *RelationshipEvidence) Reset() {
 	*x = RelationshipEvidence{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[58]
+	mi := &file_wb_core_v1_core_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4972,7 +5068,7 @@ func (x *RelationshipEvidence) String() string {
 func (*RelationshipEvidence) ProtoMessage() {}
 
 func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[58]
+	mi := &file_wb_core_v1_core_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4985,7 +5081,7 @@ func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationshipEvidence.ProtoReflect.Descriptor instead.
 func (*RelationshipEvidence) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{58}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *RelationshipEvidence) GetRelationship() *Relationship {
@@ -5023,7 +5119,7 @@ type LoadStateRequest struct {
 
 func (x *LoadStateRequest) Reset() {
 	*x = LoadStateRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[59]
+	mi := &file_wb_core_v1_core_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5035,7 +5131,7 @@ func (x *LoadStateRequest) String() string {
 func (*LoadStateRequest) ProtoMessage() {}
 
 func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[59]
+	mi := &file_wb_core_v1_core_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5048,7 +5144,7 @@ func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateRequest.ProtoReflect.Descriptor instead.
 func (*LoadStateRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{59}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *LoadStateRequest) GetWorkspaceId() string {
@@ -5106,7 +5202,7 @@ type LoadStateResponse struct {
 
 func (x *LoadStateResponse) Reset() {
 	*x = LoadStateResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[60]
+	mi := &file_wb_core_v1_core_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5118,7 +5214,7 @@ func (x *LoadStateResponse) String() string {
 func (*LoadStateResponse) ProtoMessage() {}
 
 func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[60]
+	mi := &file_wb_core_v1_core_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5131,7 +5227,7 @@ func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateResponse.ProtoReflect.Descriptor instead.
 func (*LoadStateResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{60}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *LoadStateResponse) GetWorkspaceId() string {
@@ -5172,7 +5268,7 @@ type InvalidateWorkspaceRequest struct {
 
 func (x *InvalidateWorkspaceRequest) Reset() {
 	*x = InvalidateWorkspaceRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[61]
+	mi := &file_wb_core_v1_core_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5184,7 +5280,7 @@ func (x *InvalidateWorkspaceRequest) String() string {
 func (*InvalidateWorkspaceRequest) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[61]
+	mi := &file_wb_core_v1_core_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5197,7 +5293,7 @@ func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{61}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *InvalidateWorkspaceRequest) GetWorkspaceId() string {
@@ -5218,7 +5314,7 @@ type InvalidateWorkspaceResponse struct {
 
 func (x *InvalidateWorkspaceResponse) Reset() {
 	*x = InvalidateWorkspaceResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[62]
+	mi := &file_wb_core_v1_core_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5230,7 +5326,7 @@ func (x *InvalidateWorkspaceResponse) String() string {
 func (*InvalidateWorkspaceResponse) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[62]
+	mi := &file_wb_core_v1_core_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5243,7 +5339,7 @@ func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceResponse.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{62}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *InvalidateWorkspaceResponse) GetWorkspaceId() string {
@@ -5574,7 +5670,11 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\x0ftelemetry_count\x18\x05 \x01(\rR\x0etelemetryCount\x12!\n" +
 	"\fchange_count\x18\x06 \x01(\rR\vchangeCount\x12%\n" +
 	"\x0ewarnings_count\x18\a \x01(\rR\rwarningsCount\"\x17\n" +
-	"\x15GetPs04DatasetRequest\"\x90\x03\n" +
+	"\x15GetPs04DatasetRequest\"Q\n" +
+	"\x19ImportPs04WorkbookRequest\x12\x1a\n" +
+	"\bfilename\x18\x01 \x01(\tR\bfilename\x12\x18\n" +
+	"\acontent\x18\x02 \x01(\fR\acontent\"\x1a\n" +
+	"\x18ResetPs04WorkbookRequest\"\xad\x03\n" +
 	"\x16GetPs04DatasetResponse\x12#\n" +
 	"\rworkbook_path\x18\x01 \x01(\tR\fworkbookPath\x128\n" +
 	"\asummary\x18\x02 \x01(\v2\x1e.wb.core.v1.Ps04DatasetSummaryR\asummary\x129\n" +
@@ -5584,7 +5684,8 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\fdependencies\x18\x04 \x03(\v2\x1a.wb.core.v1.Ps04DependencyR\fdependencies\x120\n" +
 	"\achanges\x18\x05 \x03(\v2\x16.wb.core.v1.Ps04ChangeR\achanges\x12*\n" +
 	"\x05rules\x18\x06 \x03(\v2\x14.wb.core.v1.Ps04RuleR\x05rules\x12>\n" +
-	"\bwarnings\x18\a \x03(\v2\".wb.core.v1.Ps04DataQualityWarningR\bwarnings\"{\n" +
+	"\bwarnings\x18\a \x03(\v2\".wb.core.v1.Ps04DataQualityWarningR\bwarnings\x12\x1b\n" +
+	"\tis_custom\x18\b \x01(\bR\bisCustom\"{\n" +
 	"\x18AnalyzePs04ChangeRequest\x12\x1b\n" +
 	"\tchange_id\x18\x01 \x01(\tR\bchangeId\x12!\n" +
 	"\fcomponent_id\x18\x02 \x01(\tR\vcomponentId\x12\x1f\n" +
@@ -5716,11 +5817,13 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\x1fRECOMMENDATION_CATEGORY_TESTING\x10\x06\x12)\n" +
 	"%RECOMMENDATION_CATEGORY_INVESTIGATION\x10\a2e\n" +
 	"\x10DiscoveryService\x12Q\n" +
-	"\fRunDiscovery\x12\x1f.wb.core.v1.RunDiscoveryRequest\x1a .wb.core.v1.RunDiscoveryResponse2\xc0\x01\n" +
+	"\fRunDiscovery\x12\x1f.wb.core.v1.RunDiscoveryRequest\x1a .wb.core.v1.RunDiscoveryResponse2\xf8\x02\n" +
 	"\vPs04Service\x12S\n" +
 	"\n" +
 	"GetDataset\x12!.wb.core.v1.GetPs04DatasetRequest\x1a\".wb.core.v1.GetPs04DatasetResponse\x12\\\n" +
-	"\rAnalyzeChange\x12$.wb.core.v1.AnalyzePs04ChangeRequest\x1a%.wb.core.v1.AnalyzePs04ChangeResponse2\x97\x02\n" +
+	"\rAnalyzeChange\x12$.wb.core.v1.AnalyzePs04ChangeRequest\x1a%.wb.core.v1.AnalyzePs04ChangeResponse\x12[\n" +
+	"\x0eImportWorkbook\x12%.wb.core.v1.ImportPs04WorkbookRequest\x1a\".wb.core.v1.GetPs04DatasetResponse\x12Y\n" +
+	"\rResetWorkbook\x12$.wb.core.v1.ResetPs04WorkbookRequest\x1a\".wb.core.v1.GetPs04DatasetResponse2\x97\x02\n" +
 	"\rAnswerService\x12T\n" +
 	"\rAnalyzeImpact\x12 .wb.core.v1.AnalyzeImpactRequest\x1a!.wb.core.v1.AnalyzeImpactResponse\x12H\n" +
 	"\tLoadState\x12\x1c.wb.core.v1.LoadStateRequest\x1a\x1d.wb.core.v1.LoadStateResponse\x12f\n" +
@@ -5739,7 +5842,7 @@ func file_wb_core_v1_core_proto_rawDescGZIP() []byte {
 }
 
 var file_wb_core_v1_core_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
+var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_wb_core_v1_core_proto_goTypes = []any{
 	(ChangeType)(0),                     // 0: wb.core.v1.ChangeType
 	(CompletenessStatus)(0),             // 1: wb.core.v1.CompletenessStatus
@@ -5801,19 +5904,21 @@ var file_wb_core_v1_core_proto_goTypes = []any{
 	(*Ps04DataQualityWarning)(nil),      // 57: wb.core.v1.Ps04DataQualityWarning
 	(*Ps04DatasetSummary)(nil),          // 58: wb.core.v1.Ps04DatasetSummary
 	(*GetPs04DatasetRequest)(nil),       // 59: wb.core.v1.GetPs04DatasetRequest
-	(*GetPs04DatasetResponse)(nil),      // 60: wb.core.v1.GetPs04DatasetResponse
-	(*AnalyzePs04ChangeRequest)(nil),    // 61: wb.core.v1.AnalyzePs04ChangeRequest
-	(*Ps04EdgeTelemetry)(nil),           // 62: wb.core.v1.Ps04EdgeTelemetry
-	(*Ps04PathEdge)(nil),                // 63: wb.core.v1.Ps04PathEdge
-	(*Ps04Exposure)(nil),                // 64: wb.core.v1.Ps04Exposure
-	(*Ps04CriticalPath)(nil),            // 65: wb.core.v1.Ps04CriticalPath
-	(*Ps04AnalyzeSummary)(nil),          // 66: wb.core.v1.Ps04AnalyzeSummary
-	(*AnalyzePs04ChangeResponse)(nil),   // 67: wb.core.v1.AnalyzePs04ChangeResponse
-	(*RelationshipEvidence)(nil),        // 68: wb.core.v1.RelationshipEvidence
-	(*LoadStateRequest)(nil),            // 69: wb.core.v1.LoadStateRequest
-	(*LoadStateResponse)(nil),           // 70: wb.core.v1.LoadStateResponse
-	(*InvalidateWorkspaceRequest)(nil),  // 71: wb.core.v1.InvalidateWorkspaceRequest
-	(*InvalidateWorkspaceResponse)(nil), // 72: wb.core.v1.InvalidateWorkspaceResponse
+	(*ImportPs04WorkbookRequest)(nil),   // 60: wb.core.v1.ImportPs04WorkbookRequest
+	(*ResetPs04WorkbookRequest)(nil),    // 61: wb.core.v1.ResetPs04WorkbookRequest
+	(*GetPs04DatasetResponse)(nil),      // 62: wb.core.v1.GetPs04DatasetResponse
+	(*AnalyzePs04ChangeRequest)(nil),    // 63: wb.core.v1.AnalyzePs04ChangeRequest
+	(*Ps04EdgeTelemetry)(nil),           // 64: wb.core.v1.Ps04EdgeTelemetry
+	(*Ps04PathEdge)(nil),                // 65: wb.core.v1.Ps04PathEdge
+	(*Ps04Exposure)(nil),                // 66: wb.core.v1.Ps04Exposure
+	(*Ps04CriticalPath)(nil),            // 67: wb.core.v1.Ps04CriticalPath
+	(*Ps04AnalyzeSummary)(nil),          // 68: wb.core.v1.Ps04AnalyzeSummary
+	(*AnalyzePs04ChangeResponse)(nil),   // 69: wb.core.v1.AnalyzePs04ChangeResponse
+	(*RelationshipEvidence)(nil),        // 70: wb.core.v1.RelationshipEvidence
+	(*LoadStateRequest)(nil),            // 71: wb.core.v1.LoadStateRequest
+	(*LoadStateResponse)(nil),           // 72: wb.core.v1.LoadStateResponse
+	(*InvalidateWorkspaceRequest)(nil),  // 73: wb.core.v1.InvalidateWorkspaceRequest
+	(*InvalidateWorkspaceResponse)(nil), // 74: wb.core.v1.InvalidateWorkspaceResponse
 }
 var file_wb_core_v1_core_proto_depIdxs = []int32{
 	11,  // 0: wb.core.v1.Evidence.source:type_name -> wb.core.v1.EvidenceSource
@@ -5907,34 +6012,38 @@ var file_wb_core_v1_core_proto_depIdxs = []int32{
 	56,  // 88: wb.core.v1.GetPs04DatasetResponse.rules:type_name -> wb.core.v1.Ps04Rule
 	57,  // 89: wb.core.v1.GetPs04DatasetResponse.warnings:type_name -> wb.core.v1.Ps04DataQualityWarning
 	54,  // 90: wb.core.v1.Ps04PathEdge.dependency:type_name -> wb.core.v1.Ps04Dependency
-	62,  // 91: wb.core.v1.Ps04PathEdge.telemetry:type_name -> wb.core.v1.Ps04EdgeTelemetry
-	63,  // 92: wb.core.v1.Ps04Exposure.path_edges:type_name -> wb.core.v1.Ps04PathEdge
+	64,  // 91: wb.core.v1.Ps04PathEdge.telemetry:type_name -> wb.core.v1.Ps04EdgeTelemetry
+	65,  // 92: wb.core.v1.Ps04Exposure.path_edges:type_name -> wb.core.v1.Ps04PathEdge
 	55,  // 93: wb.core.v1.AnalyzePs04ChangeResponse.change:type_name -> wb.core.v1.Ps04Change
 	53,  // 94: wb.core.v1.AnalyzePs04ChangeResponse.root_component:type_name -> wb.core.v1.Ps04Component
-	66,  // 95: wb.core.v1.AnalyzePs04ChangeResponse.summary:type_name -> wb.core.v1.Ps04AnalyzeSummary
-	64,  // 96: wb.core.v1.AnalyzePs04ChangeResponse.exposures:type_name -> wb.core.v1.Ps04Exposure
-	65,  // 97: wb.core.v1.AnalyzePs04ChangeResponse.critical_path:type_name -> wb.core.v1.Ps04CriticalPath
+	68,  // 95: wb.core.v1.AnalyzePs04ChangeResponse.summary:type_name -> wb.core.v1.Ps04AnalyzeSummary
+	66,  // 96: wb.core.v1.AnalyzePs04ChangeResponse.exposures:type_name -> wb.core.v1.Ps04Exposure
+	67,  // 97: wb.core.v1.AnalyzePs04ChangeResponse.critical_path:type_name -> wb.core.v1.Ps04CriticalPath
 	56,  // 98: wb.core.v1.AnalyzePs04ChangeResponse.rules:type_name -> wb.core.v1.Ps04Rule
 	13,  // 99: wb.core.v1.RelationshipEvidence.relationship:type_name -> wb.core.v1.Relationship
 	13,  // 100: wb.core.v1.LoadStateRequest.relationships:type_name -> wb.core.v1.Relationship
-	68,  // 101: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
+	70,  // 101: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
 	12,  // 102: wb.core.v1.LoadStateRequest.evidence:type_name -> wb.core.v1.Evidence
 	10,  // 103: wb.core.v1.LoadStateRequest.observed_resources:type_name -> wb.core.v1.ResourceIdentity
 	31,  // 104: wb.core.v1.LoadStateRequest.diagnostics:type_name -> wb.core.v1.DiagnosticItem
 	19,  // 105: wb.core.v1.DiscoveryService.RunDiscovery:input_type -> wb.core.v1.RunDiscoveryRequest
 	59,  // 106: wb.core.v1.Ps04Service.GetDataset:input_type -> wb.core.v1.GetPs04DatasetRequest
-	61,  // 107: wb.core.v1.Ps04Service.AnalyzeChange:input_type -> wb.core.v1.AnalyzePs04ChangeRequest
-	23,  // 108: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
-	69,  // 109: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
-	71,  // 110: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
-	20,  // 111: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
-	60,  // 112: wb.core.v1.Ps04Service.GetDataset:output_type -> wb.core.v1.GetPs04DatasetResponse
-	67,  // 113: wb.core.v1.Ps04Service.AnalyzeChange:output_type -> wb.core.v1.AnalyzePs04ChangeResponse
-	32,  // 114: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
-	70,  // 115: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
-	72,  // 116: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
-	111, // [111:117] is the sub-list for method output_type
-	105, // [105:111] is the sub-list for method input_type
+	63,  // 107: wb.core.v1.Ps04Service.AnalyzeChange:input_type -> wb.core.v1.AnalyzePs04ChangeRequest
+	60,  // 108: wb.core.v1.Ps04Service.ImportWorkbook:input_type -> wb.core.v1.ImportPs04WorkbookRequest
+	61,  // 109: wb.core.v1.Ps04Service.ResetWorkbook:input_type -> wb.core.v1.ResetPs04WorkbookRequest
+	23,  // 110: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
+	71,  // 111: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
+	73,  // 112: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
+	20,  // 113: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
+	62,  // 114: wb.core.v1.Ps04Service.GetDataset:output_type -> wb.core.v1.GetPs04DatasetResponse
+	69,  // 115: wb.core.v1.Ps04Service.AnalyzeChange:output_type -> wb.core.v1.AnalyzePs04ChangeResponse
+	62,  // 116: wb.core.v1.Ps04Service.ImportWorkbook:output_type -> wb.core.v1.GetPs04DatasetResponse
+	62,  // 117: wb.core.v1.Ps04Service.ResetWorkbook:output_type -> wb.core.v1.GetPs04DatasetResponse
+	32,  // 118: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
+	72,  // 119: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
+	74,  // 120: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
+	113, // [113:121] is the sub-list for method output_type
+	105, // [105:113] is the sub-list for method input_type
 	105, // [105:105] is the sub-list for extension type_name
 	105, // [105:105] is the sub-list for extension extendee
 	0,   // [0:105] is the sub-list for field type_name
@@ -5960,7 +6069,7 @@ func file_wb_core_v1_core_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_wb_core_v1_core_proto_rawDesc), len(file_wb_core_v1_core_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   63,
+			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

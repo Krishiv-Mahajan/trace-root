@@ -650,6 +650,13 @@ message Ps04DatasetSummary {
 
 message GetPs04DatasetRequest {}
 
+message ImportPs04WorkbookRequest {
+  string filename = 1;
+  bytes content = 2;
+}
+
+message ResetPs04WorkbookRequest {}
+
 message GetPs04DatasetResponse {
   string workbook_path = 1;
   Ps04DatasetSummary summary = 2;
@@ -658,6 +665,7 @@ message GetPs04DatasetResponse {
   repeated Ps04Change changes = 5;
   repeated Ps04Rule rules = 6;
   repeated Ps04DataQualityWarning warnings = 7;
+  bool is_custom = 8;
 }
 
 message AnalyzePs04ChangeRequest {
@@ -721,6 +729,8 @@ message AnalyzePs04ChangeResponse {
 service Ps04Service {
   rpc GetDataset(GetPs04DatasetRequest) returns (GetPs04DatasetResponse);
   rpc AnalyzeChange(AnalyzePs04ChangeRequest) returns (AnalyzePs04ChangeResponse);
+  rpc ImportWorkbook(ImportPs04WorkbookRequest) returns (GetPs04DatasetResponse);
+  rpc ResetWorkbook(ResetPs04WorkbookRequest) returns (GetPs04DatasetResponse);
 }
 
 // ---------------------------------------------------------------------------

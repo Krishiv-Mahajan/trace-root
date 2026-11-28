@@ -509,6 +509,7 @@ export interface Ps04DatasetSummary {
 
 export interface Ps04DatasetResponse {
   workbook_path: string;
+  is_custom?: boolean;
   summary?: Ps04DatasetSummary;
   components: Ps04Component[];
   dependencies: Ps04Dependency[];

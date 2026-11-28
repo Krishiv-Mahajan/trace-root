@@ -186,6 +186,28 @@ func (c *Client) AnalyzePs04Change(ctx context.Context, req *corev1.AnalyzePs04C
 	return c.ps04Client.AnalyzeChange(ctx, req, opts...)
 }
 
+// ImportPs04Workbook uploads and activates a custom PS-04 .xlsx workbook in the Rust Core Engine.
+func (c *Client) ImportPs04Workbook(ctx context.Context, req *corev1.ImportPs04WorkbookRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error) {
+	if c == nil || c.ps04Client == nil {
+		return nil, status.Error(codes.FailedPrecondition, "client is not connected")
+	}
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+	return c.ps04Client.ImportWorkbook(ctx, req, opts...)
+}
+
+// ResetPs04Workbook restores the bundled default PS-04 workbook in the Rust Core Engine.
+func (c *Client) ResetPs04Workbook(ctx context.Context, req *corev1.ResetPs04WorkbookRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error) {
+	if c == nil || c.ps04Client == nil {
+		return nil, status.Error(codes.FailedPrecondition, "client is not connected")
+	}
+	if req == nil {
+		req = &corev1.ResetPs04WorkbookRequest{}
+	}
+	return c.ps04Client.ResetWorkbook(ctx, req, opts...)
+}
+
 // ServerInstanceID returns the most recent server instance ID observed from gRPC response metadata.
 func (c *Client) ServerInstanceID() string {
 	if c == nil || c.lastInstanceID == nil {

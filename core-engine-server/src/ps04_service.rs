@@ -5,22 +5,22 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, RwLock};
 
 use tonic::{Request, Response, Status};
 use wb_core_engine::ps04::critical_path::select_critical_path;
 use wb_core_engine::ps04::diagnostics::WarningKind;
 use wb_core_engine::ps04::telemetry::TelemetryEvidence;
 use wb_core_engine::ps04::{
-    load_workbook, Change, ChangeType, Component, ContractType, Dependency, Evidence, Exposure,
-    ImpactGraph, Observation, Risk, Strength, WorkbookData,
+    load_workbook, load_workbook_from_bytes, Change, ChangeType, Component, ContractType,
+    Dependency, Evidence, Exposure, ImpactGraph, Observation, Risk, Strength, WorkbookData,
 };
 use wb_core_proto::core_v1::ps04_service_server::Ps04Service;
 use wb_core_proto::core_v1::{
     AnalyzePs04ChangeRequest, AnalyzePs04ChangeResponse, GetPs04DatasetRequest,
-    GetPs04DatasetResponse, Ps04AnalyzeSummary, Ps04Change, Ps04Component, Ps04CriticalPath,
-    Ps04DataQualityWarning, Ps04DatasetSummary, Ps04Dependency, Ps04EdgeTelemetry, Ps04Exposure,
-    Ps04PathEdge, Ps04Rule,
+    GetPs04DatasetResponse, ImportPs04WorkbookRequest, Ps04AnalyzeSummary, Ps04Change,
+    Ps04Component, Ps04CriticalPath, Ps04DataQualityWarning, Ps04DatasetSummary, Ps04Dependency,
+    Ps04EdgeTelemetry, Ps04Exposure, Ps04PathEdge, Ps04Rule, ResetPs04WorkbookRequest,
 };
 
 const DEFAULT_WORKBOOK_PATHS: &[&str] = &[
@@ -28,14 +28,22 @@ const DEFAULT_WORKBOOK_PATHS: &[&str] = &[
     "../data/PS04_Before_It_Breaks.xlsx",
 ];
 
+const MAX_WORKBOOK_UPLOAD_BYTES: usize = 10 * 1024 * 1024; // 10 MiB
+
+struct ActiveWorkbookState {
+    default_loaded: Option<Result<(String, Arc<WorkbookData>), String>>,
+    custom: Option<(String, Arc<WorkbookData>)>,
+}
+
 enum WorkbookSource {
     Preloaded {
-        path: String,
-        data: Arc<WorkbookData>,
+        default_path: String,
+        default_data: Arc<WorkbookData>,
+        custom: RwLock<Option<(String, Arc<WorkbookData>)>>,
     },
     LazyEnv {
         explicit_path: Option<PathBuf>,
-        cache: OnceLock<Result<(String, Arc<WorkbookData>), String>>,
+        state: RwLock<ActiveWorkbookState>,
     },
 }
 
@@ -58,7 +66,10 @@ impl Ps04ServiceImpl {
         Self {
             source: Arc::new(WorkbookSource::LazyEnv {
                 explicit_path,
-                cache: OnceLock::new(),
+                state: RwLock::new(ActiveWorkbookState {
+                    default_loaded: None,
+                    custom: None,
+                }),
             }),
         }
     }
@@ -68,7 +79,10 @@ impl Ps04ServiceImpl {
         Self {
             source: Arc::new(WorkbookSource::LazyEnv {
                 explicit_path: Some(path.into()),
-                cache: OnceLock::new(),
+                state: RwLock::new(ActiveWorkbookState {
+                    default_loaded: None,
+                    custom: None,
+                }),
             }),
         }
     }
@@ -77,45 +91,192 @@ impl Ps04ServiceImpl {
     pub fn from_workbook(path: impl Into<String>, data: WorkbookData) -> Self {
         Self {
             source: Arc::new(WorkbookSource::Preloaded {
-                path: path.into(),
-                data: Arc::new(data),
+                default_path: path.into(),
+                default_data: Arc::new(data),
+                custom: RwLock::new(None),
             }),
         }
     }
 
-    fn get_workbook(&self) -> Result<(&str, &WorkbookData), Status> {
+    fn load_default_from_disk(explicit_path: &Option<PathBuf>) -> Result<(String, Arc<WorkbookData>), String> {
+        let candidate: PathBuf = if let Some(p) = explicit_path {
+            p.clone()
+        } else {
+            DEFAULT_WORKBOOK_PATHS
+                .iter()
+                .map(Path::new)
+                .find(|p| p.exists())
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| PathBuf::from(DEFAULT_WORKBOOK_PATHS[0]))
+        };
+        load_workbook(&candidate)
+            .map(|wb| (candidate.display().to_string(), Arc::new(wb)))
+            .map_err(|e| {
+                format!(
+                    "failed to load PS-04 workbook '{}': {e}",
+                    candidate.display()
+                )
+            })
+    }
+
+    fn get_workbook_snapshot(&self) -> Result<(String, bool, Arc<WorkbookData>), Status> {
         match self.source.as_ref() {
-            WorkbookSource::Preloaded { path, data } => Ok((path.as_str(), data.as_ref())),
+            WorkbookSource::Preloaded {
+                default_path,
+                default_data,
+                custom,
+            } => {
+                let guard = custom
+                    .read()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                if let Some((path, data)) = guard.as_ref() {
+                    Ok((path.clone(), true, Arc::clone(data)))
+                } else {
+                    Ok((default_path.clone(), false, Arc::clone(default_data)))
+                }
+            }
             WorkbookSource::LazyEnv {
                 explicit_path,
-                cache,
+                state,
             } => {
-                let res = cache.get_or_init(|| {
-                    let candidate: PathBuf = if let Some(p) = explicit_path {
-                        p.clone()
-                    } else {
-                        DEFAULT_WORKBOOK_PATHS
-                            .iter()
-                            .map(Path::new)
-                            .find(|p| p.exists())
-                            .map(Path::to_path_buf)
-                            .unwrap_or_else(|| PathBuf::from(DEFAULT_WORKBOOK_PATHS[0]))
-                    };
-                    load_workbook(&candidate)
-                        .map(|wb| (candidate.display().to_string(), Arc::new(wb)))
-                        .map_err(|e| {
-                            format!(
-                                "failed to load PS-04 workbook '{}': {e}",
-                                candidate.display()
-                            )
-                        })
-                });
-                match res {
-                    Ok((path, data)) => Ok((path.as_str(), data.as_ref())),
+                {
+                    let guard = state
+                        .read()
+                        .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                    if let Some((path, data)) = guard.custom.as_ref() {
+                        return Ok((path.clone(), true, Arc::clone(data)));
+                    }
+                    if let Some(res) = guard.default_loaded.as_ref() {
+                        return match res {
+                            Ok((path, data)) => Ok((path.clone(), false, Arc::clone(data))),
+                            Err(msg) => Err(Status::failed_precondition(msg.clone())),
+                        };
+                    }
+                }
+
+                let loaded = Self::load_default_from_disk(explicit_path);
+                let mut guard = state
+                    .write()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                if let Some((path, data)) = guard.custom.as_ref() {
+                    return Ok((path.clone(), true, Arc::clone(data)));
+                }
+                let res_ref = guard.default_loaded.get_or_insert(loaded);
+                match res_ref {
+                    Ok((path, data)) => Ok((path.clone(), false, Arc::clone(data))),
                     Err(msg) => Err(Status::failed_precondition(msg.clone())),
                 }
             }
         }
+    }
+
+    fn set_custom_workbook(&self, path: String, wb: WorkbookData) -> Result<Arc<WorkbookData>, Status> {
+        let arc_wb = Arc::new(wb);
+        match self.source.as_ref() {
+            WorkbookSource::Preloaded { custom, .. } => {
+                let mut guard = custom
+                    .write()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                *guard = Some((path, Arc::clone(&arc_wb)));
+                Ok(arc_wb)
+            }
+            WorkbookSource::LazyEnv { state, .. } => {
+                let mut guard = state
+                    .write()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                guard.custom = Some((path, Arc::clone(&arc_wb)));
+                Ok(arc_wb)
+            }
+        }
+    }
+
+    fn clear_custom_workbook(&self) -> Result<(String, Arc<WorkbookData>), Status> {
+        match self.source.as_ref() {
+            WorkbookSource::Preloaded {
+                default_path,
+                default_data,
+                custom,
+            } => {
+                let mut guard = custom
+                    .write()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                *guard = None;
+                Ok((default_path.clone(), Arc::clone(default_data)))
+            }
+            WorkbookSource::LazyEnv {
+                explicit_path,
+                state,
+            } => {
+                let mut guard = state
+                    .write()
+                    .map_err(|_| Status::internal("workbook lock poisoned"))?;
+                guard.custom = None;
+                if guard.default_loaded.is_none() {
+                    guard.default_loaded = Some(Self::load_default_from_disk(explicit_path));
+                }
+                match guard.default_loaded.as_ref().unwrap() {
+                    Ok((path, data)) => Ok((path.clone(), Arc::clone(data))),
+                    Err(msg) => Err(Status::failed_precondition(msg.clone())),
+                }
+            }
+        }
+    }
+}
+
+fn build_dataset_response(path: &str, is_custom: bool, wb: &WorkbookData) -> GetPs04DatasetResponse {
+    let domains: BTreeSet<String> = wb
+        .components
+        .iter()
+        .filter_map(|c| c.domain.clone())
+        .filter(|d| !d.is_empty())
+        .collect();
+
+    let warnings = wb.data_quality_warnings();
+
+    let mut components: Vec<Ps04Component> =
+        wb.components.iter().map(component_to_proto).collect();
+    components.sort_by(|a, b| a.component_id.cmp(&b.component_id));
+
+    let mut dependencies: Vec<Ps04Dependency> =
+        wb.dependencies.iter().map(dependency_to_proto).collect();
+    dependencies.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
+
+    let mut changes: Vec<Ps04Change> = wb.changes.iter().map(change_to_proto).collect();
+    changes.sort_by(|a, b| a.change_id.cmp(&b.change_id));
+
+    let rules: Vec<Ps04Rule> = wb.rules.iter().map(rule_to_proto).collect();
+
+    let proto_warnings: Vec<Ps04DataQualityWarning> = warnings
+        .iter()
+        .map(|w| Ps04DataQualityWarning {
+            kind: format!("{:?}", w.kind),
+            sheet: w.sheet.to_string(),
+            record_id: w.record_id.to_string(),
+            source_row: w.source_row.unwrap_or(0) as u32,
+            has_source_row: w.source_row.is_some(),
+            message: w.message.clone(),
+        })
+        .collect();
+
+    let summary = Ps04DatasetSummary {
+        component_count: wb.components.len() as u32,
+        domain_count: domains.len() as u32,
+        domains: domains.into_iter().collect(),
+        dependency_count: wb.dependencies.len() as u32,
+        telemetry_count: wb.telemetry.len() as u32,
+        change_count: wb.changes.len() as u32,
+        warnings_count: proto_warnings.len() as u32,
+    };
+
+    GetPs04DatasetResponse {
+        workbook_path: path.to_string(),
+        summary: Some(summary),
+        components,
+        dependencies,
+        changes,
+        rules,
+        warnings: proto_warnings,
+        is_custom,
     }
 }
 
@@ -125,61 +286,59 @@ impl Ps04Service for Ps04ServiceImpl {
         &self,
         _request: Request<GetPs04DatasetRequest>,
     ) -> Result<Response<GetPs04DatasetResponse>, Status> {
-        let (path, wb) = self.get_workbook()?;
+        let (path, is_custom, wb) = self.get_workbook_snapshot()?;
+        Ok(Response::new(build_dataset_response(&path, is_custom, wb.as_ref())))
+    }
 
-        let domains: BTreeSet<String> = wb
-            .components
-            .iter()
-            .filter_map(|c| c.domain.clone())
-            .filter(|d| !d.is_empty())
-            .collect();
-
-        let warnings = wb.data_quality_warnings();
-
-        let mut components: Vec<Ps04Component> =
-            wb.components.iter().map(component_to_proto).collect();
-        components.sort_by(|a, b| a.component_id.cmp(&b.component_id));
-
-        let mut dependencies: Vec<Ps04Dependency> =
-            wb.dependencies.iter().map(dependency_to_proto).collect();
-        dependencies.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
-
-        let mut changes: Vec<Ps04Change> = wb.changes.iter().map(change_to_proto).collect();
-        changes.sort_by(|a, b| a.change_id.cmp(&b.change_id));
-
-        let rules: Vec<Ps04Rule> = wb.rules.iter().map(rule_to_proto).collect();
-
-        let proto_warnings: Vec<Ps04DataQualityWarning> = warnings
-            .iter()
-            .map(|w| Ps04DataQualityWarning {
-                kind: format!("{:?}", w.kind),
-                sheet: w.sheet.to_string(),
-                record_id: w.record_id.to_string(),
-                source_row: w.source_row.unwrap_or(0) as u32,
-                has_source_row: w.source_row.is_some(),
-                message: w.message.clone(),
-            })
-            .collect();
-
-        let summary = Ps04DatasetSummary {
-            component_count: wb.components.len() as u32,
-            domain_count: domains.len() as u32,
-            domains: domains.into_iter().collect(),
-            dependency_count: wb.dependencies.len() as u32,
-            telemetry_count: wb.telemetry.len() as u32,
-            change_count: wb.changes.len() as u32,
-            warnings_count: proto_warnings.len() as u32,
+    async fn import_workbook(
+        &self,
+        request: Request<ImportPs04WorkbookRequest>,
+    ) -> Result<Response<GetPs04DatasetResponse>, Status> {
+        let req = request.into_inner();
+        let filename = req.filename.trim();
+        let display_name = if filename.is_empty() {
+            "imported-workbook.xlsx".to_string()
+        } else {
+            Path::new(filename)
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("imported-workbook.xlsx")
+                .to_string()
         };
 
-        Ok(Response::new(GetPs04DatasetResponse {
-            workbook_path: path.to_string(),
-            summary: Some(summary),
-            components,
-            dependencies,
-            changes,
-            rules,
-            warnings: proto_warnings,
-        }))
+        if !display_name.to_ascii_lowercase().ends_with(".xlsx") {
+            return Err(Status::invalid_argument(
+                "only .xlsx workbook files are supported",
+            ));
+        }
+        if req.content.is_empty() {
+            return Err(Status::invalid_argument("uploaded workbook file is empty"));
+        }
+        if req.content.len() > MAX_WORKBOOK_UPLOAD_BYTES {
+            return Err(Status::invalid_argument(format!(
+                "workbook exceeds maximum allowed size of {} bytes",
+                MAX_WORKBOOK_UPLOAD_BYTES
+            )));
+        }
+
+        // Parse & validate BEFORE mutating active state so failed imports never corrupt it.
+        let wb = load_workbook_from_bytes(&req.content, &display_name)
+            .map_err(|e| Status::invalid_argument(format!("invalid PS-04 workbook: {e}")))?;
+
+        let arc_wb = self.set_custom_workbook(display_name.clone(), wb)?;
+        Ok(Response::new(build_dataset_response(
+            &display_name,
+            true,
+            arc_wb.as_ref(),
+        )))
+    }
+
+    async fn reset_workbook(
+        &self,
+        _request: Request<ResetPs04WorkbookRequest>,
+    ) -> Result<Response<GetPs04DatasetResponse>, Status> {
+        let (path, wb) = self.clear_custom_workbook()?;
+        Ok(Response::new(build_dataset_response(&path, false, wb.as_ref())))
     }
 
     async fn analyze_change(
@@ -187,7 +346,8 @@ impl Ps04Service for Ps04ServiceImpl {
         request: Request<AnalyzePs04ChangeRequest>,
     ) -> Result<Response<AnalyzePs04ChangeResponse>, Status> {
         let req = request.into_inner();
-        let (_, wb) = self.get_workbook()?;
+        let (_, _, wb_arc) = self.get_workbook_snapshot()?;
+        let wb = wb_arc.as_ref();
 
         let (selected_change, target_id, change_type) = resolve_change_request(wb, &req)?;
 
@@ -857,5 +1017,78 @@ mod tests {
             .limitations
             .iter()
             .any(|l| l.contains("Telemetry coverage on analyzed paths")));
+    }
+
+    #[tokio::test]
+    async fn test_import_workbook_validation_atomicity_and_reset() {
+        let svc = Ps04ServiceImpl::from_workbook("mem://default.xlsx", sample_workbook());
+
+        // 1. Invalid / corrupted workbook must fail and preserve default active dataset
+        let err = svc
+            .import_workbook(Request::new(ImportPs04WorkbookRequest {
+                filename: "broken.xlsx".into(),
+                content: b"not-a-valid-xlsx".to_vec(),
+            }))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code(), tonic::Code::InvalidArgument);
+
+        let ds_after_fail = svc
+            .get_dataset(Request::new(GetPs04DatasetRequest {}))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(ds_after_fail.workbook_path, "mem://default.xlsx");
+        assert_eq!(ds_after_fail.summary.unwrap().component_count, 4);
+
+        // 2. Valid workbook import swaps active dataset & updates simulation
+        let candidate = ["data/PS04_Before_It_Breaks.xlsx", "../data/PS04_Before_It_Breaks.xlsx"]
+            .iter()
+            .map(Path::new)
+            .find(|p| p.exists())
+            .expect("bundled PS04 workbook must exist for test");
+        let bytes = std::fs::read(candidate).unwrap();
+
+        let imported = svc
+            .import_workbook(Request::new(ImportPs04WorkbookRequest {
+                filename: "custom_sim.xlsx".into(),
+                content: bytes,
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(imported.workbook_path, "custom_sim.xlsx");
+        assert!(imported.is_custom);
+        assert_eq!(imported.summary.unwrap().component_count, 60);
+
+        let ds_active = svc
+            .get_dataset(Request::new(GetPs04DatasetRequest {}))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(ds_active.workbook_path, "custom_sim.xlsx");
+        assert!(ds_active.is_custom);
+
+        // 2b. Importing a custom workbook with the default filename still marks is_custom = true
+        let same_name = svc
+            .import_workbook(Request::new(ImportPs04WorkbookRequest {
+                filename: "PS04_Before_It_Breaks.xlsx".into(),
+                content: std::fs::read(candidate).unwrap(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(same_name.workbook_path, "PS04_Before_It_Breaks.xlsx");
+        assert!(same_name.is_custom);
+
+        // 3. Reset restores default dataset
+        let reset = svc
+            .reset_workbook(Request::new(ResetPs04WorkbookRequest {}))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(reset.workbook_path, "mem://default.xlsx");
+        assert!(!reset.is_custom);
+        assert_eq!(reset.summary.unwrap().component_count, 4);
     }
 }

@@ -1,8 +1,9 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
-use calamine::{open_workbook, Data, Reader, Xlsx};
+use calamine::{open_workbook, open_workbook_from_rs, Data, Reader, Xlsx};
 
 use super::{
     Change, ChangeType, Component, ContractType, Dependency, Evidence, Observation, Rule, Strength,
@@ -23,8 +24,25 @@ impl std::error::Error for ImportError {}
 /// Import the PS-04 data and the official rules from a local XLSX file.
 pub fn load_workbook(path: impl AsRef<Path>) -> Result<WorkbookData, ImportError> {
     let path = path.as_ref();
-    let mut workbook: Xlsx<_> =
+    let workbook: Xlsx<_> =
         open_workbook(path).map_err(|error| ImportError(format!("{}: {error}", path.display())))?;
+    read_workbook_data(workbook)
+}
+
+/// Import the PS-04 data and the official rules from raw XLSX bytes in memory.
+pub fn load_workbook_from_bytes(
+    bytes: &[u8],
+    source_name: &str,
+) -> Result<WorkbookData, ImportError> {
+    if bytes.is_empty() {
+        return Err(ImportError(format!("{source_name}: workbook file is empty")));
+    }
+    let workbook: Xlsx<_> = open_workbook_from_rs(Cursor::new(bytes))
+        .map_err(|error| ImportError(format!("{source_name}: {error}")))?;
+    read_workbook_data(workbook)
+}
+
+fn read_workbook_data<R: Read + Seek>(mut workbook: Xlsx<R>) -> Result<WorkbookData, ImportError> {
 
     let components = read_sheet(
         &mut workbook,
@@ -50,6 +68,11 @@ pub fn load_workbook(path: impl AsRef<Path>) -> Result<WorkbookData, ImportError
             })
         },
     )?;
+    if components.is_empty() {
+        return Err(ImportError(
+            "Components: workbook contains no component rows".to_string(),
+        ));
+    }
     let component_ids: HashSet<&str> = components
         .iter()
         .map(|component| component.component_id.as_str())

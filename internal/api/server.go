@@ -105,6 +105,8 @@ func (s *Server) setupRoutes() {
 	// 5b. PS-04 workbook demo endpoints
 	s.mux.Handle("GET /api/v1/ps04/dataset", s.handlePs04Dataset())
 	s.mux.Handle("POST /api/v1/ps04/analyze", s.handlePs04Analyze())
+	s.mux.Handle("POST /api/v1/ps04/import", s.handlePs04Import())
+	s.mux.Handle("POST /api/v1/ps04/reset", s.handlePs04Reset())
 
 	// 6. Fallback 404 handler matching Express lines 109-114
 	s.mux.Handle("/", NotFoundHandler())

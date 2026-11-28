@@ -9,7 +9,7 @@ mod xlsx;
 pub mod critical_path;
 
 pub use impact::{Exposure, ImpactGraph, Risk, UnknownComponent};
-pub use xlsx::{load_workbook, ImportError};
+pub use xlsx::{load_workbook, load_workbook_from_bytes, ImportError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ContractType {

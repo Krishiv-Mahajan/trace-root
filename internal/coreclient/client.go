@@ -22,11 +22,12 @@ import (
 // DefaultAddress is the default host:port address of the WhatBreaks Core Engine gRPC server.
 const DefaultAddress = "127.0.0.1:50051"
 
-// Client wraps the generated DiscoveryServiceClient and AnswerServiceClient and their underlying gRPC connection.
+// Client wraps the generated DiscoveryServiceClient, AnswerServiceClient, and Ps04ServiceClient and their underlying gRPC connection.
 type Client struct {
 	conn           *grpc.ClientConn
 	client         corev1.DiscoveryServiceClient
 	answerClient   corev1.AnswerServiceClient
+	ps04Client     corev1.Ps04ServiceClient
 	lastInstanceID *atomic.Pointer[string]
 }
 
@@ -75,6 +76,7 @@ func Connect(ctx context.Context, target string, opts ...grpc.DialOption) (*Clie
 		conn:           conn,
 		client:         corev1.NewDiscoveryServiceClient(conn),
 		answerClient:   corev1.NewAnswerServiceClient(conn),
+		ps04Client:     corev1.NewPs04ServiceClient(conn),
 		lastInstanceID: &lastInstanceID,
 	}, nil
 }
@@ -86,6 +88,7 @@ func NewFromConn(conn *grpc.ClientConn) *Client {
 		conn:           conn,
 		client:         corev1.NewDiscoveryServiceClient(conn),
 		answerClient:   corev1.NewAnswerServiceClient(conn),
+		ps04Client:     corev1.NewPs04ServiceClient(conn),
 		lastInstanceID: &lastInstanceID,
 	}
 }
@@ -159,6 +162,28 @@ func (c *Client) InvalidateWorkspace(ctx context.Context, req *corev1.Invalidate
 // AnswerServiceClient returns the raw generated AnswerServiceClient interface.
 func (c *Client) AnswerServiceClient() corev1.AnswerServiceClient {
 	return c.answerClient
+}
+
+// GetPs04Dataset fetches the loaded PS-04 workbook dataset from the Rust Core Engine.
+func (c *Client) GetPs04Dataset(ctx context.Context, req *corev1.GetPs04DatasetRequest, opts ...grpc.CallOption) (*corev1.GetPs04DatasetResponse, error) {
+	if c == nil || c.ps04Client == nil {
+		return nil, status.Error(codes.FailedPrecondition, "client is not connected")
+	}
+	if req == nil {
+		req = &corev1.GetPs04DatasetRequest{}
+	}
+	return c.ps04Client.GetDataset(ctx, req, opts...)
+}
+
+// AnalyzePs04Change executes a PS-04 change-impact simulation on the Rust Core Engine.
+func (c *Client) AnalyzePs04Change(ctx context.Context, req *corev1.AnalyzePs04ChangeRequest, opts ...grpc.CallOption) (*corev1.AnalyzePs04ChangeResponse, error) {
+	if c == nil || c.ps04Client == nil {
+		return nil, status.Error(codes.FailedPrecondition, "client is not connected")
+	}
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+	return c.ps04Client.AnalyzeChange(ctx, req, opts...)
 }
 
 // ServerInstanceID returns the most recent server instance ID observed from gRPC response metadata.

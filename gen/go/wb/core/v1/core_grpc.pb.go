@@ -156,6 +156,146 @@ var DiscoveryService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	Ps04Service_GetDataset_FullMethodName    = "/wb.core.v1.Ps04Service/GetDataset"
+	Ps04Service_AnalyzeChange_FullMethodName = "/wb.core.v1.Ps04Service/AnalyzeChange"
+)
+
+// Ps04ServiceClient is the client API for Ps04Service service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type Ps04ServiceClient interface {
+	GetDataset(ctx context.Context, in *GetPs04DatasetRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error)
+	AnalyzeChange(ctx context.Context, in *AnalyzePs04ChangeRequest, opts ...grpc.CallOption) (*AnalyzePs04ChangeResponse, error)
+}
+
+type ps04ServiceClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewPs04ServiceClient(cc grpc.ClientConnInterface) Ps04ServiceClient {
+	return &ps04ServiceClient{cc}
+}
+
+func (c *ps04ServiceClient) GetDataset(ctx context.Context, in *GetPs04DatasetRequest, opts ...grpc.CallOption) (*GetPs04DatasetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPs04DatasetResponse)
+	err := c.cc.Invoke(ctx, Ps04Service_GetDataset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ps04ServiceClient) AnalyzeChange(ctx context.Context, in *AnalyzePs04ChangeRequest, opts ...grpc.CallOption) (*AnalyzePs04ChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AnalyzePs04ChangeResponse)
+	err := c.cc.Invoke(ctx, Ps04Service_AnalyzeChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// Ps04ServiceServer is the server API for Ps04Service service.
+// All implementations must embed UnimplementedPs04ServiceServer
+// for forward compatibility.
+type Ps04ServiceServer interface {
+	GetDataset(context.Context, *GetPs04DatasetRequest) (*GetPs04DatasetResponse, error)
+	AnalyzeChange(context.Context, *AnalyzePs04ChangeRequest) (*AnalyzePs04ChangeResponse, error)
+	mustEmbedUnimplementedPs04ServiceServer()
+}
+
+// UnimplementedPs04ServiceServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedPs04ServiceServer struct{}
+
+func (UnimplementedPs04ServiceServer) GetDataset(context.Context, *GetPs04DatasetRequest) (*GetPs04DatasetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDataset not implemented")
+}
+func (UnimplementedPs04ServiceServer) AnalyzeChange(context.Context, *AnalyzePs04ChangeRequest) (*AnalyzePs04ChangeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AnalyzeChange not implemented")
+}
+func (UnimplementedPs04ServiceServer) mustEmbedUnimplementedPs04ServiceServer() {}
+func (UnimplementedPs04ServiceServer) testEmbeddedByValue()                     {}
+
+// UnsafePs04ServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to Ps04ServiceServer will
+// result in compilation errors.
+type UnsafePs04ServiceServer interface {
+	mustEmbedUnimplementedPs04ServiceServer()
+}
+
+func RegisterPs04ServiceServer(s grpc.ServiceRegistrar, srv Ps04ServiceServer) {
+	// If the following call panics, it indicates UnimplementedPs04ServiceServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Ps04Service_ServiceDesc, srv)
+}
+
+func _Ps04Service_GetDataset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPs04DatasetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(Ps04ServiceServer).GetDataset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Ps04Service_GetDataset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(Ps04ServiceServer).GetDataset(ctx, req.(*GetPs04DatasetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Ps04Service_AnalyzeChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AnalyzePs04ChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(Ps04ServiceServer).AnalyzeChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Ps04Service_AnalyzeChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(Ps04ServiceServer).AnalyzeChange(ctx, req.(*AnalyzePs04ChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// Ps04Service_ServiceDesc is the grpc.ServiceDesc for Ps04Service service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Ps04Service_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "wb.core.v1.Ps04Service",
+	HandlerType: (*Ps04ServiceServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetDataset",
+			Handler:    _Ps04Service_GetDataset_Handler,
+		},
+		{
+			MethodName: "AnalyzeChange",
+			Handler:    _Ps04Service_AnalyzeChange_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "wb/core/v1/core.proto",
+}
+
+const (
 	AnswerService_AnalyzeImpact_FullMethodName       = "/wb.core.v1.AnswerService/AnalyzeImpact"
 	AnswerService_LoadState_FullMethodName           = "/wb.core.v1.AnswerService/LoadState"
 	AnswerService_InvalidateWorkspace_FullMethodName = "/wb.core.v1.AnswerService/InvalidateWorkspace"

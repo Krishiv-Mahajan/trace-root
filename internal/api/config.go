@@ -60,6 +60,7 @@ type Config struct {
 	SpeedLimitDelayAt     int
 	SpeedLimitDelayMs     time.Duration
 	ImpactHandler         http.Handler
+	Ps04Client            Ps04Client
 	Store                 state.Store
 	Reconciler            state.Reconciler
 	K8sCollector          *k8s.Collector

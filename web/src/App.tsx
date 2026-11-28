@@ -3,6 +3,7 @@ import { Sidebar } from "./components/Sidebar";
 import type { NavPage } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { InvestigatePage } from "./components/InvestigatePage";
+import { Ps04DemoPage } from "./components/Ps04DemoPage";
 import { ResourcesPage } from "./components/ResourcesPage";
 import { DependenciesPage } from "./components/DependenciesPage";
 import { SystemHealthPage } from "./components/SystemHealthPage";
@@ -14,6 +15,7 @@ import { parseProviderID } from "./utils/resource";
 // Page-level breadcrumb config
 const BREADCRUMBS: Record<NavPage, string[]> = {
   investigate:  ["Investigate", "Impact Analysis"],
+  ps04:         ["PS-04 Demo", "Workbook Simulation"],
   resources:    ["Resources", "Inventory"],
   dependencies: ["Dependencies", "Topology"],
   health:       ["System Health", "Telemetry"],
@@ -91,6 +93,7 @@ export default function App() {
                 initialResource={investigateTarget}
               />
             )}
+            {activePage === "ps04" && <Ps04DemoPage />}
             {activePage === "resources" && (
               <ResourcesPage
                 workspaceId={workspaceId}

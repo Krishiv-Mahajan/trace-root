@@ -13,8 +13,10 @@
 #![allow(clippy::result_large_err)]
 
 pub mod convert;
+pub mod ps04_service;
 pub mod server;
 pub mod service;
 
-pub use server::{create_answer_service, create_service, run_server};
+pub use ps04_service::Ps04ServiceImpl;
+pub use server::{create_answer_service, create_ps04_service, create_service, run_server};
 pub use service::{AnswerServiceImpl, DiscoveryServiceImpl};

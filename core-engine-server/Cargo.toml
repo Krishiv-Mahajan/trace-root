@@ -6,7 +6,7 @@ description = "WhatBreaks Core Engine – gRPC server bridging transport and dom
 license = "AGPL-3.0-or-later"
 
 [dependencies]
-wb-core-engine = { path = "../core-engine" }
+wb-core-engine = { path = "../core-engine", features = ["ps04-xlsx"] }
 wb-core-proto = { path = "../core-engine-proto" }
 tonic = { version = "0.12", features = ["transport"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }

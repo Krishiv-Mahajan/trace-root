@@ -217,6 +217,7 @@ func run(args []string, getenv func(string) string, stdout, stderr io.Writer, te
 				answer.WithLogger(logger),
 				answer.WithAuthorizer(apiCfg.WorkspaceAuthorizer, nil),
 			)
+			apiCfg.Ps04Client = coreClient
 			apiCfg.CoreChecker = func(ctx context.Context) error {
 				_, err := client.CheckLiveness(ctx)
 				return err

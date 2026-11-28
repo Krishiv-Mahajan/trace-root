@@ -594,6 +594,136 @@ message AnalysisIntelligence {
 }
 
 // ---------------------------------------------------------------------------
+// PS-04 Workbook Demo Service
+// ---------------------------------------------------------------------------
+
+message Ps04Component {
+  string component_id = 1;
+  string name = 2;
+  string domain = 3;
+  string component_type = 4;
+  string criticality = 5;
+  string version = 6;
+  string owner = 7;
+}
+
+message Ps04Dependency {
+  string edge_id = 1;
+  string consumer_id = 2;
+  string provider_id = 3;
+  string contract_type = 4;
+  string strength = 5;
+  string evidence = 6;
+}
+
+message Ps04Change {
+  string change_id = 1;
+  string component_id = 2;
+  string change_type = 3;
+  string description = 4;
+  string urgency = 5;
+}
+
+message Ps04Rule {
+  string rule = 1;
+  string description = 2;
+}
+
+message Ps04DataQualityWarning {
+  string kind = 1;
+  string sheet = 2;
+  string record_id = 3;
+  uint32 source_row = 4;
+  bool has_source_row = 5;
+  string message = 6;
+}
+
+message Ps04DatasetSummary {
+  uint32 component_count = 1;
+  uint32 domain_count = 2;
+  repeated string domains = 3;
+  uint32 dependency_count = 4;
+  uint32 telemetry_count = 5;
+  uint32 change_count = 6;
+  uint32 warnings_count = 7;
+}
+
+message GetPs04DatasetRequest {}
+
+message GetPs04DatasetResponse {
+  string workbook_path = 1;
+  Ps04DatasetSummary summary = 2;
+  repeated Ps04Component components = 3;
+  repeated Ps04Dependency dependencies = 4;
+  repeated Ps04Change changes = 5;
+  repeated Ps04Rule rules = 6;
+  repeated Ps04DataQualityWarning warnings = 7;
+}
+
+message AnalyzePs04ChangeRequest {
+  string change_id = 1;
+  string component_id = 2;
+  string change_type = 3;
+}
+
+message Ps04EdgeTelemetry {
+  string edge_id = 1;
+  uint32 observation_count = 2;
+  string first_timestamp = 3;
+  string last_timestamp = 4;
+}
+
+message Ps04PathEdge {
+  Ps04Dependency dependency = 1;
+  Ps04EdgeTelemetry telemetry = 2;
+}
+
+message Ps04Exposure {
+  string component_id = 1;
+  string component_name = 2;
+  string domain = 3;
+  string component_type = 4;
+  string risk = 5;
+  repeated string path = 6;
+  uint32 hops = 7;
+  bool is_direct = 8;
+  string reason = 9;
+  string recommendation = 10;
+  repeated Ps04PathEdge path_edges = 11;
+}
+
+message Ps04CriticalPath {
+  string risk = 1;
+  repeated string path = 2;
+  repeated string affected_components = 3;
+}
+
+message Ps04AnalyzeSummary {
+  uint32 total_exposed = 1;
+  uint32 direct_count = 2;
+  uint32 indirect_count = 3;
+  uint32 max_hops = 4;
+  uint32 high_risk_count = 5;
+  uint32 degraded_risk_count = 6;
+  uint32 uncertain_risk_count = 7;
+}
+
+message AnalyzePs04ChangeResponse {
+  Ps04Change change = 1;
+  Ps04Component root_component = 2;
+  Ps04AnalyzeSummary summary = 3;
+  repeated Ps04Exposure exposures = 4;
+  Ps04CriticalPath critical_path = 5;
+  repeated Ps04Rule rules = 6;
+  repeated string limitations = 7;
+}
+
+service Ps04Service {
+  rpc GetDataset(GetPs04DatasetRequest) returns (GetPs04DatasetResponse);
+  rpc AnalyzeChange(AnalyzePs04ChangeRequest) returns (AnalyzePs04ChangeResponse);
+}
+
+// ---------------------------------------------------------------------------
 // State Loading Messages
 //
 // Materialization of authoritative state from Go platform into Rust Core.

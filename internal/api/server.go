@@ -102,6 +102,10 @@ func (s *Server) setupRoutes() {
 		s.mux.Handle("POST /api/v1/impact", s.cfg.ImpactHandler)
 	}
 
+	// 5b. PS-04 workbook demo endpoints
+	s.mux.Handle("GET /api/v1/ps04/dataset", s.handlePs04Dataset())
+	s.mux.Handle("POST /api/v1/ps04/analyze", s.handlePs04Analyze())
+
 	// 6. Fallback 404 handler matching Express lines 109-114
 	s.mux.Handle("/", NotFoundHandler())
 }

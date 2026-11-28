@@ -3793,6 +3793,1162 @@ func (x *AnalysisIntelligence) GetWarnings() []*AssemblyWarning {
 	return nil
 }
 
+type Ps04Component struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ComponentId   string                 `protobuf:"bytes,1,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Domain        string                 `protobuf:"bytes,3,opt,name=domain,proto3" json:"domain,omitempty"`
+	ComponentType string                 `protobuf:"bytes,4,opt,name=component_type,json=componentType,proto3" json:"component_type,omitempty"`
+	Criticality   string                 `protobuf:"bytes,5,opt,name=criticality,proto3" json:"criticality,omitempty"`
+	Version       string                 `protobuf:"bytes,6,opt,name=version,proto3" json:"version,omitempty"`
+	Owner         string                 `protobuf:"bytes,7,opt,name=owner,proto3" json:"owner,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04Component) Reset() {
+	*x = Ps04Component{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04Component) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04Component) ProtoMessage() {}
+
+func (x *Ps04Component) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04Component.ProtoReflect.Descriptor instead.
+func (*Ps04Component) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *Ps04Component) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetComponentType() string {
+	if x != nil {
+		return x.ComponentType
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetCriticality() string {
+	if x != nil {
+		return x.Criticality
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *Ps04Component) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
+}
+
+type Ps04Dependency struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EdgeId        string                 `protobuf:"bytes,1,opt,name=edge_id,json=edgeId,proto3" json:"edge_id,omitempty"`
+	ConsumerId    string                 `protobuf:"bytes,2,opt,name=consumer_id,json=consumerId,proto3" json:"consumer_id,omitempty"`
+	ProviderId    string                 `protobuf:"bytes,3,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
+	ContractType  string                 `protobuf:"bytes,4,opt,name=contract_type,json=contractType,proto3" json:"contract_type,omitempty"`
+	Strength      string                 `protobuf:"bytes,5,opt,name=strength,proto3" json:"strength,omitempty"`
+	Evidence      string                 `protobuf:"bytes,6,opt,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04Dependency) Reset() {
+	*x = Ps04Dependency{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04Dependency) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04Dependency) ProtoMessage() {}
+
+func (x *Ps04Dependency) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04Dependency.ProtoReflect.Descriptor instead.
+func (*Ps04Dependency) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *Ps04Dependency) GetEdgeId() string {
+	if x != nil {
+		return x.EdgeId
+	}
+	return ""
+}
+
+func (x *Ps04Dependency) GetConsumerId() string {
+	if x != nil {
+		return x.ConsumerId
+	}
+	return ""
+}
+
+func (x *Ps04Dependency) GetProviderId() string {
+	if x != nil {
+		return x.ProviderId
+	}
+	return ""
+}
+
+func (x *Ps04Dependency) GetContractType() string {
+	if x != nil {
+		return x.ContractType
+	}
+	return ""
+}
+
+func (x *Ps04Dependency) GetStrength() string {
+	if x != nil {
+		return x.Strength
+	}
+	return ""
+}
+
+func (x *Ps04Dependency) GetEvidence() string {
+	if x != nil {
+		return x.Evidence
+	}
+	return ""
+}
+
+type Ps04Change struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChangeId      string                 `protobuf:"bytes,1,opt,name=change_id,json=changeId,proto3" json:"change_id,omitempty"`
+	ComponentId   string                 `protobuf:"bytes,2,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	ChangeType    string                 `protobuf:"bytes,3,opt,name=change_type,json=changeType,proto3" json:"change_type,omitempty"`
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Urgency       string                 `protobuf:"bytes,5,opt,name=urgency,proto3" json:"urgency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04Change) Reset() {
+	*x = Ps04Change{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04Change) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04Change) ProtoMessage() {}
+
+func (x *Ps04Change) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04Change.ProtoReflect.Descriptor instead.
+func (*Ps04Change) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *Ps04Change) GetChangeId() string {
+	if x != nil {
+		return x.ChangeId
+	}
+	return ""
+}
+
+func (x *Ps04Change) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *Ps04Change) GetChangeType() string {
+	if x != nil {
+		return x.ChangeType
+	}
+	return ""
+}
+
+func (x *Ps04Change) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *Ps04Change) GetUrgency() string {
+	if x != nil {
+		return x.Urgency
+	}
+	return ""
+}
+
+type Ps04Rule struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          string                 `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04Rule) Reset() {
+	*x = Ps04Rule{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04Rule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04Rule) ProtoMessage() {}
+
+func (x *Ps04Rule) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04Rule.ProtoReflect.Descriptor instead.
+func (*Ps04Rule) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *Ps04Rule) GetRule() string {
+	if x != nil {
+		return x.Rule
+	}
+	return ""
+}
+
+func (x *Ps04Rule) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type Ps04DataQualityWarning struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Sheet         string                 `protobuf:"bytes,2,opt,name=sheet,proto3" json:"sheet,omitempty"`
+	RecordId      string                 `protobuf:"bytes,3,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"`
+	SourceRow     uint32                 `protobuf:"varint,4,opt,name=source_row,json=sourceRow,proto3" json:"source_row,omitempty"`
+	HasSourceRow  bool                   `protobuf:"varint,5,opt,name=has_source_row,json=hasSourceRow,proto3" json:"has_source_row,omitempty"`
+	Message       string                 `protobuf:"bytes,6,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04DataQualityWarning) Reset() {
+	*x = Ps04DataQualityWarning{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04DataQualityWarning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04DataQualityWarning) ProtoMessage() {}
+
+func (x *Ps04DataQualityWarning) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04DataQualityWarning.ProtoReflect.Descriptor instead.
+func (*Ps04DataQualityWarning) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *Ps04DataQualityWarning) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *Ps04DataQualityWarning) GetSheet() string {
+	if x != nil {
+		return x.Sheet
+	}
+	return ""
+}
+
+func (x *Ps04DataQualityWarning) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
+	}
+	return ""
+}
+
+func (x *Ps04DataQualityWarning) GetSourceRow() uint32 {
+	if x != nil {
+		return x.SourceRow
+	}
+	return 0
+}
+
+func (x *Ps04DataQualityWarning) GetHasSourceRow() bool {
+	if x != nil {
+		return x.HasSourceRow
+	}
+	return false
+}
+
+func (x *Ps04DataQualityWarning) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type Ps04DatasetSummary struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ComponentCount  uint32                 `protobuf:"varint,1,opt,name=component_count,json=componentCount,proto3" json:"component_count,omitempty"`
+	DomainCount     uint32                 `protobuf:"varint,2,opt,name=domain_count,json=domainCount,proto3" json:"domain_count,omitempty"`
+	Domains         []string               `protobuf:"bytes,3,rep,name=domains,proto3" json:"domains,omitempty"`
+	DependencyCount uint32                 `protobuf:"varint,4,opt,name=dependency_count,json=dependencyCount,proto3" json:"dependency_count,omitempty"`
+	TelemetryCount  uint32                 `protobuf:"varint,5,opt,name=telemetry_count,json=telemetryCount,proto3" json:"telemetry_count,omitempty"`
+	ChangeCount     uint32                 `protobuf:"varint,6,opt,name=change_count,json=changeCount,proto3" json:"change_count,omitempty"`
+	WarningsCount   uint32                 `protobuf:"varint,7,opt,name=warnings_count,json=warningsCount,proto3" json:"warnings_count,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Ps04DatasetSummary) Reset() {
+	*x = Ps04DatasetSummary{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04DatasetSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04DatasetSummary) ProtoMessage() {}
+
+func (x *Ps04DatasetSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04DatasetSummary.ProtoReflect.Descriptor instead.
+func (*Ps04DatasetSummary) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *Ps04DatasetSummary) GetComponentCount() uint32 {
+	if x != nil {
+		return x.ComponentCount
+	}
+	return 0
+}
+
+func (x *Ps04DatasetSummary) GetDomainCount() uint32 {
+	if x != nil {
+		return x.DomainCount
+	}
+	return 0
+}
+
+func (x *Ps04DatasetSummary) GetDomains() []string {
+	if x != nil {
+		return x.Domains
+	}
+	return nil
+}
+
+func (x *Ps04DatasetSummary) GetDependencyCount() uint32 {
+	if x != nil {
+		return x.DependencyCount
+	}
+	return 0
+}
+
+func (x *Ps04DatasetSummary) GetTelemetryCount() uint32 {
+	if x != nil {
+		return x.TelemetryCount
+	}
+	return 0
+}
+
+func (x *Ps04DatasetSummary) GetChangeCount() uint32 {
+	if x != nil {
+		return x.ChangeCount
+	}
+	return 0
+}
+
+func (x *Ps04DatasetSummary) GetWarningsCount() uint32 {
+	if x != nil {
+		return x.WarningsCount
+	}
+	return 0
+}
+
+type GetPs04DatasetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPs04DatasetRequest) Reset() {
+	*x = GetPs04DatasetRequest{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPs04DatasetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPs04DatasetRequest) ProtoMessage() {}
+
+func (x *GetPs04DatasetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPs04DatasetRequest.ProtoReflect.Descriptor instead.
+func (*GetPs04DatasetRequest) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{49}
+}
+
+type GetPs04DatasetResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	WorkbookPath  string                    `protobuf:"bytes,1,opt,name=workbook_path,json=workbookPath,proto3" json:"workbook_path,omitempty"`
+	Summary       *Ps04DatasetSummary       `protobuf:"bytes,2,opt,name=summary,proto3" json:"summary,omitempty"`
+	Components    []*Ps04Component          `protobuf:"bytes,3,rep,name=components,proto3" json:"components,omitempty"`
+	Dependencies  []*Ps04Dependency         `protobuf:"bytes,4,rep,name=dependencies,proto3" json:"dependencies,omitempty"`
+	Changes       []*Ps04Change             `protobuf:"bytes,5,rep,name=changes,proto3" json:"changes,omitempty"`
+	Rules         []*Ps04Rule               `protobuf:"bytes,6,rep,name=rules,proto3" json:"rules,omitempty"`
+	Warnings      []*Ps04DataQualityWarning `protobuf:"bytes,7,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPs04DatasetResponse) Reset() {
+	*x = GetPs04DatasetResponse{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPs04DatasetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPs04DatasetResponse) ProtoMessage() {}
+
+func (x *GetPs04DatasetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPs04DatasetResponse.ProtoReflect.Descriptor instead.
+func (*GetPs04DatasetResponse) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *GetPs04DatasetResponse) GetWorkbookPath() string {
+	if x != nil {
+		return x.WorkbookPath
+	}
+	return ""
+}
+
+func (x *GetPs04DatasetResponse) GetSummary() *Ps04DatasetSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+func (x *GetPs04DatasetResponse) GetComponents() []*Ps04Component {
+	if x != nil {
+		return x.Components
+	}
+	return nil
+}
+
+func (x *GetPs04DatasetResponse) GetDependencies() []*Ps04Dependency {
+	if x != nil {
+		return x.Dependencies
+	}
+	return nil
+}
+
+func (x *GetPs04DatasetResponse) GetChanges() []*Ps04Change {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
+func (x *GetPs04DatasetResponse) GetRules() []*Ps04Rule {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
+func (x *GetPs04DatasetResponse) GetWarnings() []*Ps04DataQualityWarning {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+type AnalyzePs04ChangeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChangeId      string                 `protobuf:"bytes,1,opt,name=change_id,json=changeId,proto3" json:"change_id,omitempty"`
+	ComponentId   string                 `protobuf:"bytes,2,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	ChangeType    string                 `protobuf:"bytes,3,opt,name=change_type,json=changeType,proto3" json:"change_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalyzePs04ChangeRequest) Reset() {
+	*x = AnalyzePs04ChangeRequest{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalyzePs04ChangeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalyzePs04ChangeRequest) ProtoMessage() {}
+
+func (x *AnalyzePs04ChangeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalyzePs04ChangeRequest.ProtoReflect.Descriptor instead.
+func (*AnalyzePs04ChangeRequest) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *AnalyzePs04ChangeRequest) GetChangeId() string {
+	if x != nil {
+		return x.ChangeId
+	}
+	return ""
+}
+
+func (x *AnalyzePs04ChangeRequest) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *AnalyzePs04ChangeRequest) GetChangeType() string {
+	if x != nil {
+		return x.ChangeType
+	}
+	return ""
+}
+
+type Ps04EdgeTelemetry struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EdgeId           string                 `protobuf:"bytes,1,opt,name=edge_id,json=edgeId,proto3" json:"edge_id,omitempty"`
+	ObservationCount uint32                 `protobuf:"varint,2,opt,name=observation_count,json=observationCount,proto3" json:"observation_count,omitempty"`
+	FirstTimestamp   string                 `protobuf:"bytes,3,opt,name=first_timestamp,json=firstTimestamp,proto3" json:"first_timestamp,omitempty"`
+	LastTimestamp    string                 `protobuf:"bytes,4,opt,name=last_timestamp,json=lastTimestamp,proto3" json:"last_timestamp,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Ps04EdgeTelemetry) Reset() {
+	*x = Ps04EdgeTelemetry{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04EdgeTelemetry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04EdgeTelemetry) ProtoMessage() {}
+
+func (x *Ps04EdgeTelemetry) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04EdgeTelemetry.ProtoReflect.Descriptor instead.
+func (*Ps04EdgeTelemetry) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *Ps04EdgeTelemetry) GetEdgeId() string {
+	if x != nil {
+		return x.EdgeId
+	}
+	return ""
+}
+
+func (x *Ps04EdgeTelemetry) GetObservationCount() uint32 {
+	if x != nil {
+		return x.ObservationCount
+	}
+	return 0
+}
+
+func (x *Ps04EdgeTelemetry) GetFirstTimestamp() string {
+	if x != nil {
+		return x.FirstTimestamp
+	}
+	return ""
+}
+
+func (x *Ps04EdgeTelemetry) GetLastTimestamp() string {
+	if x != nil {
+		return x.LastTimestamp
+	}
+	return ""
+}
+
+type Ps04PathEdge struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Dependency    *Ps04Dependency        `protobuf:"bytes,1,opt,name=dependency,proto3" json:"dependency,omitempty"`
+	Telemetry     *Ps04EdgeTelemetry     `protobuf:"bytes,2,opt,name=telemetry,proto3" json:"telemetry,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ps04PathEdge) Reset() {
+	*x = Ps04PathEdge{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04PathEdge) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04PathEdge) ProtoMessage() {}
+
+func (x *Ps04PathEdge) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04PathEdge.ProtoReflect.Descriptor instead.
+func (*Ps04PathEdge) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *Ps04PathEdge) GetDependency() *Ps04Dependency {
+	if x != nil {
+		return x.Dependency
+	}
+	return nil
+}
+
+func (x *Ps04PathEdge) GetTelemetry() *Ps04EdgeTelemetry {
+	if x != nil {
+		return x.Telemetry
+	}
+	return nil
+}
+
+type Ps04Exposure struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ComponentId    string                 `protobuf:"bytes,1,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	ComponentName  string                 `protobuf:"bytes,2,opt,name=component_name,json=componentName,proto3" json:"component_name,omitempty"`
+	Domain         string                 `protobuf:"bytes,3,opt,name=domain,proto3" json:"domain,omitempty"`
+	ComponentType  string                 `protobuf:"bytes,4,opt,name=component_type,json=componentType,proto3" json:"component_type,omitempty"`
+	Risk           string                 `protobuf:"bytes,5,opt,name=risk,proto3" json:"risk,omitempty"`
+	Path           []string               `protobuf:"bytes,6,rep,name=path,proto3" json:"path,omitempty"`
+	Hops           uint32                 `protobuf:"varint,7,opt,name=hops,proto3" json:"hops,omitempty"`
+	IsDirect       bool                   `protobuf:"varint,8,opt,name=is_direct,json=isDirect,proto3" json:"is_direct,omitempty"`
+	Reason         string                 `protobuf:"bytes,9,opt,name=reason,proto3" json:"reason,omitempty"`
+	Recommendation string                 `protobuf:"bytes,10,opt,name=recommendation,proto3" json:"recommendation,omitempty"`
+	PathEdges      []*Ps04PathEdge        `protobuf:"bytes,11,rep,name=path_edges,json=pathEdges,proto3" json:"path_edges,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Ps04Exposure) Reset() {
+	*x = Ps04Exposure{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04Exposure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04Exposure) ProtoMessage() {}
+
+func (x *Ps04Exposure) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04Exposure.ProtoReflect.Descriptor instead.
+func (*Ps04Exposure) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *Ps04Exposure) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetComponentName() string {
+	if x != nil {
+		return x.ComponentName
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetComponentType() string {
+	if x != nil {
+		return x.ComponentType
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetRisk() string {
+	if x != nil {
+		return x.Risk
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetPath() []string {
+	if x != nil {
+		return x.Path
+	}
+	return nil
+}
+
+func (x *Ps04Exposure) GetHops() uint32 {
+	if x != nil {
+		return x.Hops
+	}
+	return 0
+}
+
+func (x *Ps04Exposure) GetIsDirect() bool {
+	if x != nil {
+		return x.IsDirect
+	}
+	return false
+}
+
+func (x *Ps04Exposure) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetRecommendation() string {
+	if x != nil {
+		return x.Recommendation
+	}
+	return ""
+}
+
+func (x *Ps04Exposure) GetPathEdges() []*Ps04PathEdge {
+	if x != nil {
+		return x.PathEdges
+	}
+	return nil
+}
+
+type Ps04CriticalPath struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Risk               string                 `protobuf:"bytes,1,opt,name=risk,proto3" json:"risk,omitempty"`
+	Path               []string               `protobuf:"bytes,2,rep,name=path,proto3" json:"path,omitempty"`
+	AffectedComponents []string               `protobuf:"bytes,3,rep,name=affected_components,json=affectedComponents,proto3" json:"affected_components,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Ps04CriticalPath) Reset() {
+	*x = Ps04CriticalPath{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04CriticalPath) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04CriticalPath) ProtoMessage() {}
+
+func (x *Ps04CriticalPath) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04CriticalPath.ProtoReflect.Descriptor instead.
+func (*Ps04CriticalPath) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *Ps04CriticalPath) GetRisk() string {
+	if x != nil {
+		return x.Risk
+	}
+	return ""
+}
+
+func (x *Ps04CriticalPath) GetPath() []string {
+	if x != nil {
+		return x.Path
+	}
+	return nil
+}
+
+func (x *Ps04CriticalPath) GetAffectedComponents() []string {
+	if x != nil {
+		return x.AffectedComponents
+	}
+	return nil
+}
+
+type Ps04AnalyzeSummary struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	TotalExposed       uint32                 `protobuf:"varint,1,opt,name=total_exposed,json=totalExposed,proto3" json:"total_exposed,omitempty"`
+	DirectCount        uint32                 `protobuf:"varint,2,opt,name=direct_count,json=directCount,proto3" json:"direct_count,omitempty"`
+	IndirectCount      uint32                 `protobuf:"varint,3,opt,name=indirect_count,json=indirectCount,proto3" json:"indirect_count,omitempty"`
+	MaxHops            uint32                 `protobuf:"varint,4,opt,name=max_hops,json=maxHops,proto3" json:"max_hops,omitempty"`
+	HighRiskCount      uint32                 `protobuf:"varint,5,opt,name=high_risk_count,json=highRiskCount,proto3" json:"high_risk_count,omitempty"`
+	DegradedRiskCount  uint32                 `protobuf:"varint,6,opt,name=degraded_risk_count,json=degradedRiskCount,proto3" json:"degraded_risk_count,omitempty"`
+	UncertainRiskCount uint32                 `protobuf:"varint,7,opt,name=uncertain_risk_count,json=uncertainRiskCount,proto3" json:"uncertain_risk_count,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Ps04AnalyzeSummary) Reset() {
+	*x = Ps04AnalyzeSummary{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ps04AnalyzeSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ps04AnalyzeSummary) ProtoMessage() {}
+
+func (x *Ps04AnalyzeSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ps04AnalyzeSummary.ProtoReflect.Descriptor instead.
+func (*Ps04AnalyzeSummary) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *Ps04AnalyzeSummary) GetTotalExposed() uint32 {
+	if x != nil {
+		return x.TotalExposed
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetDirectCount() uint32 {
+	if x != nil {
+		return x.DirectCount
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetIndirectCount() uint32 {
+	if x != nil {
+		return x.IndirectCount
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetMaxHops() uint32 {
+	if x != nil {
+		return x.MaxHops
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetHighRiskCount() uint32 {
+	if x != nil {
+		return x.HighRiskCount
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetDegradedRiskCount() uint32 {
+	if x != nil {
+		return x.DegradedRiskCount
+	}
+	return 0
+}
+
+func (x *Ps04AnalyzeSummary) GetUncertainRiskCount() uint32 {
+	if x != nil {
+		return x.UncertainRiskCount
+	}
+	return 0
+}
+
+type AnalyzePs04ChangeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Change        *Ps04Change            `protobuf:"bytes,1,opt,name=change,proto3" json:"change,omitempty"`
+	RootComponent *Ps04Component         `protobuf:"bytes,2,opt,name=root_component,json=rootComponent,proto3" json:"root_component,omitempty"`
+	Summary       *Ps04AnalyzeSummary    `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
+	Exposures     []*Ps04Exposure        `protobuf:"bytes,4,rep,name=exposures,proto3" json:"exposures,omitempty"`
+	CriticalPath  *Ps04CriticalPath      `protobuf:"bytes,5,opt,name=critical_path,json=criticalPath,proto3" json:"critical_path,omitempty"`
+	Rules         []*Ps04Rule            `protobuf:"bytes,6,rep,name=rules,proto3" json:"rules,omitempty"`
+	Limitations   []string               `protobuf:"bytes,7,rep,name=limitations,proto3" json:"limitations,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalyzePs04ChangeResponse) Reset() {
+	*x = AnalyzePs04ChangeResponse{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalyzePs04ChangeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalyzePs04ChangeResponse) ProtoMessage() {}
+
+func (x *AnalyzePs04ChangeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalyzePs04ChangeResponse.ProtoReflect.Descriptor instead.
+func (*AnalyzePs04ChangeResponse) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *AnalyzePs04ChangeResponse) GetChange() *Ps04Change {
+	if x != nil {
+		return x.Change
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetRootComponent() *Ps04Component {
+	if x != nil {
+		return x.RootComponent
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetSummary() *Ps04AnalyzeSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetExposures() []*Ps04Exposure {
+	if x != nil {
+		return x.Exposures
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetCriticalPath() *Ps04CriticalPath {
+	if x != nil {
+		return x.CriticalPath
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetRules() []*Ps04Rule {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
+func (x *AnalyzePs04ChangeResponse) GetLimitations() []string {
+	if x != nil {
+		return x.Limitations
+	}
+	return nil
+}
+
 // Association between a relationship and its supporting evidence observations.
 type RelationshipEvidence struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -3804,7 +4960,7 @@ type RelationshipEvidence struct {
 
 func (x *RelationshipEvidence) Reset() {
 	*x = RelationshipEvidence{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[43]
+	mi := &file_wb_core_v1_core_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3816,7 +4972,7 @@ func (x *RelationshipEvidence) String() string {
 func (*RelationshipEvidence) ProtoMessage() {}
 
 func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[43]
+	mi := &file_wb_core_v1_core_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3829,7 +4985,7 @@ func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationshipEvidence.ProtoReflect.Descriptor instead.
 func (*RelationshipEvidence) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{43}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *RelationshipEvidence) GetRelationship() *Relationship {
@@ -3867,7 +5023,7 @@ type LoadStateRequest struct {
 
 func (x *LoadStateRequest) Reset() {
 	*x = LoadStateRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[44]
+	mi := &file_wb_core_v1_core_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3879,7 +5035,7 @@ func (x *LoadStateRequest) String() string {
 func (*LoadStateRequest) ProtoMessage() {}
 
 func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[44]
+	mi := &file_wb_core_v1_core_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3892,7 +5048,7 @@ func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateRequest.ProtoReflect.Descriptor instead.
 func (*LoadStateRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{44}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *LoadStateRequest) GetWorkspaceId() string {
@@ -3950,7 +5106,7 @@ type LoadStateResponse struct {
 
 func (x *LoadStateResponse) Reset() {
 	*x = LoadStateResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[45]
+	mi := &file_wb_core_v1_core_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3962,7 +5118,7 @@ func (x *LoadStateResponse) String() string {
 func (*LoadStateResponse) ProtoMessage() {}
 
 func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[45]
+	mi := &file_wb_core_v1_core_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3975,7 +5131,7 @@ func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateResponse.ProtoReflect.Descriptor instead.
 func (*LoadStateResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{45}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *LoadStateResponse) GetWorkspaceId() string {
@@ -4016,7 +5172,7 @@ type InvalidateWorkspaceRequest struct {
 
 func (x *InvalidateWorkspaceRequest) Reset() {
 	*x = InvalidateWorkspaceRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[46]
+	mi := &file_wb_core_v1_core_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4028,7 +5184,7 @@ func (x *InvalidateWorkspaceRequest) String() string {
 func (*InvalidateWorkspaceRequest) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[46]
+	mi := &file_wb_core_v1_core_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4041,7 +5197,7 @@ func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{46}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *InvalidateWorkspaceRequest) GetWorkspaceId() string {
@@ -4062,7 +5218,7 @@ type InvalidateWorkspaceResponse struct {
 
 func (x *InvalidateWorkspaceResponse) Reset() {
 	*x = InvalidateWorkspaceResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[47]
+	mi := &file_wb_core_v1_core_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4074,7 +5230,7 @@ func (x *InvalidateWorkspaceResponse) String() string {
 func (*InvalidateWorkspaceResponse) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[47]
+	mi := &file_wb_core_v1_core_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4087,7 +5243,7 @@ func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceResponse.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{47}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *InvalidateWorkspaceResponse) GetWorkspaceId() string {
@@ -4373,7 +5529,111 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"confidence\x12?\n" +
 	"\vexplanation\x18\x06 \x01(\v2\x1d.wb.core.v1.ImpactExplanationR\vexplanation\x12G\n" +
 	"\x0frecommendations\x18\a \x01(\v2\x1d.wb.core.v1.RecommendationSetR\x0frecommendations\x127\n" +
-	"\bwarnings\x18\b \x03(\v2\x1b.wb.core.v1.AssemblyWarningR\bwarnings\"w\n" +
+	"\bwarnings\x18\b \x03(\v2\x1b.wb.core.v1.AssemblyWarningR\bwarnings\"\xd7\x01\n" +
+	"\rPs04Component\x12!\n" +
+	"\fcomponent_id\x18\x01 \x01(\tR\vcomponentId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06domain\x18\x03 \x01(\tR\x06domain\x12%\n" +
+	"\x0ecomponent_type\x18\x04 \x01(\tR\rcomponentType\x12 \n" +
+	"\vcriticality\x18\x05 \x01(\tR\vcriticality\x12\x18\n" +
+	"\aversion\x18\x06 \x01(\tR\aversion\x12\x14\n" +
+	"\x05owner\x18\a \x01(\tR\x05owner\"\xc8\x01\n" +
+	"\x0ePs04Dependency\x12\x17\n" +
+	"\aedge_id\x18\x01 \x01(\tR\x06edgeId\x12\x1f\n" +
+	"\vconsumer_id\x18\x02 \x01(\tR\n" +
+	"consumerId\x12\x1f\n" +
+	"\vprovider_id\x18\x03 \x01(\tR\n" +
+	"providerId\x12#\n" +
+	"\rcontract_type\x18\x04 \x01(\tR\fcontractType\x12\x1a\n" +
+	"\bstrength\x18\x05 \x01(\tR\bstrength\x12\x1a\n" +
+	"\bevidence\x18\x06 \x01(\tR\bevidence\"\xa9\x01\n" +
+	"\n" +
+	"Ps04Change\x12\x1b\n" +
+	"\tchange_id\x18\x01 \x01(\tR\bchangeId\x12!\n" +
+	"\fcomponent_id\x18\x02 \x01(\tR\vcomponentId\x12\x1f\n" +
+	"\vchange_type\x18\x03 \x01(\tR\n" +
+	"changeType\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x18\n" +
+	"\aurgency\x18\x05 \x01(\tR\aurgency\"@\n" +
+	"\bPs04Rule\x12\x12\n" +
+	"\x04rule\x18\x01 \x01(\tR\x04rule\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xbe\x01\n" +
+	"\x16Ps04DataQualityWarning\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05sheet\x18\x02 \x01(\tR\x05sheet\x12\x1b\n" +
+	"\trecord_id\x18\x03 \x01(\tR\brecordId\x12\x1d\n" +
+	"\n" +
+	"source_row\x18\x04 \x01(\rR\tsourceRow\x12$\n" +
+	"\x0ehas_source_row\x18\x05 \x01(\bR\fhasSourceRow\x12\x18\n" +
+	"\amessage\x18\x06 \x01(\tR\amessage\"\x98\x02\n" +
+	"\x12Ps04DatasetSummary\x12'\n" +
+	"\x0fcomponent_count\x18\x01 \x01(\rR\x0ecomponentCount\x12!\n" +
+	"\fdomain_count\x18\x02 \x01(\rR\vdomainCount\x12\x18\n" +
+	"\adomains\x18\x03 \x03(\tR\adomains\x12)\n" +
+	"\x10dependency_count\x18\x04 \x01(\rR\x0fdependencyCount\x12'\n" +
+	"\x0ftelemetry_count\x18\x05 \x01(\rR\x0etelemetryCount\x12!\n" +
+	"\fchange_count\x18\x06 \x01(\rR\vchangeCount\x12%\n" +
+	"\x0ewarnings_count\x18\a \x01(\rR\rwarningsCount\"\x17\n" +
+	"\x15GetPs04DatasetRequest\"\x90\x03\n" +
+	"\x16GetPs04DatasetResponse\x12#\n" +
+	"\rworkbook_path\x18\x01 \x01(\tR\fworkbookPath\x128\n" +
+	"\asummary\x18\x02 \x01(\v2\x1e.wb.core.v1.Ps04DatasetSummaryR\asummary\x129\n" +
+	"\n" +
+	"components\x18\x03 \x03(\v2\x19.wb.core.v1.Ps04ComponentR\n" +
+	"components\x12>\n" +
+	"\fdependencies\x18\x04 \x03(\v2\x1a.wb.core.v1.Ps04DependencyR\fdependencies\x120\n" +
+	"\achanges\x18\x05 \x03(\v2\x16.wb.core.v1.Ps04ChangeR\achanges\x12*\n" +
+	"\x05rules\x18\x06 \x03(\v2\x14.wb.core.v1.Ps04RuleR\x05rules\x12>\n" +
+	"\bwarnings\x18\a \x03(\v2\".wb.core.v1.Ps04DataQualityWarningR\bwarnings\"{\n" +
+	"\x18AnalyzePs04ChangeRequest\x12\x1b\n" +
+	"\tchange_id\x18\x01 \x01(\tR\bchangeId\x12!\n" +
+	"\fcomponent_id\x18\x02 \x01(\tR\vcomponentId\x12\x1f\n" +
+	"\vchange_type\x18\x03 \x01(\tR\n" +
+	"changeType\"\xa9\x01\n" +
+	"\x11Ps04EdgeTelemetry\x12\x17\n" +
+	"\aedge_id\x18\x01 \x01(\tR\x06edgeId\x12+\n" +
+	"\x11observation_count\x18\x02 \x01(\rR\x10observationCount\x12'\n" +
+	"\x0ffirst_timestamp\x18\x03 \x01(\tR\x0efirstTimestamp\x12%\n" +
+	"\x0elast_timestamp\x18\x04 \x01(\tR\rlastTimestamp\"\x87\x01\n" +
+	"\fPs04PathEdge\x12:\n" +
+	"\n" +
+	"dependency\x18\x01 \x01(\v2\x1a.wb.core.v1.Ps04DependencyR\n" +
+	"dependency\x12;\n" +
+	"\ttelemetry\x18\x02 \x01(\v2\x1d.wb.core.v1.Ps04EdgeTelemetryR\ttelemetry\"\xe9\x02\n" +
+	"\fPs04Exposure\x12!\n" +
+	"\fcomponent_id\x18\x01 \x01(\tR\vcomponentId\x12%\n" +
+	"\x0ecomponent_name\x18\x02 \x01(\tR\rcomponentName\x12\x16\n" +
+	"\x06domain\x18\x03 \x01(\tR\x06domain\x12%\n" +
+	"\x0ecomponent_type\x18\x04 \x01(\tR\rcomponentType\x12\x12\n" +
+	"\x04risk\x18\x05 \x01(\tR\x04risk\x12\x12\n" +
+	"\x04path\x18\x06 \x03(\tR\x04path\x12\x12\n" +
+	"\x04hops\x18\a \x01(\rR\x04hops\x12\x1b\n" +
+	"\tis_direct\x18\b \x01(\bR\bisDirect\x12\x16\n" +
+	"\x06reason\x18\t \x01(\tR\x06reason\x12&\n" +
+	"\x0erecommendation\x18\n" +
+	" \x01(\tR\x0erecommendation\x127\n" +
+	"\n" +
+	"path_edges\x18\v \x03(\v2\x18.wb.core.v1.Ps04PathEdgeR\tpathEdges\"k\n" +
+	"\x10Ps04CriticalPath\x12\x12\n" +
+	"\x04risk\x18\x01 \x01(\tR\x04risk\x12\x12\n" +
+	"\x04path\x18\x02 \x03(\tR\x04path\x12/\n" +
+	"\x13affected_components\x18\x03 \x03(\tR\x12affectedComponents\"\xa8\x02\n" +
+	"\x12Ps04AnalyzeSummary\x12#\n" +
+	"\rtotal_exposed\x18\x01 \x01(\rR\ftotalExposed\x12!\n" +
+	"\fdirect_count\x18\x02 \x01(\rR\vdirectCount\x12%\n" +
+	"\x0eindirect_count\x18\x03 \x01(\rR\rindirectCount\x12\x19\n" +
+	"\bmax_hops\x18\x04 \x01(\rR\amaxHops\x12&\n" +
+	"\x0fhigh_risk_count\x18\x05 \x01(\rR\rhighRiskCount\x12.\n" +
+	"\x13degraded_risk_count\x18\x06 \x01(\rR\x11degradedRiskCount\x120\n" +
+	"\x14uncertain_risk_count\x18\a \x01(\rR\x12uncertainRiskCount\"\x90\x03\n" +
+	"\x19AnalyzePs04ChangeResponse\x12.\n" +
+	"\x06change\x18\x01 \x01(\v2\x16.wb.core.v1.Ps04ChangeR\x06change\x12@\n" +
+	"\x0eroot_component\x18\x02 \x01(\v2\x19.wb.core.v1.Ps04ComponentR\rrootComponent\x128\n" +
+	"\asummary\x18\x03 \x01(\v2\x1e.wb.core.v1.Ps04AnalyzeSummaryR\asummary\x126\n" +
+	"\texposures\x18\x04 \x03(\v2\x18.wb.core.v1.Ps04ExposureR\texposures\x12A\n" +
+	"\rcritical_path\x18\x05 \x01(\v2\x1c.wb.core.v1.Ps04CriticalPathR\fcriticalPath\x12*\n" +
+	"\x05rules\x18\x06 \x03(\v2\x14.wb.core.v1.Ps04RuleR\x05rules\x12 \n" +
+	"\vlimitations\x18\a \x03(\tR\vlimitations\"w\n" +
 	"\x14RelationshipEvidence\x12<\n" +
 	"\frelationship\x18\x01 \x01(\v2\x18.wb.core.v1.RelationshipR\frelationship\x12!\n" +
 	"\fevidence_ids\x18\x02 \x03(\tR\vevidenceIds\"\xf8\x02\n" +
@@ -4456,7 +5716,11 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\x1fRECOMMENDATION_CATEGORY_TESTING\x10\x06\x12)\n" +
 	"%RECOMMENDATION_CATEGORY_INVESTIGATION\x10\a2e\n" +
 	"\x10DiscoveryService\x12Q\n" +
-	"\fRunDiscovery\x12\x1f.wb.core.v1.RunDiscoveryRequest\x1a .wb.core.v1.RunDiscoveryResponse2\x97\x02\n" +
+	"\fRunDiscovery\x12\x1f.wb.core.v1.RunDiscoveryRequest\x1a .wb.core.v1.RunDiscoveryResponse2\xc0\x01\n" +
+	"\vPs04Service\x12S\n" +
+	"\n" +
+	"GetDataset\x12!.wb.core.v1.GetPs04DatasetRequest\x1a\".wb.core.v1.GetPs04DatasetResponse\x12\\\n" +
+	"\rAnalyzeChange\x12$.wb.core.v1.AnalyzePs04ChangeRequest\x1a%.wb.core.v1.AnalyzePs04ChangeResponse2\x97\x02\n" +
 	"\rAnswerService\x12T\n" +
 	"\rAnalyzeImpact\x12 .wb.core.v1.AnalyzeImpactRequest\x1a!.wb.core.v1.AnalyzeImpactResponse\x12H\n" +
 	"\tLoadState\x12\x1c.wb.core.v1.LoadStateRequest\x1a\x1d.wb.core.v1.LoadStateResponse\x12f\n" +
@@ -4475,7 +5739,7 @@ func file_wb_core_v1_core_proto_rawDescGZIP() []byte {
 }
 
 var file_wb_core_v1_core_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
 var file_wb_core_v1_core_proto_goTypes = []any{
 	(ChangeType)(0),                     // 0: wb.core.v1.ChangeType
 	(CompletenessStatus)(0),             // 1: wb.core.v1.CompletenessStatus
@@ -4530,116 +5794,150 @@ var file_wb_core_v1_core_proto_goTypes = []any{
 	(*EngineeringRecommendation)(nil),   // 50: wb.core.v1.EngineeringRecommendation
 	(*RecommendationSet)(nil),           // 51: wb.core.v1.RecommendationSet
 	(*AnalysisIntelligence)(nil),        // 52: wb.core.v1.AnalysisIntelligence
-	(*RelationshipEvidence)(nil),        // 53: wb.core.v1.RelationshipEvidence
-	(*LoadStateRequest)(nil),            // 54: wb.core.v1.LoadStateRequest
-	(*LoadStateResponse)(nil),           // 55: wb.core.v1.LoadStateResponse
-	(*InvalidateWorkspaceRequest)(nil),  // 56: wb.core.v1.InvalidateWorkspaceRequest
-	(*InvalidateWorkspaceResponse)(nil), // 57: wb.core.v1.InvalidateWorkspaceResponse
+	(*Ps04Component)(nil),               // 53: wb.core.v1.Ps04Component
+	(*Ps04Dependency)(nil),              // 54: wb.core.v1.Ps04Dependency
+	(*Ps04Change)(nil),                  // 55: wb.core.v1.Ps04Change
+	(*Ps04Rule)(nil),                    // 56: wb.core.v1.Ps04Rule
+	(*Ps04DataQualityWarning)(nil),      // 57: wb.core.v1.Ps04DataQualityWarning
+	(*Ps04DatasetSummary)(nil),          // 58: wb.core.v1.Ps04DatasetSummary
+	(*GetPs04DatasetRequest)(nil),       // 59: wb.core.v1.GetPs04DatasetRequest
+	(*GetPs04DatasetResponse)(nil),      // 60: wb.core.v1.GetPs04DatasetResponse
+	(*AnalyzePs04ChangeRequest)(nil),    // 61: wb.core.v1.AnalyzePs04ChangeRequest
+	(*Ps04EdgeTelemetry)(nil),           // 62: wb.core.v1.Ps04EdgeTelemetry
+	(*Ps04PathEdge)(nil),                // 63: wb.core.v1.Ps04PathEdge
+	(*Ps04Exposure)(nil),                // 64: wb.core.v1.Ps04Exposure
+	(*Ps04CriticalPath)(nil),            // 65: wb.core.v1.Ps04CriticalPath
+	(*Ps04AnalyzeSummary)(nil),          // 66: wb.core.v1.Ps04AnalyzeSummary
+	(*AnalyzePs04ChangeResponse)(nil),   // 67: wb.core.v1.AnalyzePs04ChangeResponse
+	(*RelationshipEvidence)(nil),        // 68: wb.core.v1.RelationshipEvidence
+	(*LoadStateRequest)(nil),            // 69: wb.core.v1.LoadStateRequest
+	(*LoadStateResponse)(nil),           // 70: wb.core.v1.LoadStateResponse
+	(*InvalidateWorkspaceRequest)(nil),  // 71: wb.core.v1.InvalidateWorkspaceRequest
+	(*InvalidateWorkspaceResponse)(nil), // 72: wb.core.v1.InvalidateWorkspaceResponse
 }
 var file_wb_core_v1_core_proto_depIdxs = []int32{
-	11, // 0: wb.core.v1.Evidence.source:type_name -> wb.core.v1.EvidenceSource
-	10, // 1: wb.core.v1.Evidence.subject:type_name -> wb.core.v1.ResourceIdentity
-	10, // 2: wb.core.v1.Relationship.source:type_name -> wb.core.v1.ResourceIdentity
-	10, // 3: wb.core.v1.Relationship.target:type_name -> wb.core.v1.ResourceIdentity
-	13, // 4: wb.core.v1.DiscoveredRelationship.relationship:type_name -> wb.core.v1.Relationship
-	14, // 5: wb.core.v1.DiscoveryResult.discovered:type_name -> wb.core.v1.DiscoveredRelationship
-	16, // 6: wb.core.v1.DiscoveryResult.insufficient:type_name -> wb.core.v1.Insufficient
-	17, // 7: wb.core.v1.DiscoveryResult.conflict:type_name -> wb.core.v1.Conflict
-	18, // 8: wb.core.v1.DiscoveryResult.invalid:type_name -> wb.core.v1.Invalid
-	12, // 9: wb.core.v1.RunDiscoveryRequest.evidence:type_name -> wb.core.v1.Evidence
-	15, // 10: wb.core.v1.RunDiscoveryResponse.results:type_name -> wb.core.v1.DiscoveryResult
-	0,  // 11: wb.core.v1.ProposedChange.change_type:type_name -> wb.core.v1.ChangeType
-	0,  // 12: wb.core.v1.ChangeAssessment.change_type:type_name -> wb.core.v1.ChangeType
-	10, // 13: wb.core.v1.AnalyzeImpactRequest.target:type_name -> wb.core.v1.ResourceIdentity
-	21, // 14: wb.core.v1.AnalyzeImpactRequest.proposed_change:type_name -> wb.core.v1.ProposedChange
-	10, // 15: wb.core.v1.ImpactedResource.resource:type_name -> wb.core.v1.ResourceIdentity
-	13, // 16: wb.core.v1.AnswerRelationship.relationship:type_name -> wb.core.v1.Relationship
-	10, // 17: wb.core.v1.ImpactPath.resources:type_name -> wb.core.v1.ResourceIdentity
-	13, // 18: wb.core.v1.ImpactPath.relationships:type_name -> wb.core.v1.Relationship
-	11, // 19: wb.core.v1.AnswerEvidence.source:type_name -> wb.core.v1.EvidenceSource
-	27, // 20: wb.core.v1.ExplanationFact.path:type_name -> wb.core.v1.ImpactPath
-	26, // 21: wb.core.v1.ExplanationFact.relationships:type_name -> wb.core.v1.AnswerRelationship
-	1,  // 22: wb.core.v1.AnalysisCompleteness.status:type_name -> wb.core.v1.CompletenessStatus
-	2,  // 23: wb.core.v1.DiagnosticItem.severity:type_name -> wb.core.v1.DiagnosticSeverity
-	10, // 24: wb.core.v1.DiagnosticItem.target:type_name -> wb.core.v1.ResourceIdentity
-	10, // 25: wb.core.v1.DiagnosticItem.referenced_resource:type_name -> wb.core.v1.ResourceIdentity
-	3,  // 26: wb.core.v1.DiagnosticItem.relevance:type_name -> wb.core.v1.DiagnosticRelevance
-	1,  // 27: wb.core.v1.DiagnosticItem.completeness_impact:type_name -> wb.core.v1.CompletenessStatus
-	10, // 28: wb.core.v1.AnalyzeImpactResponse.target:type_name -> wb.core.v1.ResourceIdentity
-	24, // 29: wb.core.v1.AnalyzeImpactResponse.summary:type_name -> wb.core.v1.ImpactSummary
-	25, // 30: wb.core.v1.AnalyzeImpactResponse.impacted_resources:type_name -> wb.core.v1.ImpactedResource
-	26, // 31: wb.core.v1.AnalyzeImpactResponse.relationships:type_name -> wb.core.v1.AnswerRelationship
-	27, // 32: wb.core.v1.AnalyzeImpactResponse.paths:type_name -> wb.core.v1.ImpactPath
-	28, // 33: wb.core.v1.AnalyzeImpactResponse.evidence:type_name -> wb.core.v1.AnswerEvidence
-	29, // 34: wb.core.v1.AnalyzeImpactResponse.explanation_facts:type_name -> wb.core.v1.ExplanationFact
-	22, // 35: wb.core.v1.AnalyzeImpactResponse.change_assessment:type_name -> wb.core.v1.ChangeAssessment
-	30, // 36: wb.core.v1.AnalyzeImpactResponse.completeness:type_name -> wb.core.v1.AnalysisCompleteness
-	31, // 37: wb.core.v1.AnalyzeImpactResponse.diagnostics:type_name -> wb.core.v1.DiagnosticItem
-	52, // 38: wb.core.v1.AnalyzeImpactResponse.intelligence:type_name -> wb.core.v1.AnalysisIntelligence
-	10, // 39: wb.core.v1.OutputSummary.target:type_name -> wb.core.v1.ResourceIdentity
-	4,  // 40: wb.core.v1.OutputSummary.status:type_name -> wb.core.v1.OutputStatus
-	5,  // 41: wb.core.v1.OutputSummary.risk_level:type_name -> wb.core.v1.RiskLevel
-	6,  // 42: wb.core.v1.OutputSummary.confidence_level:type_name -> wb.core.v1.ConfidenceLevel
-	10, // 43: wb.core.v1.ComponentRisk.resource:type_name -> wb.core.v1.ResourceIdentity
-	5,  // 44: wb.core.v1.ComponentRisk.level:type_name -> wb.core.v1.RiskLevel
-	36, // 45: wb.core.v1.ComponentRisk.factors:type_name -> wb.core.v1.RiskFactor
-	10, // 46: wb.core.v1.BlastRadiusRisk.target:type_name -> wb.core.v1.ResourceIdentity
-	5,  // 47: wb.core.v1.BlastRadiusRisk.level:type_name -> wb.core.v1.RiskLevel
-	36, // 48: wb.core.v1.BlastRadiusRisk.summary_factors:type_name -> wb.core.v1.RiskFactor
-	37, // 49: wb.core.v1.BlastRadiusRisk.components:type_name -> wb.core.v1.ComponentRisk
-	10, // 50: wb.core.v1.AnalysisConfidence.target:type_name -> wb.core.v1.ResourceIdentity
-	6,  // 51: wb.core.v1.AnalysisConfidence.level:type_name -> wb.core.v1.ConfidenceLevel
-	39, // 52: wb.core.v1.AnalysisConfidence.factors:type_name -> wb.core.v1.ConfidenceFactor
-	7,  // 53: wb.core.v1.ExplanationReason.category:type_name -> wb.core.v1.ReasonCategory
-	10, // 54: wb.core.v1.RelationshipExplanation.source:type_name -> wb.core.v1.ResourceIdentity
-	10, // 55: wb.core.v1.RelationshipExplanation.target:type_name -> wb.core.v1.ResourceIdentity
-	10, // 56: wb.core.v1.PropagationExplanation.chain:type_name -> wb.core.v1.ResourceIdentity
-	43, // 57: wb.core.v1.PropagationExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
-	42, // 58: wb.core.v1.PropagationExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
-	10, // 59: wb.core.v1.ComponentExplanation.resource:type_name -> wb.core.v1.ResourceIdentity
-	41, // 60: wb.core.v1.ComponentExplanation.reasons:type_name -> wb.core.v1.ExplanationReason
-	44, // 61: wb.core.v1.ComponentExplanation.paths:type_name -> wb.core.v1.PropagationExplanation
-	43, // 62: wb.core.v1.ComponentExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
-	42, // 63: wb.core.v1.ComponentExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
-	10, // 64: wb.core.v1.ImpactExplanation.target:type_name -> wb.core.v1.ResourceIdentity
-	45, // 65: wb.core.v1.ImpactExplanation.components:type_name -> wb.core.v1.ComponentExplanation
-	44, // 66: wb.core.v1.ImpactExplanation.propagations:type_name -> wb.core.v1.PropagationExplanation
-	42, // 67: wb.core.v1.ImpactExplanation.supporting_evidence:type_name -> wb.core.v1.EvidenceReference
-	46, // 68: wb.core.v1.ImpactExplanation.uncertainties_and_limitations:type_name -> wb.core.v1.UncertaintyItem
-	9,  // 69: wb.core.v1.EngineeringRecommendation.category:type_name -> wb.core.v1.RecommendationCategory
-	8,  // 70: wb.core.v1.EngineeringRecommendation.priority:type_name -> wb.core.v1.RecommendationPriority
-	48, // 71: wb.core.v1.EngineeringRecommendation.triggers:type_name -> wb.core.v1.RecommendationTrigger
-	10, // 72: wb.core.v1.EngineeringRecommendation.affected_components:type_name -> wb.core.v1.ResourceIdentity
-	49, // 73: wb.core.v1.EngineeringRecommendation.references:type_name -> wb.core.v1.RecommendationEvidence
-	10, // 74: wb.core.v1.RecommendationSet.target:type_name -> wb.core.v1.ResourceIdentity
-	50, // 75: wb.core.v1.RecommendationSet.recommendations:type_name -> wb.core.v1.EngineeringRecommendation
-	33, // 76: wb.core.v1.AnalysisIntelligence.metadata:type_name -> wb.core.v1.AnalysisMetadata
-	4,  // 77: wb.core.v1.AnalysisIntelligence.status:type_name -> wb.core.v1.OutputStatus
-	34, // 78: wb.core.v1.AnalysisIntelligence.summary:type_name -> wb.core.v1.OutputSummary
-	38, // 79: wb.core.v1.AnalysisIntelligence.risk:type_name -> wb.core.v1.BlastRadiusRisk
-	40, // 80: wb.core.v1.AnalysisIntelligence.confidence:type_name -> wb.core.v1.AnalysisConfidence
-	47, // 81: wb.core.v1.AnalysisIntelligence.explanation:type_name -> wb.core.v1.ImpactExplanation
-	51, // 82: wb.core.v1.AnalysisIntelligence.recommendations:type_name -> wb.core.v1.RecommendationSet
-	35, // 83: wb.core.v1.AnalysisIntelligence.warnings:type_name -> wb.core.v1.AssemblyWarning
-	13, // 84: wb.core.v1.RelationshipEvidence.relationship:type_name -> wb.core.v1.Relationship
-	13, // 85: wb.core.v1.LoadStateRequest.relationships:type_name -> wb.core.v1.Relationship
-	53, // 86: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
-	12, // 87: wb.core.v1.LoadStateRequest.evidence:type_name -> wb.core.v1.Evidence
-	10, // 88: wb.core.v1.LoadStateRequest.observed_resources:type_name -> wb.core.v1.ResourceIdentity
-	31, // 89: wb.core.v1.LoadStateRequest.diagnostics:type_name -> wb.core.v1.DiagnosticItem
-	19, // 90: wb.core.v1.DiscoveryService.RunDiscovery:input_type -> wb.core.v1.RunDiscoveryRequest
-	23, // 91: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
-	54, // 92: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
-	56, // 93: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
-	20, // 94: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
-	32, // 95: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
-	55, // 96: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
-	57, // 97: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
-	94, // [94:98] is the sub-list for method output_type
-	90, // [90:94] is the sub-list for method input_type
-	90, // [90:90] is the sub-list for extension type_name
-	90, // [90:90] is the sub-list for extension extendee
-	0,  // [0:90] is the sub-list for field type_name
+	11,  // 0: wb.core.v1.Evidence.source:type_name -> wb.core.v1.EvidenceSource
+	10,  // 1: wb.core.v1.Evidence.subject:type_name -> wb.core.v1.ResourceIdentity
+	10,  // 2: wb.core.v1.Relationship.source:type_name -> wb.core.v1.ResourceIdentity
+	10,  // 3: wb.core.v1.Relationship.target:type_name -> wb.core.v1.ResourceIdentity
+	13,  // 4: wb.core.v1.DiscoveredRelationship.relationship:type_name -> wb.core.v1.Relationship
+	14,  // 5: wb.core.v1.DiscoveryResult.discovered:type_name -> wb.core.v1.DiscoveredRelationship
+	16,  // 6: wb.core.v1.DiscoveryResult.insufficient:type_name -> wb.core.v1.Insufficient
+	17,  // 7: wb.core.v1.DiscoveryResult.conflict:type_name -> wb.core.v1.Conflict
+	18,  // 8: wb.core.v1.DiscoveryResult.invalid:type_name -> wb.core.v1.Invalid
+	12,  // 9: wb.core.v1.RunDiscoveryRequest.evidence:type_name -> wb.core.v1.Evidence
+	15,  // 10: wb.core.v1.RunDiscoveryResponse.results:type_name -> wb.core.v1.DiscoveryResult
+	0,   // 11: wb.core.v1.ProposedChange.change_type:type_name -> wb.core.v1.ChangeType
+	0,   // 12: wb.core.v1.ChangeAssessment.change_type:type_name -> wb.core.v1.ChangeType
+	10,  // 13: wb.core.v1.AnalyzeImpactRequest.target:type_name -> wb.core.v1.ResourceIdentity
+	21,  // 14: wb.core.v1.AnalyzeImpactRequest.proposed_change:type_name -> wb.core.v1.ProposedChange
+	10,  // 15: wb.core.v1.ImpactedResource.resource:type_name -> wb.core.v1.ResourceIdentity
+	13,  // 16: wb.core.v1.AnswerRelationship.relationship:type_name -> wb.core.v1.Relationship
+	10,  // 17: wb.core.v1.ImpactPath.resources:type_name -> wb.core.v1.ResourceIdentity
+	13,  // 18: wb.core.v1.ImpactPath.relationships:type_name -> wb.core.v1.Relationship
+	11,  // 19: wb.core.v1.AnswerEvidence.source:type_name -> wb.core.v1.EvidenceSource
+	27,  // 20: wb.core.v1.ExplanationFact.path:type_name -> wb.core.v1.ImpactPath
+	26,  // 21: wb.core.v1.ExplanationFact.relationships:type_name -> wb.core.v1.AnswerRelationship
+	1,   // 22: wb.core.v1.AnalysisCompleteness.status:type_name -> wb.core.v1.CompletenessStatus
+	2,   // 23: wb.core.v1.DiagnosticItem.severity:type_name -> wb.core.v1.DiagnosticSeverity
+	10,  // 24: wb.core.v1.DiagnosticItem.target:type_name -> wb.core.v1.ResourceIdentity
+	10,  // 25: wb.core.v1.DiagnosticItem.referenced_resource:type_name -> wb.core.v1.ResourceIdentity
+	3,   // 26: wb.core.v1.DiagnosticItem.relevance:type_name -> wb.core.v1.DiagnosticRelevance
+	1,   // 27: wb.core.v1.DiagnosticItem.completeness_impact:type_name -> wb.core.v1.CompletenessStatus
+	10,  // 28: wb.core.v1.AnalyzeImpactResponse.target:type_name -> wb.core.v1.ResourceIdentity
+	24,  // 29: wb.core.v1.AnalyzeImpactResponse.summary:type_name -> wb.core.v1.ImpactSummary
+	25,  // 30: wb.core.v1.AnalyzeImpactResponse.impacted_resources:type_name -> wb.core.v1.ImpactedResource
+	26,  // 31: wb.core.v1.AnalyzeImpactResponse.relationships:type_name -> wb.core.v1.AnswerRelationship
+	27,  // 32: wb.core.v1.AnalyzeImpactResponse.paths:type_name -> wb.core.v1.ImpactPath
+	28,  // 33: wb.core.v1.AnalyzeImpactResponse.evidence:type_name -> wb.core.v1.AnswerEvidence
+	29,  // 34: wb.core.v1.AnalyzeImpactResponse.explanation_facts:type_name -> wb.core.v1.ExplanationFact
+	22,  // 35: wb.core.v1.AnalyzeImpactResponse.change_assessment:type_name -> wb.core.v1.ChangeAssessment
+	30,  // 36: wb.core.v1.AnalyzeImpactResponse.completeness:type_name -> wb.core.v1.AnalysisCompleteness
+	31,  // 37: wb.core.v1.AnalyzeImpactResponse.diagnostics:type_name -> wb.core.v1.DiagnosticItem
+	52,  // 38: wb.core.v1.AnalyzeImpactResponse.intelligence:type_name -> wb.core.v1.AnalysisIntelligence
+	10,  // 39: wb.core.v1.OutputSummary.target:type_name -> wb.core.v1.ResourceIdentity
+	4,   // 40: wb.core.v1.OutputSummary.status:type_name -> wb.core.v1.OutputStatus
+	5,   // 41: wb.core.v1.OutputSummary.risk_level:type_name -> wb.core.v1.RiskLevel
+	6,   // 42: wb.core.v1.OutputSummary.confidence_level:type_name -> wb.core.v1.ConfidenceLevel
+	10,  // 43: wb.core.v1.ComponentRisk.resource:type_name -> wb.core.v1.ResourceIdentity
+	5,   // 44: wb.core.v1.ComponentRisk.level:type_name -> wb.core.v1.RiskLevel
+	36,  // 45: wb.core.v1.ComponentRisk.factors:type_name -> wb.core.v1.RiskFactor
+	10,  // 46: wb.core.v1.BlastRadiusRisk.target:type_name -> wb.core.v1.ResourceIdentity
+	5,   // 47: wb.core.v1.BlastRadiusRisk.level:type_name -> wb.core.v1.RiskLevel
+	36,  // 48: wb.core.v1.BlastRadiusRisk.summary_factors:type_name -> wb.core.v1.RiskFactor
+	37,  // 49: wb.core.v1.BlastRadiusRisk.components:type_name -> wb.core.v1.ComponentRisk
+	10,  // 50: wb.core.v1.AnalysisConfidence.target:type_name -> wb.core.v1.ResourceIdentity
+	6,   // 51: wb.core.v1.AnalysisConfidence.level:type_name -> wb.core.v1.ConfidenceLevel
+	39,  // 52: wb.core.v1.AnalysisConfidence.factors:type_name -> wb.core.v1.ConfidenceFactor
+	7,   // 53: wb.core.v1.ExplanationReason.category:type_name -> wb.core.v1.ReasonCategory
+	10,  // 54: wb.core.v1.RelationshipExplanation.source:type_name -> wb.core.v1.ResourceIdentity
+	10,  // 55: wb.core.v1.RelationshipExplanation.target:type_name -> wb.core.v1.ResourceIdentity
+	10,  // 56: wb.core.v1.PropagationExplanation.chain:type_name -> wb.core.v1.ResourceIdentity
+	43,  // 57: wb.core.v1.PropagationExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
+	42,  // 58: wb.core.v1.PropagationExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
+	10,  // 59: wb.core.v1.ComponentExplanation.resource:type_name -> wb.core.v1.ResourceIdentity
+	41,  // 60: wb.core.v1.ComponentExplanation.reasons:type_name -> wb.core.v1.ExplanationReason
+	44,  // 61: wb.core.v1.ComponentExplanation.paths:type_name -> wb.core.v1.PropagationExplanation
+	43,  // 62: wb.core.v1.ComponentExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
+	42,  // 63: wb.core.v1.ComponentExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
+	10,  // 64: wb.core.v1.ImpactExplanation.target:type_name -> wb.core.v1.ResourceIdentity
+	45,  // 65: wb.core.v1.ImpactExplanation.components:type_name -> wb.core.v1.ComponentExplanation
+	44,  // 66: wb.core.v1.ImpactExplanation.propagations:type_name -> wb.core.v1.PropagationExplanation
+	42,  // 67: wb.core.v1.ImpactExplanation.supporting_evidence:type_name -> wb.core.v1.EvidenceReference
+	46,  // 68: wb.core.v1.ImpactExplanation.uncertainties_and_limitations:type_name -> wb.core.v1.UncertaintyItem
+	9,   // 69: wb.core.v1.EngineeringRecommendation.category:type_name -> wb.core.v1.RecommendationCategory
+	8,   // 70: wb.core.v1.EngineeringRecommendation.priority:type_name -> wb.core.v1.RecommendationPriority
+	48,  // 71: wb.core.v1.EngineeringRecommendation.triggers:type_name -> wb.core.v1.RecommendationTrigger
+	10,  // 72: wb.core.v1.EngineeringRecommendation.affected_components:type_name -> wb.core.v1.ResourceIdentity
+	49,  // 73: wb.core.v1.EngineeringRecommendation.references:type_name -> wb.core.v1.RecommendationEvidence
+	10,  // 74: wb.core.v1.RecommendationSet.target:type_name -> wb.core.v1.ResourceIdentity
+	50,  // 75: wb.core.v1.RecommendationSet.recommendations:type_name -> wb.core.v1.EngineeringRecommendation
+	33,  // 76: wb.core.v1.AnalysisIntelligence.metadata:type_name -> wb.core.v1.AnalysisMetadata
+	4,   // 77: wb.core.v1.AnalysisIntelligence.status:type_name -> wb.core.v1.OutputStatus
+	34,  // 78: wb.core.v1.AnalysisIntelligence.summary:type_name -> wb.core.v1.OutputSummary
+	38,  // 79: wb.core.v1.AnalysisIntelligence.risk:type_name -> wb.core.v1.BlastRadiusRisk
+	40,  // 80: wb.core.v1.AnalysisIntelligence.confidence:type_name -> wb.core.v1.AnalysisConfidence
+	47,  // 81: wb.core.v1.AnalysisIntelligence.explanation:type_name -> wb.core.v1.ImpactExplanation
+	51,  // 82: wb.core.v1.AnalysisIntelligence.recommendations:type_name -> wb.core.v1.RecommendationSet
+	35,  // 83: wb.core.v1.AnalysisIntelligence.warnings:type_name -> wb.core.v1.AssemblyWarning
+	58,  // 84: wb.core.v1.GetPs04DatasetResponse.summary:type_name -> wb.core.v1.Ps04DatasetSummary
+	53,  // 85: wb.core.v1.GetPs04DatasetResponse.components:type_name -> wb.core.v1.Ps04Component
+	54,  // 86: wb.core.v1.GetPs04DatasetResponse.dependencies:type_name -> wb.core.v1.Ps04Dependency
+	55,  // 87: wb.core.v1.GetPs04DatasetResponse.changes:type_name -> wb.core.v1.Ps04Change
+	56,  // 88: wb.core.v1.GetPs04DatasetResponse.rules:type_name -> wb.core.v1.Ps04Rule
+	57,  // 89: wb.core.v1.GetPs04DatasetResponse.warnings:type_name -> wb.core.v1.Ps04DataQualityWarning
+	54,  // 90: wb.core.v1.Ps04PathEdge.dependency:type_name -> wb.core.v1.Ps04Dependency
+	62,  // 91: wb.core.v1.Ps04PathEdge.telemetry:type_name -> wb.core.v1.Ps04EdgeTelemetry
+	63,  // 92: wb.core.v1.Ps04Exposure.path_edges:type_name -> wb.core.v1.Ps04PathEdge
+	55,  // 93: wb.core.v1.AnalyzePs04ChangeResponse.change:type_name -> wb.core.v1.Ps04Change
+	53,  // 94: wb.core.v1.AnalyzePs04ChangeResponse.root_component:type_name -> wb.core.v1.Ps04Component
+	66,  // 95: wb.core.v1.AnalyzePs04ChangeResponse.summary:type_name -> wb.core.v1.Ps04AnalyzeSummary
+	64,  // 96: wb.core.v1.AnalyzePs04ChangeResponse.exposures:type_name -> wb.core.v1.Ps04Exposure
+	65,  // 97: wb.core.v1.AnalyzePs04ChangeResponse.critical_path:type_name -> wb.core.v1.Ps04CriticalPath
+	56,  // 98: wb.core.v1.AnalyzePs04ChangeResponse.rules:type_name -> wb.core.v1.Ps04Rule
+	13,  // 99: wb.core.v1.RelationshipEvidence.relationship:type_name -> wb.core.v1.Relationship
+	13,  // 100: wb.core.v1.LoadStateRequest.relationships:type_name -> wb.core.v1.Relationship
+	68,  // 101: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
+	12,  // 102: wb.core.v1.LoadStateRequest.evidence:type_name -> wb.core.v1.Evidence
+	10,  // 103: wb.core.v1.LoadStateRequest.observed_resources:type_name -> wb.core.v1.ResourceIdentity
+	31,  // 104: wb.core.v1.LoadStateRequest.diagnostics:type_name -> wb.core.v1.DiagnosticItem
+	19,  // 105: wb.core.v1.DiscoveryService.RunDiscovery:input_type -> wb.core.v1.RunDiscoveryRequest
+	59,  // 106: wb.core.v1.Ps04Service.GetDataset:input_type -> wb.core.v1.GetPs04DatasetRequest
+	61,  // 107: wb.core.v1.Ps04Service.AnalyzeChange:input_type -> wb.core.v1.AnalyzePs04ChangeRequest
+	23,  // 108: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
+	69,  // 109: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
+	71,  // 110: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
+	20,  // 111: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
+	60,  // 112: wb.core.v1.Ps04Service.GetDataset:output_type -> wb.core.v1.GetPs04DatasetResponse
+	67,  // 113: wb.core.v1.Ps04Service.AnalyzeChange:output_type -> wb.core.v1.AnalyzePs04ChangeResponse
+	32,  // 114: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
+	70,  // 115: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
+	72,  // 116: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
+	111, // [111:117] is the sub-list for method output_type
+	105, // [105:111] is the sub-list for method input_type
+	105, // [105:105] is the sub-list for extension type_name
+	105, // [105:105] is the sub-list for extension extendee
+	0,   // [0:105] is the sub-list for field type_name
 }
 
 func init() { file_wb_core_v1_core_proto_init() }
@@ -4662,9 +5960,9 @@ func file_wb_core_v1_core_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_wb_core_v1_core_proto_rawDesc), len(file_wb_core_v1_core_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   48,
+			NumMessages:   63,
 			NumExtensions: 0,
-			NumServices:   2,
+			NumServices:   3,
 		},
 		GoTypes:           file_wb_core_v1_core_proto_goTypes,
 		DependencyIndexes: file_wb_core_v1_core_proto_depIdxs,

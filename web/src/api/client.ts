@@ -242,3 +242,33 @@ export async function analyzeImpact(
 
   return handleResponse<ImpactAnswer>(res);
 }
+
+export async function getPs04Dataset(): Promise<import("../types").Ps04DatasetResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/ps04/dataset`, {
+    method: "GET",
+    credentials: "include",
+  });
+  return handleResponse<import("../types").Ps04DatasetResponse>(res);
+}
+
+export async function analyzePs04Change(
+  request: import("../types").Ps04AnalyzeRequest
+): Promise<import("../types").Ps04AnalyzeResponse> {
+  if (!cachedCSRFToken) {
+    await fetchCSRFToken();
+  }
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (cachedCSRFToken) {
+    headers["X-CSRF-Token"] = cachedCSRFToken;
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/v1/ps04/analyze`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: JSON.stringify(request),
+  });
+  return handleResponse<import("../types").Ps04AnalyzeResponse>(res);
+}

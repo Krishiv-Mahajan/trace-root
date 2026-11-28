@@ -6,7 +6,9 @@ use tonic::transport::Server;
 use wb_core_engine::DiscoveryEngine;
 use wb_core_proto::core_v1::answer_service_server::AnswerServiceServer;
 use wb_core_proto::core_v1::discovery_service_server::DiscoveryServiceServer;
+use wb_core_proto::core_v1::ps04_service_server::Ps04ServiceServer;
 
+use crate::ps04_service::Ps04ServiceImpl;
 use crate::service::{AnswerServiceImpl, DiscoveryServiceImpl};
 
 /// Create a `DiscoveryServiceServer` wrapping a `DiscoveryServiceImpl` with the given engine.
@@ -29,16 +31,23 @@ pub fn create_answer_service(service: AnswerServiceImpl) -> AnswerServiceServer<
     AnswerServiceServer::new(service)
 }
 
+/// Create a `Ps04ServiceServer` wrapping a `Ps04ServiceImpl`.
+pub fn create_ps04_service(service: Ps04ServiceImpl) -> Ps04ServiceServer<Ps04ServiceImpl> {
+    Ps04ServiceServer::new(service)
+}
+
 /// Run the gRPC server on the specified address with default v2 DiscoveryEngine and default AnswerServiceImpl.
 pub async fn run_server(addr: SocketAddr) -> Result<(), Box<dyn std::error::Error>> {
     let instance_id = uuid::Uuid::new_v4().to_string();
     let engine = Arc::new(DiscoveryEngine::default_v2());
     let discovery_svc = create_service_with_instance(engine, instance_id.clone());
     let answer_svc = create_answer_service(AnswerServiceImpl::with_instance_id(instance_id));
+    let ps04_svc = create_ps04_service(Ps04ServiceImpl::from_env());
 
     Server::builder()
         .add_service(discovery_svc)
         .add_service(answer_svc)
+        .add_service(ps04_svc)
         .serve(addr)
         .await?;
 

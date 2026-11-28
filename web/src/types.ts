@@ -454,3 +454,123 @@ export interface RecoveryResponse {
   health?: ComponentHealth;
   next_steps?: string;
 }
+
+// ── PS-04 Workbook Demo Types ───────────────────────────────────────────────
+
+export interface Ps04Component {
+  component_id: string;
+  name: string;
+  domain: string;
+  component_type: string;
+  criticality: string;
+  version: string;
+  owner: string;
+}
+
+export interface Ps04Dependency {
+  edge_id: string;
+  consumer_id: string;
+  provider_id: string;
+  contract_type: string;
+  strength: string;
+  evidence: string;
+}
+
+export interface Ps04Change {
+  change_id: string;
+  component_id: string;
+  change_type: string;
+  description: string;
+  urgency: string;
+}
+
+export interface Ps04Rule {
+  rule: string;
+  description: string;
+}
+
+export interface Ps04DataQualityWarning {
+  kind: string;
+  sheet: string;
+  record_id: string;
+  source_row?: number;
+  message: string;
+}
+
+export interface Ps04DatasetSummary {
+  component_count: number;
+  domain_count: number;
+  domains: string[];
+  dependency_count: number;
+  telemetry_count: number;
+  change_count: number;
+  warnings_count: number;
+}
+
+export interface Ps04DatasetResponse {
+  workbook_path: string;
+  summary?: Ps04DatasetSummary;
+  components: Ps04Component[];
+  dependencies: Ps04Dependency[];
+  changes: Ps04Change[];
+  rules: Ps04Rule[];
+  warnings: Ps04DataQualityWarning[];
+}
+
+export interface Ps04AnalyzeRequest {
+  change_id?: string;
+  component_id?: string;
+  change_type?: string;
+}
+
+export interface Ps04EdgeTelemetry {
+  edge_id: string;
+  observation_count: number;
+  first_timestamp?: string;
+  last_timestamp?: string;
+}
+
+export interface Ps04PathEdge {
+  dependency: Ps04Dependency;
+  telemetry?: Ps04EdgeTelemetry | null;
+}
+
+export interface Ps04Exposure {
+  component_id: string;
+  component_name: string;
+  domain: string;
+  component_type: string;
+  risk: "High" | "Degraded" | "Uncertain" | string;
+  path: string[];
+  hops: number;
+  is_direct: boolean;
+  reason: string;
+  recommendation: string;
+  path_edges: Ps04PathEdge[];
+}
+
+export interface Ps04CriticalPath {
+  risk: string;
+  path: string[];
+  affected_components: string[];
+}
+
+export interface Ps04AnalyzeSummary {
+  total_exposed: number;
+  direct_count: number;
+  indirect_count: number;
+  max_hops: number;
+  high_risk_count: number;
+  degraded_risk_count: number;
+  uncertain_risk_count: number;
+}
+
+export interface Ps04AnalyzeResponse {
+  change?: Ps04Change;
+  root_component?: Ps04Component;
+  summary?: Ps04AnalyzeSummary;
+  exposures: Ps04Exposure[];
+  critical_path?: Ps04CriticalPath | null;
+  rules: Ps04Rule[];
+  limitations: string[];
+}

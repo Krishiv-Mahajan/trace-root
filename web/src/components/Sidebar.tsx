@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { NavIcon } from "./NavIcon";
 
-export type NavPage = "investigate" | "resources" | "dependencies" | "health";
+export type NavPage = "investigate" | "ps04" | "resources" | "dependencies" | "health";
 
 interface SidebarProps {
   activePage: NavPage;
@@ -25,6 +25,7 @@ interface SidebarProps {
 
 const NAV_ITEMS: { id: NavPage; label: string; Icon: React.FC<{ size?: number }> }[] = [
   { id: "investigate",  label: "Investigate",     Icon: Search     },
+  { id: "ps04",         label: "PS-04 Demo",      Icon: GitBranch  },
   { id: "resources",   label: "Resources",        Icon: Database   },
   { id: "dependencies",label: "Dependencies",     Icon: GitBranch  },
   { id: "health",      label: "System Health",    Icon: Activity   },

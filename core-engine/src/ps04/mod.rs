@@ -1,7 +1,9 @@
 //! Dataset input for the PS-04 simulation.
 
+mod impact;
 mod xlsx;
 
+pub use impact::{Exposure, ImpactGraph, Risk, UnknownComponent};
 pub use xlsx::{load_workbook, ImportError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

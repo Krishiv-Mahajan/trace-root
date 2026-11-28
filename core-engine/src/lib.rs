@@ -24,6 +24,7 @@
 pub mod answer;
 pub mod compat_assessment;
 pub mod compat_evidence;
+pub mod confidence;
 pub mod diagnostic;
 pub mod discovery;
 pub mod evidence;

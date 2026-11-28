@@ -554,7 +554,7 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 		t.Errorf("expected second impacted resource INDIRECT, got %s", ansDelete.ImpactedResources[1].ImpactType)
 	}
 
-	// 2. Proposed Change: UPDATE -> checkout-service and frontend
+	// 2. Proposed Change: UPDATE -> depth 1 only (checkout-service only)
 	updatePayload, _ := json.Marshal(map[string]interface{}{
 		"target":    target,
 		"direction": "incoming",
@@ -578,8 +578,8 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 		t.Fatalf("failed to decode UPDATE response: %v", err)
 	}
 
-	if ansUpdate.Summary.ImpactedCount != 2 {
-		t.Errorf("UPDATE expected 2 impacted resources, got %d", ansUpdate.Summary.ImpactedCount)
+	if ansUpdate.Summary.ImpactedCount != 1 {
+		t.Errorf("UPDATE expected 1 impacted resource (depth 1 only), got %d", ansUpdate.Summary.ImpactedCount)
 	}
 	if ansUpdate.ImpactedResources[0].Resource.ProviderID != "cluster-1/default/checkout-service" {
 		t.Errorf("UPDATE expected checkout-service, got %s", ansUpdate.ImpactedResources[0].Resource.ProviderID)
@@ -588,7 +588,7 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 		t.Errorf("expected DIRECT impact_type, got %s", ansUpdate.ImpactedResources[0].ImpactType)
 	}
 
-	// 3. Proposed Change: SCALE -> propagates through declared dependencies
+	// 3. Proposed Change: SCALE -> 0 impacted because relationships are DEPENDS_ON, not CALLS
 	scalePayload, _ := json.Marshal(map[string]interface{}{
 		"target":    target,
 		"direction": "incoming",
@@ -612,8 +612,8 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 		t.Fatalf("failed to decode SCALE response: %v", err)
 	}
 
-	if ansScale.Summary.ImpactedCount != 2 {
-		t.Errorf("SCALE expected 2 impacted resources, got %d", ansScale.Summary.ImpactedCount)
+	if ansScale.Summary.ImpactedCount != 0 {
+		t.Errorf("SCALE expected 0 impacted resources (DEPENDS_ON excluded), got %d", ansScale.Summary.ImpactedCount)
 	}
 	if ansScale.ChangeAssessment == nil {
 		t.Fatal("SCALE expected non-nil ChangeAssessment")
@@ -624,7 +624,18 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 	if ansScale.ChangeAssessment.ImpactNature != "POTENTIAL_IMPACT" {
 		t.Errorf("expected POTENTIAL_IMPACT, got %s", ansScale.ChangeAssessment.ImpactNature)
 	}
-	// 4. Proposed Change: REPLACE -> checkout-service and frontend
+	hasDepExplanation := false
+	for _, lim := range ansScale.ChangeAssessment.Limitations {
+		if strings.Contains(lim, "declarative dependencies (e.g. DEPENDS_ON)") && strings.Contains(lim, "no runtime CALLS relationships were observed") {
+			hasDepExplanation = true
+			break
+		}
+	}
+	if !hasDepExplanation {
+		t.Errorf("SCALE limitations must explain DEPENDS_ON exclusion, got: %+v", ansScale.ChangeAssessment.Limitations)
+	}
+
+	// 4. Proposed Change: REPLACE -> depth 1 only (checkout-service only), frontend suppressed
 	replacePayload, _ := json.Marshal(map[string]interface{}{
 		"target":    target,
 		"direction": "incoming",
@@ -648,8 +659,8 @@ func TestIntegration_ChangeAwareEndToEnd_DeleteVsUpdateVsScale(t *testing.T) {
 		t.Fatalf("failed to decode REPLACE response: %v", err)
 	}
 
-	if ansReplace.Summary.ImpactedCount != 2 {
-		t.Errorf("REPLACE expected 2 impacted resources, got %d", ansReplace.Summary.ImpactedCount)
+	if ansReplace.Summary.ImpactedCount != 1 {
+		t.Errorf("REPLACE expected 1 impacted resource (depth 1 only), got %d", ansReplace.Summary.ImpactedCount)
 	}
 	if ansReplace.ImpactedResources[0].Resource.ProviderID != "cluster-1/default/checkout-service" {
 		t.Errorf("REPLACE expected checkout-service, got %s", ansReplace.ImpactedResources[0].Resource.ProviderID)

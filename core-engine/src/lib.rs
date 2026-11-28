@@ -28,6 +28,7 @@ pub mod confidence;
 pub mod diagnostic;
 pub mod discovery;
 pub mod evidence;
+pub mod explain;
 pub mod graph;
 pub mod history;
 pub mod impact;

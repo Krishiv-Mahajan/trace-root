@@ -1041,25 +1041,20 @@ mod tests {
         assert_eq!(ds_after_fail.workbook_path, "mem://default.xlsx");
         assert_eq!(ds_after_fail.summary.unwrap().component_count, 4);
 
-        // 2. Valid workbook import swaps active dataset & updates simulation
-        let candidate = ["data/PS04_Before_It_Breaks.xlsx", "../data/PS04_Before_It_Breaks.xlsx"]
-            .iter()
-            .map(Path::new)
-            .find(|p| p.exists())
-            .expect("bundled PS04 workbook must exist for test");
-        let bytes = std::fs::read(candidate).unwrap();
+        // 2. Import the synthetic workbook to replace the active dataset
+        let bytes = include_bytes!("../tests/fixtures/ps04-import.xlsx");
 
         let imported = svc
             .import_workbook(Request::new(ImportPs04WorkbookRequest {
                 filename: "custom_sim.xlsx".into(),
-                content: bytes,
+                content: bytes.to_vec(),
             }))
             .await
             .unwrap()
             .into_inner();
         assert_eq!(imported.workbook_path, "custom_sim.xlsx");
         assert!(imported.is_custom);
-        assert_eq!(imported.summary.unwrap().component_count, 60);
+        assert_eq!(imported.summary.unwrap().component_count, 2);
 
         let ds_active = svc
             .get_dataset(Request::new(GetPs04DatasetRequest {}))
@@ -1068,12 +1063,13 @@ mod tests {
             .into_inner();
         assert_eq!(ds_active.workbook_path, "custom_sim.xlsx");
         assert!(ds_active.is_custom);
+        assert_eq!(ds_active.summary.unwrap().component_count, 2);
 
         // 2b. Importing a custom workbook with the default filename still marks is_custom = true
         let same_name = svc
             .import_workbook(Request::new(ImportPs04WorkbookRequest {
                 filename: "PS04_Before_It_Breaks.xlsx".into(),
-                content: std::fs::read(candidate).unwrap(),
+                content: bytes.to_vec(),
             }))
             .await
             .unwrap()

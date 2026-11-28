@@ -28,6 +28,21 @@ WhatBreaks is a deterministic change-impact analysis and topology exploration en
 
 ---
 
+## PS-04 workbook and our assumptions
+
+The hackathon adapter reads the supplied workbook from `data/PS04_Before_It_Breaks.xlsx`. The local `data/` directory is Git-ignored. The workbook’s `Rules` sheet governs the simulation. Exposure follows consumers from the changed provider (R1). The first hop follows every contract for `Unavailable` or the matching contract for an incompatible change (R2). Later hops can follow any contract (R3). R4–R5 define the exposure labels and R6 describes their simulation scope.
+
+Our assumptions for applying those rules are:
+
+1. `Schema incompatible` matches `Data` on the first hop. A blank contract has no explicit match for an incompatible change.
+2. Risk order is `High > Degraded > Uncertain`. Use the weakest edge on a path and the strongest eligible path for a component. The changed component is `High`.
+3. `Inferred` evidence takes precedence over `Hard` strength. `Unknown` or blank strength and blank evidence also give `Uncertain`. With `Confirmed` or `Observed` evidence, `Hard` gives `High` and `Soft` gives `Degraded`.
+4. Return one best path per component. Equal-risk paths favor fewer hops, then lexicographic order of the edge IDs. Traversal must terminate on cycles.
+
+The [PS-04 contract](docs/contract.md) defines the result fields and path order.
+
+With the supplied workbook in place, run the local importer checks with `cargo test --locked -p wb-core-engine --features ps04-xlsx --test ps04_xlsx -- --include-ignored`.
+
 ## 1. Project Introduction
 
 ### The Problem

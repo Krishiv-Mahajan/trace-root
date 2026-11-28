@@ -31,6 +31,8 @@ pub mod graph;
 pub mod history;
 pub mod impact;
 pub mod provenance;
+#[cfg(feature = "ps04-xlsx")]
+pub mod ps04;
 pub mod relationship;
 pub mod resource;
 pub mod traversal;

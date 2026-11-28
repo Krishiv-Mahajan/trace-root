@@ -87,6 +87,14 @@ function AnalysisLoading({ subject }: { subject: string }) {
 
 type AnalysisRequest = Parameters<typeof analyzePs04Change>[0];
 
+const MIN_LOADING_VISIBLE_MS = 500;
+
+function withVisibleLoading<T>(request: Promise<T>): Promise<T> {
+  // Run the timer alongside the request so slower responses incur no extra wait.
+  const minimum = new Promise<void>((resolve) => setTimeout(resolve, MIN_LOADING_VISIBLE_MS));
+  return request.finally(() => minimum);
+}
+
 const Ps04PropagationGraph: React.FC<{
   analysis: Ps04AnalyzeResponse;
   selectedId: string | null;
@@ -628,7 +636,7 @@ export const Ps04DemoPage: React.FC = () => {
     setSelectedCompId(null);
     setImpactDomainFilter("ALL");
     try {
-      const res = await analyzePs04Change(req);
+      const res = await withVisibleLoading(analyzePs04Change(req));
       if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setAnalysis(res);
       setActiveTab("impacts");
@@ -651,10 +659,10 @@ export const Ps04DemoPage: React.FC = () => {
     setComparing(true);
     setCompareError(null);
     try {
-      const [a, b] = await Promise.allSettled([
+      const [a, b] = await withVisibleLoading(Promise.allSettled([
         analyzePs04Change({ change_id: idA }),
         analyzePs04Change({ change_id: idB }),
-      ]);
+      ]));
       if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       if (a.status === "rejected") throw a.reason;
       if (b.status === "rejected") throw b.reason;

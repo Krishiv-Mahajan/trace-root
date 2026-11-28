@@ -3,6 +3,8 @@
 mod impact;
 mod xlsx;
 
+pub mod critical_path;
+
 pub use impact::{Exposure, ImpactGraph, Risk, UnknownComponent};
 pub use xlsx::{load_workbook, ImportError};
 

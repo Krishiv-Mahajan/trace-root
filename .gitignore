@@ -29,3 +29,4 @@ bin/
 
 # Local hackathon workbook and datasets
 /data/
+/out/

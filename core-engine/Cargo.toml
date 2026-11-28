@@ -15,5 +15,10 @@ chrono = { version = "0.4", features = ["serde"] }
 [features]
 ps04-xlsx = ["dep:calamine"]
 
+[[bin]]
+name = "ps04-export"
+path = "src/ps04/export.rs"
+required-features = ["ps04-xlsx"]
+
 [dev-dependencies]
 # No additional test dependencies needed; std test harness is sufficient.

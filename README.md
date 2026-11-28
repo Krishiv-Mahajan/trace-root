@@ -43,6 +43,14 @@ The [PS-04 contract](docs/contract.md) defines the result fields and path order.
 
 With the supplied workbook in place, run the local importer checks with `cargo test --locked -p wb-core-engine --features ps04-xlsx --test ps04_xlsx -- --include-ignored`.
 
+To simulate every practice change and write the results locally, run:
+
+```sh
+cargo run --locked -p wb-core-engine --features ps04-xlsx --bin ps04-export -- data/PS04_Before_It_Breaks.xlsx out
+```
+
+The ignored `out/` directory receives one JSON array per change and `impacts.csv` with `change_id` on every row. CSV stores `path` as a JSON array string and leaves `confidence` blank when JSON reports `null`.
+
 ## 1. Project Introduction
 
 ### The Problem

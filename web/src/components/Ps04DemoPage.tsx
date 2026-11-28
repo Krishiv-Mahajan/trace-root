@@ -87,7 +87,7 @@ function AnalysisLoading({ subject }: { subject: string }) {
 
 type AnalysisRequest = Parameters<typeof analyzePs04Change>[0];
 
-const MIN_LOADING_VISIBLE_MS = 500;
+const MIN_LOADING_VISIBLE_MS = 1000;
 
 function withVisibleLoading<T>(request: Promise<T>): Promise<T> {
   // Run the timer alongside the request so slower responses incur no extra wait.

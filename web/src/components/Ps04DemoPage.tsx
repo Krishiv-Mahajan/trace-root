@@ -1,15 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
   CheckCircle,
-  ChevronDown,
-  ChevronRight,
-  Database,
-  GitBranch,
   Info,
   Play,
   RefreshCw,
   ShieldAlert,
+  X,
 } from "lucide-react";
 import { analyzePs04Change, getPs04Dataset } from "../api/client";
 import { summarizePs04BlastRadiusByDomain } from "./ps04Summary";
@@ -34,7 +30,7 @@ const PS04_CHANGE_TYPES = [
   "Schema incompatible",
 ] as const;
 
-function ps04RiskBadgeClass(risk: string): "high" | "medium" | "low" {
+function ps04RiskBadgeClass(risk: string): "high" | "medium" | "uncertain" {
   switch (risk) {
     case "High":
       return "high";
@@ -42,19 +38,26 @@ function ps04RiskBadgeClass(risk: string): "high" | "medium" | "low" {
       return "medium";
     case "Uncertain":
     default:
-      return "medium";
+      return "uncertain";
   }
 }
 
 function ps04RiskColor(risk: string): string {
   switch (risk) {
     case "High":
-      return "#d65a5a";
+      return "#C81E1E";
     case "Degraded":
-      return "#c99a42";
+      return "#B45309";
     default:
-      return "#808080";
+      return "#71717A";
   }
+}
+
+function formatDelta(a: number, b: number, unit = ""): string {
+  const diff = a - b;
+  if (diff === 0) return "0";
+  const sign = diff > 0 ? "+" : "";
+  return `${sign}${diff}${unit}`;
 }
 
 // ── Layered SVG Propagation Graph ───────────────────────────────────────────
@@ -64,6 +67,8 @@ const Ps04PropagationGraph: React.FC<{
   selectedId: string | null;
   onSelectNode: (componentId: string) => void;
 }> = ({ analysis, selectedId, onSelectNode }) => {
+  const [zoom, setZoom] = useState(1);
+
   const layout = useMemo(() => {
     const exposures = analysis.exposures;
     const byHop = new Map<number, Ps04Exposure[]>();
@@ -77,13 +82,13 @@ const Ps04PropagationGraph: React.FC<{
     const maxPerCol = Math.max(1, ...Array.from(byHop.values()).map((l) => l.length));
     const colW = 220;
     const rowH = 68;
-    const padX = 36;
-    const padY = 36;
-    const nodeW = 154;
-    const nodeH = 44;
+    const padX = 32;
+    const padY = 32;
+    const nodeW = 156;
+    const nodeH = 46;
 
-    const width = Math.max(640, padX * 2 + hopsList.length * colW);
-    const height = Math.max(220, padY * 2 + maxPerCol * rowH);
+    const width = Math.max(600, padX * 2 + hopsList.length * colW);
+    const height = Math.max(260, padY * 2 + maxPerCol * rowH);
 
     const pos = new Map<string, { x: number; y: number; exp: Ps04Exposure }>();
     hopsList.forEach((hop, colIdx) => {
@@ -99,7 +104,6 @@ const Ps04PropagationGraph: React.FC<{
       });
     });
 
-    // Deduplicate directed edges across selected paths
     const edgeMap = new Map<
       string,
       {
@@ -141,167 +145,189 @@ const Ps04PropagationGraph: React.FC<{
   }, [analysis]);
 
   return (
-    <div
-      style={{
-        background: "var(--bg-panel)",
-        border: "1px solid var(--border)",
-        marginBottom: 16,
-        overflowX: "auto",
-      }}
-    >
-      <div
-        style={{
-          padding: "8px 14px",
-          borderBottom: "1px solid var(--border)",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          fontSize: 11,
-          color: "var(--text-secondary)",
-          flexWrap: "wrap",
-          gap: 8,
-        }}
-      >
-        <span style={{ fontWeight: 600 }}>
-          PROPAGATION GRAPH (provider → consumer, {analysis.exposures.length} nodes,{" "}
-          {layout.edges.length} edges)
-        </span>
-        <div style={{ display: "flex", gap: 12, fontSize: 10 }}>
-          <span style={{ color: "#d65a5a" }}>● High (Hard)</span>
-          <span style={{ color: "#c99a42" }}>● Degraded (Soft)</span>
-          <span style={{ color: "#909090" }}>┈ Uncertain (Unknown/Inferred)</span>
+    <div className="ps04-graph-panel">
+      <div className="graph-header">
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span className="graph-header-label">Propagation Graph</span>
+          <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--text-dim)" }}>
+            {analysis.exposures.length} nodes · {layout.edges.length} edges
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 10, fontSize: 11, color: "var(--text-secondary)" }}>
+            <span style={{ color: "#C81E1E" }}>● High (Hard)</span>
+            <span style={{ color: "#B45309" }}>● Degraded (Soft)</span>
+            <span style={{ color: "#71717A" }}>┈ Uncertain</span>
+          </div>
+          <div className="ps04-graph-float-ctrls">
+            <button
+              type="button"
+              className="graph-ctrl-btn"
+              onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+              aria-label="Zoom out graph"
+              title="Zoom out"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="graph-ctrl-btn"
+              onClick={() => setZoom(1)}
+              aria-label="Reset graph zoom"
+              title="Reset zoom"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              className="graph-ctrl-btn"
+              onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}
+              aria-label="Zoom in graph"
+              title="Zoom in"
+            >
+              +
+            </button>
+          </div>
         </div>
       </div>
 
-      <svg
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        style={{ display: "block", width: "100%", height: "auto" }}
-        role="img"
-        aria-label="PS-04 dependency propagation graph"
-      >
-        <defs>
-          <marker id="ps04-arrow-high" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#d65a5a" />
-          </marker>
-          <marker id="ps04-arrow-deg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#c99a42" />
-          </marker>
-          <marker id="ps04-arrow-unc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#707070" />
-          </marker>
-        </defs>
+      <div className="ps04-graph-canvas">
+        <svg
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          style={{
+            display: "block",
+            width: `${Math.round(zoom * 100)}%`,
+            minWidth: "100%",
+            height: "auto",
+          }}
+          role="img"
+          aria-label="PS-04 dependency propagation graph"
+        >
+          <defs>
+            <marker id="ps04-arrow-high" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#C81E1E" />
+            </marker>
+            <marker id="ps04-arrow-deg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#B45309" />
+            </marker>
+            <marker id="ps04-arrow-unc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#71717A" />
+            </marker>
+          </defs>
 
-        {/* Edges */}
-        {layout.edges.map((e) => {
-          const fromPos = layout.pos.get(e.from);
-          const toPos = layout.pos.get(e.to);
-          if (!fromPos || !toPos) return null;
-          const x1 = fromPos.x + layout.nodeW;
-          const y1 = fromPos.y + layout.nodeH / 2;
-          const x2 = toPos.x;
-          const y2 = toPos.y + layout.nodeH / 2;
-          const isCrit = layout.critSet.has(e.edgeId);
-          const color = ps04RiskColor(e.risk);
-          const marker =
-            e.risk === "High"
-              ? "url(#ps04-arrow-high)"
-              : e.risk === "Degraded"
-              ? "url(#ps04-arrow-deg)"
-              : "url(#ps04-arrow-unc)";
-          const midX = (x1 + x2) / 2;
-          const midY = (y1 + y2) / 2;
+          {/* Edges — critical path emphasized, non-critical kept clearly readable */}
+          {layout.edges.map((e) => {
+            const fromPos = layout.pos.get(e.from);
+            const toPos = layout.pos.get(e.to);
+            if (!fromPos || !toPos) return null;
+            const x1 = fromPos.x + layout.nodeW;
+            const y1 = fromPos.y + layout.nodeH / 2;
+            const x2 = toPos.x;
+            const y2 = toPos.y + layout.nodeH / 2;
+            const isCrit = layout.critSet.has(e.edgeId);
+            const color = ps04RiskColor(e.risk);
+            const marker =
+              e.risk === "High"
+                ? "url(#ps04-arrow-high)"
+                : e.risk === "Degraded"
+                ? "url(#ps04-arrow-deg)"
+                : "url(#ps04-arrow-unc)";
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
 
-          return (
-            <g key={e.edgeId}>
-              <path
-                d={`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`}
-                fill="none"
-                stroke={color}
-                strokeWidth={isCrit ? 2.4 : 1.5}
-                strokeDasharray={e.isUncertain ? "4 3" : undefined}
-                markerEnd={marker}
-                opacity={0.9}
-              />
-              <rect
-                x={midX - 42}
-                y={midY - 14}
-                width={84}
-                height={13}
-                rx={2}
-                fill="#111111"
-                opacity={0.85}
-              />
-              <text
-                x={midX}
-                y={midY - 5}
-                textAnchor="middle"
-                fill="var(--text-secondary)"
-                fontSize={9}
-                fontFamily="var(--font-mono)"
+            return (
+              <g key={e.edgeId}>
+                <path
+                  d={`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={isCrit ? 2.3 : 1.4}
+                  strokeDasharray={e.isUncertain ? "4 3" : undefined}
+                  markerEnd={marker}
+                  opacity={isCrit ? 0.95 : 0.72}
+                />
+                <rect
+                  x={midX - 44}
+                  y={midY - 14}
+                  width={88}
+                  height={14}
+                  rx={3}
+                  fill="#FFFFFF"
+                  stroke="#E6E6EB"
+                  strokeWidth={0.8}
+                />
+                <text
+                  x={midX}
+                  y={midY - 4}
+                  textAnchor="middle"
+                  fill="#5F6068"
+                  fontSize={8.5}
+                  fontFamily="var(--font-mono)"
+                >
+                  {e.label}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Nodes — opaque white surfaces */}
+          {Array.from(layout.pos.values()).map(({ x, y, exp }) => {
+            const isRoot = exp.hops === 0;
+            const isSelected = selectedId === exp.component_id;
+            const border = isSelected ? "#1F1F23" : ps04RiskColor(exp.risk);
+
+            return (
+              <g
+                key={exp.component_id}
+                transform={`translate(${x}, ${y})`}
+                onClick={() => onSelectNode(exp.component_id)}
+                style={{ cursor: "pointer" }}
               >
-                {e.label}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Nodes */}
-        {Array.from(layout.pos.values()).map(({ x, y, exp }) => {
-          const isRoot = exp.hops === 0;
-          const isSelected = selectedId === exp.component_id;
-          const border = isSelected ? "#e8e8e8" : ps04RiskColor(exp.risk);
-
-          return (
-            <g
-              key={exp.component_id}
-              transform={`translate(${x}, ${y})`}
-              onClick={() => onSelectNode(exp.component_id)}
-              style={{ cursor: "pointer" }}
-            >
-              <rect
-                width={layout.nodeW}
-                height={layout.nodeH}
-                rx={3}
-                fill={isRoot ? "#1f1212" : "#151515"}
-                stroke={border}
-                strokeWidth={isSelected || isRoot ? 2 : 1.2}
-              />
-              <text
-                x={10}
-                y={17}
-                fill="#e8e8e8"
-                fontSize={11}
-                fontWeight={600}
-                fontFamily="var(--font-mono)"
-              >
-                {exp.component_id} {isRoot ? "(ROOT)" : `· H${exp.hops}`}
-              </text>
-              <text
-                x={10}
-                y={33}
-                fill="#a0a0a0"
-                fontSize={9.5}
-                fontFamily="var(--font-mono)"
-              >
-                {exp.component_name.length > 20
-                  ? `${exp.component_name.slice(0, 19)}…`
-                  : exp.component_name}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+                <title>{`${exp.component_id} — ${exp.component_name}\nDomain: ${exp.domain} · Hop: ${exp.hops} · Risk: ${exp.risk}`}</title>
+                <rect
+                  width={layout.nodeW}
+                  height={layout.nodeH}
+                  rx={5}
+                  fill={isRoot ? "#FEF2F2" : "#FFFFFF"}
+                  stroke={border}
+                  strokeWidth={isSelected || isRoot ? 2 : 1.2}
+                />
+                <text
+                  x={10}
+                  y={18}
+                  fill="#1F1F23"
+                  fontSize={11}
+                  fontWeight={600}
+                  fontFamily="var(--font-mono)"
+                >
+                  {exp.component_id} {isRoot ? "(ROOT)" : `· H${exp.hops}`}
+                </text>
+                <text
+                  x={10}
+                  y={34}
+                  fill="#5F6068"
+                  fontSize={9.5}
+                  fontFamily="var(--font-mono)"
+                >
+                  {exp.component_name.length > 20
+                    ? `${exp.component_name.slice(0, 19)}…`
+                    : exp.component_name}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
     </div>
   );
 };
 
-// ── Side-by-Side Comparison Card ────────────────────────────────────────────
+// ── Synchronized Comparison Detail Column ───────────────────────────────────
 
-const Ps04ComparisonCard: React.FC<{
+const Ps04ComparisonColumn: React.FC<{
   label: string;
-  accentColor: string;
   side: Ps04ChangeSideSummary;
-}> = ({ label, accentColor, side }) => {
+}> = ({ label, side }) => {
   const MAX_RECS = 6;
   const shownRecs = side.recommendations.slice(0, MAX_RECS);
   const extraRecs = Math.max(0, side.recommendations.length - shownRecs.length);
@@ -309,17 +335,18 @@ const Ps04ComparisonCard: React.FC<{
   return (
     <div
       style={{
-        background: "var(--bg-panel)",
+        background: "var(--bg-surface)",
         border: "1px solid var(--border)",
-        borderTop: `3px solid ${accentColor}`,
-        padding: "14px 16px",
+        borderRadius: "var(--radius-md)",
+        boxShadow: "var(--shadow-sm)",
+        padding: "16px 18px",
         display: "flex",
         flexDirection: "column",
-        gap: 12,
+        gap: 14,
       }}
     >
-      {/* Header */}
-      <div style={{ borderBottom: "1px solid var(--border)", paddingBottom: 10 }}>
+      {/* Target Header */}
+      <div style={{ borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
         <div
           style={{
             display: "flex",
@@ -331,70 +358,64 @@ const Ps04ComparisonCard: React.FC<{
         >
           <span
             style={{
-              fontSize: 10,
-              fontWeight: 700,
+              fontSize: 11,
+              fontWeight: 600,
               fontFamily: "var(--font-mono)",
-              color: accentColor,
-              letterSpacing: "0.05em",
+              color: "var(--text-secondary)",
             }}
           >
             {label} · {side.change_id}
           </span>
-          <span style={{ fontSize: 11, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+          <span style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
             {side.change_type} ({side.urgency})
           </span>
         </div>
-        <div style={{ fontSize: 14, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+        <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
           {side.root_component
             ? `${side.root_component.component_id} — ${side.root_component.name}`
             : "Changed Component"}
         </div>
         {side.root_component && (
-          <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
             Domain: {side.root_component.domain || "—"} · Type: {side.root_component.component_type || "—"} · Criticality:{" "}
             {side.root_component.criticality || "—"}
           </div>
         )}
         {side.description && (
-          <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 6 }}>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 6 }}>
             {side.description}
           </div>
         )}
       </div>
 
-      {/* Metrics Strip */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-        <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-          <div style={{ fontSize: 10, color: "var(--text-dim)" }}>TOTAL EXPOSED</div>
-          <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
-            {side.summary.total_exposed}
-          </div>
-          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>
-            {side.summary.direct_count} direct · {side.summary.indirect_count} indirect
-          </div>
+      {/* Critical Path */}
+      <div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          Critical Path
         </div>
-        <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-          <div style={{ fontSize: 10, color: "var(--text-dim)" }}>MAX DEPTH</div>
-          <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
-            {side.summary.max_hops} {side.summary.max_hops === 1 ? "hop" : "hops"}
+        {side.critical_path ? (
+          <div style={{ fontSize: 12 }}>
+            <span className={`risk-badge ${ps04RiskBadgeClass(side.critical_path.risk)}`}>
+              {side.critical_path.risk}
+            </span>
+            <div style={{ fontFamily: "var(--font-mono)", marginTop: 6, color: "var(--text-primary)" }}>
+              {side.critical_path.path.join(" → ")}
+            </div>
+            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
+              Affects: {side.critical_path.affected_components.join(", ")}
+            </div>
           </div>
-          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>
-            {side.affected_domains.length} domain{side.affected_domains.length === 1 ? "" : "s"}
+        ) : (
+          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            None (zero downstream dependents).
           </div>
-        </div>
-      </div>
-
-      {/* Risk Breakdown */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span className="risk-badge high">High: {side.summary.high_risk_count}</span>
-        <span className="risk-badge medium">Degraded: {side.summary.degraded_risk_count}</span>
-        <span className="risk-badge medium">Uncertain: {side.summary.uncertain_risk_count}</span>
+        )}
       </div>
 
       {/* Affected Domains */}
-      <div style={{ padding: "10px 12px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
-          AFFECTED DOMAINS ({side.affected_domains.length})
+      <div style={{ borderTop: "1px solid var(--border)", paddingTop: 12 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          Affected Domains ({side.affected_domains.length})
         </div>
         {side.affected_domains.length === 0 ? (
           <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
@@ -414,46 +435,23 @@ const Ps04ComparisonCard: React.FC<{
         )}
       </div>
 
-      {/* Critical Path */}
-      <div style={{ padding: "10px 12px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
-          CRITICAL PATH
-        </div>
-        {side.critical_path ? (
-          <div style={{ fontSize: 12 }}>
-            <span className={`risk-badge ${ps04RiskBadgeClass(side.critical_path.risk)}`}>
-              {side.critical_path.risk}
-            </span>
-            <div style={{ fontFamily: "var(--font-mono)", marginTop: 6 }}>
-              {side.critical_path.path.join(" → ")}
-            </div>
-            <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 4 }}>
-              Affects: {side.critical_path.affected_components.join(", ")}
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-            None (zero downstream dependents).
-          </div>
-        )}
-      </div>
-
-      {/* Recommendations */}
-      <div>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
-          RECOMMENDATIONS ({side.recommendations.length})
+      {/* Top Recommendations */}
+      <div style={{ borderTop: "1px solid var(--border)", paddingTop: 12 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          Recommendations ({side.recommendations.length})
         </div>
         {shownRecs.length === 0 ? (
           <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>No recommendations available.</div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12 }}>
             {shownRecs.map((rec) => (
               <div
                 key={rec.component_id}
                 style={{
-                  padding: "6px 8px",
-                  background: "var(--bg-elevated)",
+                  padding: "7px 10px",
+                  background: "var(--bg-subtle)",
                   border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-sm)",
                 }}
               >
                 <strong style={{ fontFamily: "var(--font-mono)" }}>{rec.component_id}</strong>{" "}
@@ -462,7 +460,7 @@ const Ps04ComparisonCard: React.FC<{
               </div>
             ))}
             {extraRecs > 0 && (
-              <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
+              <div style={{ fontSize: 11, color: "var(--text-dim)" }}>
                 +{extraRecs} additional recommendation(s).
               </div>
             )}
@@ -500,7 +498,10 @@ export const Ps04DemoPage: React.FC = () => {
   const [analysis, setAnalysis] = useState<Ps04AnalyzeResponse | null>(null);
 
   const [activeTab, setActiveTab] = useState<"impacts" | "report" | "rules" | "catalog">("impacts");
-  const [expandedComp, setExpandedComp] = useState<string | null>(null);
+  const [selectedCompId, setSelectedCompId] = useState<string | null>(null);
+  const [impactRiskFilter, setImpactRiskFilter] = useState<string>("ALL");
+  const [impactDomainFilter, setImpactDomainFilter] = useState<string>("ALL");
+  const [impactSearch, setImpactSearch] = useState<string>("");
 
   const loadDataset = async () => {
     setLoadingDataset(true);
@@ -536,7 +537,8 @@ export const Ps04DemoPage: React.FC = () => {
   const runAnalysis = async (req: { change_id?: string; component_id?: string; change_type?: string }) => {
     setAnalyzing(true);
     setAnalysisError(null);
-    setExpandedComp(null);
+    setSelectedCompId(null);
+    setImpactDomainFilter("ALL");
     try {
       const res = await analyzePs04Change(req);
       setAnalysis(res);
@@ -597,104 +599,125 @@ export const Ps04DemoPage: React.FC = () => {
     runAnalysis({ component_id: comp.component_id, change_type: selectedChangeType });
   };
 
+  const selectedExposure = useMemo(() => {
+    if (!analysis || !selectedCompId) return null;
+    return analysis.exposures.find((e) => e.component_id === selectedCompId) ?? null;
+  }, [analysis, selectedCompId]);
+
+  const domainSummary = useMemo(() => {
+    if (!analysis) return null;
+    return summarizePs04BlastRadiusByDomain(
+      analysis.exposures,
+      dataset?.summary?.domains ?? []
+    );
+  }, [analysis, dataset]);
+
+  const handleSelectComponentFromGraphOrPath = (componentId: string) => {
+    setSelectedCompId(componentId);
+    setActiveTab("impacts");
+  };
+
   return (
     <div className="investigate-page">
       <div className="ps04-no-print">
-        <div className="page-section-label">INNOVEDAM 2026 · PS-04 Demo</div>
-        <h1 className="page-heading">Before It Breaks — PS-04 Workbook Simulation</h1>
-        <p className="page-subtitle">
-          Official workbook-driven dependency impact analysis (R1–R6). Select one of the 36 practice changes or simulate any of the 60 components.
-        </p>
-
-      {/* Dataset Status Strip */}
-      {loadingDataset ? (
-        <div className="panel" style={{ padding: 16, marginBottom: 16, fontSize: 12 }}>
-          Loading official PS-04 workbook from backend…
-        </div>
-      ) : datasetError ? (
-        <div className="callout callout-danger" style={{ marginBottom: 16 }}>
-          <ShieldAlert size={18} />
-          <div style={{ flex: 1 }}>
-            <strong>PS-04 Dataset Unavailable:</strong> {datasetError}
+        {/* Compact Header + Inline Dataset Provenance */}
+        <div className="ps04-header-row">
+          <div>
+            <div className="page-section-label">INNOVEDAM 2026 · PS-04 Demo</div>
+            <h1 className="page-heading" style={{ marginBottom: 2 }}>
+              PS-04 Workbook Simulation
+            </h1>
+            <p className="page-subtitle" style={{ marginBottom: 0 }}>
+              Deterministic dependency impact analysis (R1–R6) across 36 practice scenarios and 60 components.
+            </p>
           </div>
-          <button type="button" className="btn-secondary" onClick={loadDataset}>
-            <RefreshCw size={12} /> Retry
-          </button>
-        </div>
-      ) : dataset?.summary ? (
-        <div
-          style={{
-            padding: "8px 14px",
-            background: "var(--bg-elevated)",
-            border: "1px solid var(--border)",
-            marginBottom: 16,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 14,
-            alignItems: "center",
-            fontSize: 11,
-            color: "var(--text-secondary)",
-          }}
-        >
-          <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)", fontWeight: 600 }}>
-            {dataset.workbook_path}
-          </span>
-          <span>{dataset.summary.component_count} Components</span>
-          <span>{dataset.summary.domain_count} Domains</span>
-          <span>{dataset.summary.dependency_count} Dependencies</span>
-          <span>{dataset.summary.telemetry_count} Telemetry Rows</span>
-          <span>{dataset.summary.change_count} Practice Changes</span>
-          {dataset.summary.warnings_count > 0 && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("rules")}
-              className="risk-badge medium"
-              style={{ marginLeft: "auto", cursor: "pointer", border: "none" }}
-            >
-              {dataset.summary.warnings_count} Data Quality Warnings
-            </button>
+
+          {dataset?.summary && (
+            <div className="ps04-provenance">
+              <span style={{ fontFamily: "var(--font-mono)", fontWeight: 500, color: "var(--text-primary)" }}>
+                {dataset.workbook_path}
+              </span>
+              <span>·</span>
+              <span>{dataset.summary.component_count} components</span>
+              <span>·</span>
+              <span>{dataset.summary.dependency_count} edges</span>
+              {dataset.summary.warnings_count > 0 && (
+                <>
+                  <span>·</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (mode === "compare") setMode("practice");
+                      setActiveTab("rules");
+                    }}
+                    className="risk-badge medium"
+                    style={{ cursor: "pointer", border: "none" }}
+                  >
+                    {dataset.summary.warnings_count} warnings
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </div>
-      ) : null}
 
-      {/* Scenario / Component Selector Form */}
-      {dataset && (
-        <form className="analysis-form" onSubmit={handleSubmit} style={{ marginBottom: 18 }}>
-          <div className="form-section" style={{ gridColumn: "1 / -1" }}>
-            <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className={`tab-btn${mode === "practice" ? " active" : ""}`}
-                onClick={() => setMode("practice")}
-              >
-                Practice Scenarios ({dataset.changes.length})
-              </button>
-              <button
-                type="button"
-                className={`tab-btn${mode === "adhoc" ? " active" : ""}`}
-                onClick={() => setMode("adhoc")}
-              >
-                Explore Any Component ({dataset.components.length})
-              </button>
-              <button
-                type="button"
-                className={`tab-btn${mode === "compare" ? " active" : ""}`}
-                onClick={() => setMode("compare")}
-              >
-                Compare Two Changes
-              </button>
+        {loadingDataset ? (
+          <div className="ps04-command-bar" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+            Loading official PS-04 workbook from backend…
+          </div>
+        ) : datasetError ? (
+          <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+            <ShieldAlert size={18} />
+            <div style={{ flex: 1 }}>
+              <strong>PS-04 Dataset Unavailable:</strong> {datasetError}
             </div>
+            <button type="button" className="btn-secondary" onClick={loadDataset}>
+              <RefreshCw size={12} /> Retry
+            </button>
+          </div>
+        ) : null}
 
-            {mode === "practice" ? (
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-                <div style={{ flex: "1 1 360px" }}>
-                  <label className="form-section-label" htmlFor="ps04-change-select">
-                    Select Practice Change
-                  </label>
+        {/* Unified Simulation Command Bar */}
+        {dataset && (
+          <form className="ps04-command-bar" onSubmit={handleSubmit}>
+            <div className="ps04-command-row">
+              <div className="ps04-segmented" role="tablist" aria-label="Simulation mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "practice"}
+                  className={`ps04-seg-btn${mode === "practice" ? " active" : ""}`}
+                  onClick={() => setMode("practice")}
+                >
+                  Practice ({dataset.changes.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "adhoc"}
+                  className={`ps04-seg-btn${mode === "adhoc" ? " active" : ""}`}
+                  onClick={() => setMode("adhoc")}
+                >
+                  Ad-Hoc ({dataset.components.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "compare"}
+                  className={`ps04-seg-btn${mode === "compare" ? " active" : ""}`}
+                  onClick={() => setMode("compare")}
+                >
+                  Compare
+                </button>
+              </div>
+
+              {mode === "practice" ? (
+                <>
                   <select
                     id="ps04-change-select"
+                    aria-label="Select practice change"
                     className="resource-search-input"
-                    style={{ paddingLeft: 10 }}
+                    style={{ flex: "1 1 320px", paddingLeft: 10 }}
                     value={selectedChangeId}
                     onChange={(e) => setSelectedChangeId(e.target.value)}
                   >
@@ -704,21 +727,17 @@ export const Ps04DemoPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                </div>
-                <button type="submit" className="btn-primary" disabled={analyzing || !selectedChangeId}>
-                  <Play size={13} /> {analyzing ? "Simulating…" : "Run PS-04 Simulation"}
-                </button>
-              </div>
-            ) : mode === "adhoc" ? (
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-                <div style={{ flex: "1 1 280px" }}>
-                  <label className="form-section-label" htmlFor="ps04-comp-select">
-                    Target Component
-                  </label>
+                  <button type="submit" className="btn-primary" disabled={analyzing || !selectedChangeId}>
+                    <Play size={13} /> {analyzing ? "Simulating…" : "Run Simulation"}
+                  </button>
+                </>
+              ) : mode === "adhoc" ? (
+                <>
                   <select
                     id="ps04-comp-select"
+                    aria-label="Target component"
                     className="resource-search-input"
-                    style={{ paddingLeft: 10 }}
+                    style={{ flex: "1 1 240px", paddingLeft: 10 }}
                     value={selectedComponentId}
                     onChange={(e) => setSelectedComponentId(e.target.value)}
                   >
@@ -728,15 +747,11 @@ export const Ps04DemoPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                </div>
-                <div style={{ flex: "1 1 220px" }}>
-                  <label className="form-section-label" htmlFor="ps04-type-select">
-                    Change Type
-                  </label>
                   <select
                     id="ps04-type-select"
+                    aria-label="Change type"
                     className="resource-search-input"
-                    style={{ paddingLeft: 10 }}
+                    style={{ flex: "0 1 200px", paddingLeft: 10 }}
                     value={selectedChangeType}
                     onChange={(e) => setSelectedChangeType(e.target.value)}
                   >
@@ -746,60 +761,50 @@ export const Ps04DemoPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                </div>
-                <button type="submit" className="btn-primary" disabled={analyzing || !selectedComponentId}>
-                  <Play size={13} /> {analyzing ? "Simulating…" : "Run PS-04 Simulation"}
-                </button>
-              </div>
-            ) : (
-              <div>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-                  <div style={{ flex: "1 1 280px" }}>
-                    <label className="form-section-label" htmlFor="ps04-compare-a">
-                      Change A
-                    </label>
-                    <select
-                      id="ps04-compare-a"
-                      className="resource-search-input"
-                      style={{ paddingLeft: 10 }}
-                      value={compareChangeIdA}
-                      disabled={comparing}
-                      onChange={(e) => {
-                        setCompareChangeIdA(e.target.value);
-                        setComparePair(null);
-                        setCompareError(null);
-                      }}
-                    >
-                      {dataset.changes.map((c) => (
-                        <option key={c.change_id} value={c.change_id}>
-                          {c.change_id} · {c.component_id} · {c.change_type} ({c.urgency})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div style={{ flex: "1 1 280px" }}>
-                    <label className="form-section-label" htmlFor="ps04-compare-b">
-                      Change B
-                    </label>
-                    <select
-                      id="ps04-compare-b"
-                      className="resource-search-input"
-                      style={{ paddingLeft: 10 }}
-                      value={compareChangeIdB}
-                      disabled={comparing}
-                      onChange={(e) => {
-                        setCompareChangeIdB(e.target.value);
-                        setComparePair(null);
-                        setCompareError(null);
-                      }}
-                    >
-                      {dataset.changes.map((c) => (
-                        <option key={c.change_id} value={c.change_id}>
-                          {c.change_id} · {c.component_id} · {c.change_type} ({c.urgency})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <button type="submit" className="btn-primary" disabled={analyzing || !selectedComponentId}>
+                    <Play size={13} /> {analyzing ? "Simulating…" : "Run Simulation"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <select
+                    id="ps04-compare-a"
+                    aria-label="Change A"
+                    className="resource-search-input"
+                    style={{ flex: "1 1 220px", paddingLeft: 10 }}
+                    value={compareChangeIdA}
+                    disabled={comparing}
+                    onChange={(e) => {
+                      setCompareChangeIdA(e.target.value);
+                      setComparePair(null);
+                      setCompareError(null);
+                    }}
+                  >
+                    {dataset.changes.map((c) => (
+                      <option key={c.change_id} value={c.change_id}>
+                        A: {c.change_id} · {c.component_id} · {c.change_type}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    id="ps04-compare-b"
+                    aria-label="Change B"
+                    className="resource-search-input"
+                    style={{ flex: "1 1 220px", paddingLeft: 10 }}
+                    value={compareChangeIdB}
+                    disabled={comparing}
+                    onChange={(e) => {
+                      setCompareChangeIdB(e.target.value);
+                      setComparePair(null);
+                      setCompareError(null);
+                    }}
+                  >
+                    {dataset.changes.map((c) => (
+                      <option key={c.change_id} value={c.change_id}>
+                        B: {c.change_id} · {c.component_id} · {c.change_type}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     type="submit"
                     className="btn-primary"
@@ -807,368 +812,421 @@ export const Ps04DemoPage: React.FC = () => {
                   >
                     <Play size={13} /> {comparing ? "Comparing…" : "Compare Changes"}
                   </button>
-                </div>
-                {compareChangeIdA && compareChangeIdA === compareChangeIdB && (
-                  <div style={{ marginTop: 8, fontSize: 11, color: "#c99a42" }}>
-                    Select two different practice changes to compare.
-                  </div>
-                )}
-              </div>
-            )}
+                </>
+              )}
+            </div>
 
             {mode === "practice" && selectedPracticeChange && (
-              <div style={{ marginTop: 10, fontSize: 12, color: "var(--text-secondary)" }}>
-                <strong>{selectedPracticeChange.change_id}:</strong> {selectedPracticeChange.description}
+              <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                <strong style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
+                  {selectedPracticeChange.change_id}:
+                </strong>{" "}
+                {selectedPracticeChange.description}
               </div>
             )}
+
+            {mode === "compare" && compareChangeIdA && compareChangeIdA === compareChangeIdB && (
+              <div style={{ fontSize: 12, color: "var(--status-warn)" }}>
+                Select two different practice changes to compare.
+              </div>
+            )}
+          </form>
+        )}
+
+        {mode !== "compare" && analysisError && (
+          <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+            <ShieldAlert size={18} />
+            <span>{analysisError}</span>
           </div>
-        </form>
-      )}
+        )}
 
-      {mode !== "compare" && analysisError && (
-        <div className="callout callout-danger" style={{ marginBottom: 16 }}>
-          <ShieldAlert size={18} />
-          <span>{analysisError}</span>
-        </div>
-      )}
-
-      {/* Side-by-Side Comparison View */}
-      {mode === "compare" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {compareError && (
-            <div className="callout callout-danger">
-              <ShieldAlert size={18} />
-              <span>{compareError}</span>
-            </div>
-          )}
-
-          {comparing && (
-            <div className="panel" style={{ padding: 16, fontSize: 12 }}>
-              Running PS-04 impact analysis for {compareChangeIdA} and {compareChangeIdB}…
-            </div>
-          )}
-
-          {!comparing && !compareError && !comparePair && (
-            <div className="empty-state">
-              <div className="empty-state-title">Select Two Practice Changes</div>
-              <div className="empty-state-sub">
-                Choose Change A and Change B above, then click Compare Changes to inspect their blast radius side-by-side.
+        {/* ── Comparison Workspace ── */}
+        {mode === "compare" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {compareError && (
+              <div className="callout callout-danger">
+                <ShieldAlert size={18} />
+                <span>{compareError}</span>
               </div>
-            </div>
-          )}
+            )}
 
-          {!comparing && comparePair && (() => {
-            const cmp = buildPs04Comparison(
-              comparePair.a,
-              comparePair.b,
-              dataset?.summary?.domains ?? []
-            );
-            return (
-              <>
-                {/* Comparison Insights */}
-                <div
-                  style={{
-                    background: "var(--bg-panel)",
-                    border: "1px solid var(--border)",
-                    padding: "14px 16px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 10,
-                  }}
-                >
+            {comparing && (
+              <div className="ps04-command-bar" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+                Running PS-04 impact analysis for {compareChangeIdA} and {compareChangeIdB}…
+              </div>
+            )}
+
+            {!comparing && !compareError && !comparePair && (
+              <div className="empty-state">
+                <div className="empty-state-title">Select Two Practice Changes</div>
+                <div className="empty-state-sub">
+                  Choose Change A and Change B in the command bar above, then click Compare Changes to inspect their delta matrix and blast radius side-by-side.
+                </div>
+              </div>
+            )}
+
+            {!comparing && comparePair && (() => {
+              const cmp = buildPs04Comparison(
+                comparePair.a,
+                comparePair.b,
+                dataset?.summary?.domains ?? []
+              );
+              return (
+                <>
+                  {/* Delta Matrix */}
                   <div
                     style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: "var(--text-dim)",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.04em",
+                      background: "var(--bg-surface)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "var(--radius-md)",
+                      boxShadow: "var(--shadow-sm)",
+                      overflow: "hidden",
                     }}
                   >
-                    Comparison Insights ({cmp.a.change_id} vs {cmp.b.change_id})
+                    <div
+                      style={{
+                        padding: "10px 16px",
+                        borderBottom: "1px solid var(--border)",
+                        background: "var(--bg-subtle)",
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "var(--text-secondary)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.06em",
+                      }}
+                    >
+                      Delta Matrix · {cmp.a.change_id} vs {cmp.b.change_id}
+                    </div>
+
+                    {cmp.insights.both_zero_impact && (
+                      <div className="callout callout-info" style={{ margin: "12px 16px 0", fontSize: 12 }}>
+                        <Info size={16} />
+                        <span>Both selected changes have zero downstream dependents under R1–R2.</span>
+                      </div>
+                    )}
+
+                    <div style={{ overflowX: "auto" }}>
+                      <table className="impact-table">
+                        <thead>
+                          <tr>
+                            <th>Metric</th>
+                            <th style={{ textAlign: "right" }}>Change A ({cmp.a.change_id})</th>
+                            <th style={{ textAlign: "right" }}>Change B ({cmp.b.change_id})</th>
+                            <th style={{ textAlign: "right" }}>Delta (A − B)</th>
+                            <th>Deterministic Summary</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>Exposed Components</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
+                              {cmp.a.summary.total_exposed} ({cmp.a.summary.direct_count}D/{cmp.a.summary.indirect_count}I)
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
+                              {cmp.b.summary.total_exposed} ({cmp.b.summary.direct_count}D/{cmp.b.summary.indirect_count}I)
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.summary.total_exposed, cmp.b.summary.total_exposed)}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>{cmp.insights.exposed_text}</td>
+                          </tr>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>High Risk</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", color: "var(--risk-high)" }}>
+                              {cmp.a.summary.high_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", color: "var(--risk-high)" }}>
+                              {cmp.b.summary.high_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.summary.high_risk_count, cmp.b.summary.high_risk_count)}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>{cmp.insights.high_risk_text}</td>
+                          </tr>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>Degraded Risk</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", color: "var(--risk-medium)" }}>
+                              {cmp.a.summary.degraded_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", color: "var(--risk-medium)" }}>
+                              {cmp.b.summary.degraded_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.summary.degraded_risk_count, cmp.b.summary.degraded_risk_count)}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>
+                              {cmp.a.summary.degraded_risk_count === cmp.b.summary.degraded_risk_count
+                                ? "Equal degraded exposure"
+                                : `${cmp.a.summary.degraded_risk_count > cmp.b.summary.degraded_risk_count ? cmp.a.change_id : cmp.b.change_id} has higher degraded exposure`}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>Uncertain Risk</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
+                              {cmp.a.summary.uncertain_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
+                              {cmp.b.summary.uncertain_risk_count}
+                            </td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.summary.uncertain_risk_count, cmp.b.summary.uncertain_risk_count)}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>Unknown / inferred dependency edges</td>
+                          </tr>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>Max Propagation Hops</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>{cmp.a.summary.max_hops}</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>{cmp.b.summary.max_hops}</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.summary.max_hops, cmp.b.summary.max_hops, "h")}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>{cmp.insights.depth_text}</td>
+                          </tr>
+                          <tr>
+                            <td style={{ fontWeight: 500 }}>Affected Domains</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>{cmp.a.affected_domains.length}</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>{cmp.b.affected_domains.length}</td>
+                            <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {formatDelta(cmp.a.affected_domains.length, cmp.b.affected_domains.length)}
+                            </td>
+                            <td style={{ color: "var(--text-secondary)" }}>
+                              {cmp.insights.shared_domains.length} shared · {cmp.insights.only_a_domains.length} only {cmp.a.change_id} · {cmp.insights.only_b_domains.length} only {cmp.b.change_id}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Shared / Only A / Only B Domain Overlap Strip */}
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                        borderTop: "1px solid var(--border)",
+                        fontSize: 12,
+                      }}
+                    >
+                      <div style={{ padding: "10px 16px", borderRight: "1px solid var(--border)" }}>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase" }}>
+                          Shared Domains ({cmp.insights.shared_domains.length})
+                        </div>
+                        <div style={{ fontFamily: "var(--font-mono)", marginTop: 4, color: "var(--text-primary)" }}>
+                          {cmp.insights.shared_domains.length > 0 ? cmp.insights.shared_domains.join(", ") : "None"}
+                        </div>
+                      </div>
+                      <div style={{ padding: "10px 16px", borderRight: "1px solid var(--border)" }}>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase" }}>
+                          Only {cmp.a.change_id} ({cmp.insights.only_a_domains.length})
+                        </div>
+                        <div style={{ fontFamily: "var(--font-mono)", marginTop: 4, color: "var(--text-primary)" }}>
+                          {cmp.insights.only_a_domains.length > 0 ? cmp.insights.only_a_domains.join(", ") : "None"}
+                        </div>
+                      </div>
+                      <div style={{ padding: "10px 16px" }}>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase" }}>
+                          Only {cmp.b.change_id} ({cmp.insights.only_b_domains.length})
+                        </div>
+                        <div style={{ fontFamily: "var(--font-mono)", marginTop: 4, color: "var(--text-primary)" }}>
+                          {cmp.insights.only_b_domains.length > 0 ? cmp.insights.only_b_domains.join(", ") : "None"}
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  {cmp.insights.both_zero_impact && (
-                    <div className="callout callout-info" style={{ fontSize: 12 }}>
-                      <Info size={16} />
-                      <span>Both selected changes have zero downstream dependents under R1–R2.</span>
-                    </div>
-                  )}
-
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                      gap: 10,
-                    }}
-                  >
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>EXPOSURE BREADTH</div>
-                      <div style={{ fontSize: 12, marginTop: 4 }}>{cmp.insights.exposed_text}</div>
-                    </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>HIGH-RISK SEVERITY</div>
-                      <div style={{ fontSize: 12, marginTop: 4 }}>{cmp.insights.high_risk_text}</div>
-                    </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>PROPAGATION DEPTH</div>
-                      <div style={{ fontSize: 12, marginTop: 4 }}>{cmp.insights.depth_text}</div>
-                    </div>
+                  {/* Synchronized Side-by-Side Detail */}
+                  <div className="ps04-compare-grid">
+                    <Ps04ComparisonColumn label="CHANGE A" side={cmp.a} />
+                    <Ps04ComparisonColumn label="CHANGE B" side={cmp.b} />
                   </div>
-
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                      gap: 10,
-                      fontSize: 12,
-                    }}
-                  >
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
-                        SHARED DOMAINS ({cmp.insights.shared_domains.length})
-                      </div>
-                      <div style={{ fontFamily: "var(--font-mono)", marginTop: 4 }}>
-                        {cmp.insights.shared_domains.length > 0
-                          ? cmp.insights.shared_domains.join(", ")
-                          : "None"}
-                      </div>
-                    </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
-                        ONLY {cmp.a.change_id} ({cmp.insights.only_a_domains.length})
-                      </div>
-                      <div style={{ fontFamily: "var(--font-mono)", marginTop: 4 }}>
-                        {cmp.insights.only_a_domains.length > 0
-                          ? cmp.insights.only_a_domains.join(", ")
-                          : "None"}
-                      </div>
-                    </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
-                        ONLY {cmp.b.change_id} ({cmp.insights.only_b_domains.length})
-                      </div>
-                      <div style={{ fontFamily: "var(--font-mono)", marginTop: 4 }}>
-                        {cmp.insights.only_b_domains.length > 0
-                          ? cmp.insights.only_b_domains.join(", ")
-                          : "None"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Side-by-Side Cards */}
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-                    gap: 16,
-                  }}
-                >
-                  <Ps04ComparisonCard label="CHANGE A" accentColor="#5b9bd5" side={cmp.a} />
-                  <Ps04ComparisonCard label="CHANGE B" accentColor="#c99a42" side={cmp.b} />
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      )}
-
-      {/* Results Section */}
-      {mode !== "compare" && analysis && analysis.summary && (
-        <div>
-          {/* Root Change Banner */}
-          {analysis.root_component && analysis.change && (
-            <div
-              style={{
-                padding: "12px 14px",
-                background: "var(--bg-elevated)",
-                border: "1px solid var(--border)",
-                marginBottom: 14,
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 11, color: "var(--text-dim)" }}>
-                  SIMULATED CHANGE: {analysis.change.change_id} · {analysis.change.change_type}
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
-                  {analysis.root_component.component_id} — {analysis.root_component.name}
-                </div>
-                <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
-                  Domain: {analysis.root_component.domain || "—"} · Type:{" "}
-                  {analysis.root_component.component_type || "—"} · Criticality:{" "}
-                  {analysis.root_component.criticality || "—"} · Version:{" "}
-                  {analysis.root_component.version || "—"}
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <span className="risk-badge high">High: {analysis.summary.high_risk_count}</span>
-                <span className="risk-badge medium">Degraded: {analysis.summary.degraded_risk_count}</span>
-                <span className="risk-badge medium">Uncertain: {analysis.summary.uncertain_risk_count}</span>
-              </div>
-            </div>
-          )}
-
-          {/* KPI Summary Cards */}
-          <div className="summary-grid" style={{ marginBottom: 16 }}>
-            <div className="summary-stat">
-              <GitBranch size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{analysis.summary.total_exposed}</div>
-                <div className="summary-stat-label">Exposed Dependents</div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <AlertTriangle size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{analysis.summary.direct_count}</div>
-                <div className="summary-stat-label">Direct Impacts (Hop 1)</div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <Database size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{analysis.summary.indirect_count}</div>
-                <div className="summary-stat-label">Indirect Impacts (Hop 2+)</div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <Info size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{analysis.summary.max_hops}</div>
-                <div className="summary-stat-label">Max Propagation Hops</div>
-              </div>
-            </div>
+                </>
+              );
+            })()}
           </div>
+        )}
 
-          {/* Critical Path Callout */}
-          {analysis.critical_path && (
-            <div
-              style={{
-                padding: "10px 14px",
-                background: "var(--risk-high-bg)",
-                border: "1px solid var(--risk-high)",
-                marginBottom: 16,
-                fontSize: 12,
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 10,
-                alignItems: "center",
-              }}
-            >
-              <span className="risk-badge high">CRITICAL PATH ({analysis.critical_path.risk})</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>
-                {analysis.critical_path.path.join(" → ")}
-              </span>
-              <span style={{ color: "var(--text-secondary)", marginLeft: "auto", fontSize: 11 }}>
-                Affects {analysis.critical_path.affected_components.join(", ")}
-              </span>
-            </div>
-          )}
-
-          {/* Blast-Radius Summary by Domain & Risk */}
-          {(() => {
-            const domainSummary = summarizePs04BlastRadiusByDomain(
-              analysis.exposures,
-              dataset?.summary?.domains ?? []
-            );
-            if (domainSummary.rows.length === 0) return null;
-            return (
-              <div
-                style={{
-                  marginBottom: 16,
-                  border: "1px solid var(--border)",
-                  background: "var(--bg-panel)",
-                  overflowX: "auto",
-                }}
-              >
-                <div
-                  style={{
-                    padding: "8px 12px",
-                    borderBottom: "1px solid var(--border)",
-                    fontSize: 11,
-                    fontWeight: 600,
-                    color: "var(--text-dim)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <span>Blast-Radius Summary by Domain &amp; Risk</span>
-                  <span style={{ fontFamily: "var(--font-mono)", fontWeight: 400 }}>
-                    Total Exposed: {domainSummary.totals.total}
+        {/* ── Simulation Analysis Workspace ── */}
+        {mode !== "compare" && analysis && analysis.summary && (
+          <>
+            {/* Impact Brief Strip */}
+            <div className="ps04-brief">
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+                {analysis.root_component && analysis.change && (
+                  <>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                        {analysis.change.change_id} · {analysis.change.change_type}
+                      </span>
+                      <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                        {analysis.root_component.domain || "—"} · {analysis.root_component.component_type || "—"} ·{" "}
+                        {analysis.root_component.criticality || "—"} · {analysis.root_component.version || "—"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 18, fontWeight: 600, fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
+                      {analysis.root_component.component_id} — {analysis.root_component.name}
+                    </div>
+                  </>
+                )}
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 2 }}>
+                  <span className="risk-badge high" style={{ fontSize: 12, padding: "3px 9px" }}>
+                    High: {analysis.summary.high_risk_count}
+                  </span>
+                  <span className="risk-badge medium" style={{ fontSize: 12, padding: "3px 9px" }}>
+                    Degraded: {analysis.summary.degraded_risk_count}
+                  </span>
+                  <span className="risk-badge uncertain" style={{ fontSize: 12, padding: "3px 9px" }}>
+                    Uncertain: {analysis.summary.uncertain_risk_count}
                   </span>
                 </div>
-                <table className="impact-table">
-                  <thead>
-                    <tr>
-                      <th>Domain</th>
-                      <th style={{ textAlign: "right" }}>High</th>
-                      <th style={{ textAlign: "right" }}>Degraded</th>
-                      <th style={{ textAlign: "right" }}>Uncertain</th>
-                      <th style={{ textAlign: "right" }}>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {domainSummary.rows.map((row) => (
-                      <tr key={row.domain} style={{ opacity: row.total === 0 ? 0.55 : 1 }}>
-                        <td style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>{row.domain}</td>
-                        <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                          {row.high}
-                        </td>
-                        <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                          {row.degraded}
-                        </td>
-                        <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                          {row.uncertain}
-                        </td>
-                        <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 600 }}>
-                          {row.total}
-                        </td>
-                      </tr>
-                    ))}
-                    <tr style={{ borderTop: "1px solid var(--border)", background: "var(--bg-elevated)", fontWeight: 700 }}>
-                      <td style={{ fontSize: 12 }}>All Domains</td>
-                      <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                        {domainSummary.totals.high}
-                      </td>
-                      <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                        {domainSummary.totals.degraded}
-                      </td>
-                      <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                        {domainSummary.totals.uncertain}
-                      </td>
-                      <td style={{ textAlign: "right", fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                        {domainSummary.totals.total}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
               </div>
-            );
-          })()}
 
-          {/* Interactive SVG Graph */}
-          <Ps04PropagationGraph
-            analysis={analysis}
-            selectedId={expandedComp}
-            onSelectNode={(id) => {
-              setActiveTab("impacts");
-              setExpandedComp(id);
-            }}
-          />
-        </div>
-      )}
+              <div className="ps04-brief-metrics">
+                <div className="ps04-brief-metric">
+                  <span className="ps04-brief-metric-val">{analysis.summary.total_exposed}</span>
+                  <span className="ps04-brief-metric-lbl">
+                    Exposed ({analysis.summary.direct_count} direct · {analysis.summary.indirect_count} indirect)
+                  </span>
+                </div>
+                <div className="ps04-brief-metric">
+                  <span className="ps04-brief-metric-val">{analysis.summary.max_hops}</span>
+                  <span className="ps04-brief-metric-lbl">
+                    Max {analysis.summary.max_hops === 1 ? "Hop" : "Hops"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Asymmetric Stage: Propagation Graph (~65%) + Right Rail (~35%) */}
+            <div className="ps04-stage">
+              <Ps04PropagationGraph
+                analysis={analysis}
+                selectedId={selectedCompId}
+                onSelectNode={handleSelectComponentFromGraphOrPath}
+              />
+
+              <aside className="ps04-rail" aria-label="Critical path and domain blast radius">
+                {/* Critical Path */}
+                <div className="ps04-rail-section">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <span className="graph-header-label">Critical Path</span>
+                    {analysis.critical_path && (
+                      <span className={`risk-badge ${ps04RiskBadgeClass(analysis.critical_path.risk)}`}>
+                        {analysis.critical_path.risk}
+                      </span>
+                    )}
+                  </div>
+                  {analysis.critical_path ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-primary)", fontWeight: 500 }}>
+                        {analysis.critical_path.path.join(" → ")}
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 5, fontSize: 12, color: "var(--text-secondary)" }}>
+                        <span>Affects:</span>
+                        {analysis.critical_path.affected_components.map((compId) => (
+                          <button
+                            key={compId}
+                            type="button"
+                            onClick={() => handleSelectComponentFromGraphOrPath(compId)}
+                            style={{
+                              border: "1px solid var(--border)",
+                              background: selectedCompId === compId ? "var(--bg-nav-active)" : "var(--bg-subtle)",
+                              borderRadius: "var(--radius-xs)",
+                              padding: "2px 7px",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: 12,
+                              fontWeight: 500,
+                              color: "var(--text-primary)",
+                              cursor: "pointer",
+                            }}
+                            title={`Inspect ${compId}`}
+                          >
+                            {compId}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                      None — zero downstream dependents exposed.
+                    </div>
+                  )}
+                </div>
+
+                {/* Domain Blast Radius (All domains preserved, zero-impact muted) */}
+                {domainSummary && domainSummary.rows.length > 0 && (() => {
+                  const maxTotal = Math.max(1, ...domainSummary.rows.map((r) => r.total));
+                  const sortedRows = [...domainSummary.rows].sort((a, b) => b.total - a.total);
+                  return (
+                    <div className="ps04-rail-section">
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                        <span className="graph-header-label">Blast Radius by Domain</span>
+                        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-dim)" }}>
+                          {domainSummary.totals.total} total
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                        {sortedRows.map((row) => {
+                          const isActive = impactDomainFilter === row.domain;
+                          const scalePct = (v: number) => `${(v / maxTotal) * 100}%`;
+                          return (
+                            <button
+                              key={row.domain}
+                              type="button"
+                              className={`ps04-domain-row${isActive ? " active" : ""}`}
+                              style={{ opacity: row.total === 0 && !isActive ? 0.58 : 1 }}
+                              onClick={() => {
+                                setImpactDomainFilter(isActive ? "ALL" : row.domain);
+                                setActiveTab("impacts");
+                              }}
+                              title={`${row.domain}: ${row.high} High, ${row.degraded} Degraded, ${row.uncertain} Uncertain — click to filter table`}
+                            >
+                              <span
+                                style={{
+                                  fontFamily: "var(--font-mono)",
+                                  fontSize: 12,
+                                  fontWeight: isActive ? 600 : 500,
+                                  color: "var(--text-primary)",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                }}
+                              >
+                                {row.domain}
+                              </span>
+                              <div
+                                className="ps04-bar-track"
+                                role="img"
+                                aria-label={`${row.domain}: ${row.high} High, ${row.degraded} Degraded, ${row.uncertain} Uncertain`}
+                              >
+                                {row.high > 0 && <div className="ps04-bar-seg-high" style={{ width: scalePct(row.high) }} />}
+                                {row.degraded > 0 && <div className="ps04-bar-seg-deg" style={{ width: scalePct(row.degraded) }} />}
+                                {row.uncertain > 0 && <div className="ps04-bar-seg-unc" style={{ width: scalePct(row.uncertain) }} />}
+                              </div>
+                              <span
+                                style={{
+                                  fontFamily: "var(--font-mono)",
+                                  fontSize: 11,
+                                  color: "var(--text-secondary)",
+                                  textAlign: "right",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <strong style={{ color: "var(--text-primary)" }}>{row.total}</strong>{" "}
+                                ({row.high}/{row.degraded}/{row.uncertain})
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </aside>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Tabs */}
+      {/* ── Lower Technical Tabs ── */}
       {mode !== "compare" && dataset && (
         <div className="results-tabs">
           <div className="tab-bar" role="tablist">
@@ -1188,7 +1246,7 @@ export const Ps04DemoPage: React.FC = () => {
               className={`tab-btn${activeTab === "rules" ? " active" : ""}`}
               onClick={() => setActiveTab("rules")}
             >
-              Rules & Limitations ({dataset.warnings.length} warnings)
+              Rules &amp; Limitations ({dataset.warnings.length} warnings)
             </button>
             <button
               className={`tab-btn${activeTab === "catalog" ? " active" : ""}`}
@@ -1199,118 +1257,227 @@ export const Ps04DemoPage: React.FC = () => {
           </div>
 
           <div className="tab-panel">
+            {/* 1. Impacted Components + Contextual Inspector */}
             {activeTab === "impacts" && (
               !analysis ? (
                 <div className="empty-state">
-                  <div className="empty-state-title">Select a scenario and click Run PS-04 Simulation</div>
+                  <div className="empty-state-title">Select a scenario and click Run Simulation</div>
                 </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {analysis.summary?.total_exposed === 0 && (
+              ) : (() => {
+                const filteredExposures = analysis.exposures.filter((exp) => {
+                  if (impactRiskFilter !== "ALL" && exp.risk !== impactRiskFilter) return false;
+                  if (impactDomainFilter !== "ALL" && exp.domain !== impactDomainFilter) return false;
+                  if (impactSearch.trim()) {
+                    const q = impactSearch.toLowerCase();
+                    return (
+                      exp.component_id.toLowerCase().includes(q) ||
+                      exp.component_name.toLowerCase().includes(q) ||
+                      exp.domain.toLowerCase().includes(q) ||
+                      exp.reason.toLowerCase().includes(q)
+                    );
+                  }
+                  return true;
+                });
+
+                return (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {analysis.summary?.total_exposed === 0 && (
+                      <div className="callout callout-info">
+                        <CheckCircle size={16} style={{ flexShrink: 0 }} />
+                        <span>
+                          Zero downstream dependents exposed under R1–R2. Note: zero simulated exposure does not guarantee zero real-world operational risk.
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Filter Toolbar */}
                     <div
-                      className="callout callout-info"
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 8,
+                        alignItems: "center",
+                      }}
                     >
-                      <CheckCircle size={16} style={{ flexShrink: 0 }} />
-                      <span>
-                        Zero downstream dependents exposed under R1–R2. Note: zero simulated exposure does not guarantee zero real-world operational risk.
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="evidence-list">
-                    {analysis.exposures.map((exp) => {
-                      const isOpen = expandedComp === exp.component_id;
-                      return (
-                        <div
-                          key={exp.component_id}
-                          className="evidence-item"
-                          style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
+                      <input
+                        type="text"
+                        className="details-input"
+                        style={{ flex: "1 1 220px", height: 34, fontSize: 13 }}
+                        placeholder="Filter by component ID, name, domain, or reason..."
+                        value={impactSearch}
+                        onChange={(e) => setImpactSearch(e.target.value)}
+                        aria-label="Filter impacted components"
+                      />
+                      <select
+                        className="details-input"
+                        style={{ width: "auto", height: 34, fontSize: 13 }}
+                        value={impactRiskFilter}
+                        onChange={(e) => setImpactRiskFilter(e.target.value)}
+                        aria-label="Filter by risk severity"
+                      >
+                        <option value="ALL">All Severities ({analysis.exposures.length})</option>
+                        <option value="High">High</option>
+                        <option value="Degraded">Degraded</option>
+                        <option value="Uncertain">Uncertain</option>
+                      </select>
+                      {impactDomainFilter !== "ALL" && (
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => setImpactDomainFilter("ALL")}
+                          title="Clear domain filter"
                         >
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              cursor: "pointer",
-                              gap: 10,
-                              flexWrap: "wrap",
-                            }}
-                            onClick={() => setExpandedComp(isOpen ? null : exp.component_id)}
-                          >
-                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                              <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, fontSize: 12 }}>
-                                {exp.component_id} · {exp.component_name}
-                              </span>
-                              <span style={{ fontSize: 10, color: "var(--text-dim)" }}>
-                                {exp.domain} · {exp.hops === 0 ? "ROOT" : exp.is_direct ? "DIRECT (1 hop)" : `INDIRECT (${exp.hops} hops)`}
-                              </span>
-                            </div>
-                            <span className={`risk-badge ${ps04RiskBadgeClass(exp.risk)}`}>
-                              {exp.risk}
-                            </span>
-                          </div>
+                          Domain: {impactDomainFilter} <X size={12} />
+                        </button>
+                      )}
+                    </div>
 
-                          <div style={{ fontSize: 12, color: "var(--text-secondary)", paddingLeft: 21 }}>
-                            {exp.reason}
-                          </div>
+                    {/* Full-width table by default; 60/40 split when a component is selected */}
+                    <div className={`ps04-impacts-layout${selectedExposure ? " has-inspector" : ""}`}>
+                      <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
+                        <table className="impact-table">
+                          <thead>
+                            <tr>
+                              <th>Component</th>
+                              <th>Domain</th>
+                              <th>Distance</th>
+                              <th>Severity</th>
+                              <th>Reason</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredExposures.length === 0 ? (
+                              <tr>
+                                <td colSpan={5} style={{ textAlign: "center", padding: 20, color: "var(--text-dim)" }}>
+                                  No components match the current filters.
+                                </td>
+                              </tr>
+                            ) : (
+                              filteredExposures.map((exp) => {
+                                const isSelected = selectedCompId === exp.component_id;
+                                return (
+                                  <tr
+                                    key={exp.component_id}
+                                    onClick={() => setSelectedCompId(isSelected ? null : exp.component_id)}
+                                    style={{
+                                      cursor: "pointer",
+                                      background: isSelected ? "var(--bg-nav-active)" : undefined,
+                                    }}
+                                  >
+                                    <td>
+                                      <div style={{ fontFamily: "var(--font-mono)", fontWeight: 600, fontSize: 12 }}>
+                                        {exp.component_id}
+                                      </div>
+                                      <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                                        {exp.component_name}
+                                      </div>
+                                    </td>
+                                    <td style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                                      {exp.domain}
+                                    </td>
+                                    <td style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" }}>
+                                      {exp.hops === 0 ? "ROOT" : exp.is_direct ? "Direct (1h)" : `Indirect (${exp.hops}h)`}
+                                    </td>
+                                    <td>
+                                      <span className={`risk-badge ${ps04RiskBadgeClass(exp.risk)}`}>
+                                        {exp.risk}
+                                      </span>
+                                    </td>
+                                    <td style={{ fontSize: 12, color: "var(--text-secondary)", maxWidth: 360 }}>
+                                      {exp.reason}
+                                    </td>
+                                  </tr>
+                                );
+                              })
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
 
-                          {isOpen && (
-                            <div
-                              style={{
-                                paddingLeft: 21,
-                                borderLeft: "1px solid var(--border)",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 8,
-                                fontSize: 11,
-                              }}
-                            >
-                              <div>
-                                <strong>Recommendation:</strong>{" "}
-                                <span style={{ color: "var(--text-secondary)" }}>{exp.recommendation}</span>
+                      {/* Contextual Component Inspector */}
+                      {selectedExposure && (
+                        <aside className="ps04-inspector" aria-label="Selected component inspector">
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, borderBottom: "1px solid var(--border)", paddingBottom: 10 }}>
+                            <div>
+                              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                                <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, fontSize: 14 }}>
+                                  {selectedExposure.component_id}
+                                </span>
+                                <span className={`risk-badge ${ps04RiskBadgeClass(selectedExposure.risk)}`}>
+                                  {selectedExposure.risk}
+                                </span>
                               </div>
+                              <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>
+                                {selectedExposure.component_name} · {selectedExposure.domain} ·{" "}
+                                {selectedExposure.hops === 0 ? "ROOT" : `${selectedExposure.hops} hop${selectedExposure.hops === 1 ? "" : "s"}`}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="graph-ctrl-btn"
+                              onClick={() => setSelectedCompId(null)}
+                              aria-label="Close component inspector"
+                              title="Close inspector"
+                            >
+                              <X size={13} />
+                            </button>
+                          </div>
 
-                              {exp.path_edges.length > 0 && (
-                                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                                  <strong>Propagation Path & Evidence:</strong>
-                                  {exp.path_edges.map((pe) => (
-                                    <div
-                                      key={pe.dependency.edge_id}
-                                      style={{
-                                        padding: "6px 10px",
-                                        background: "var(--bg-elevated)",
-                                        border: "1px solid var(--border)",
-                                        fontFamily: "var(--font-mono)",
-                                        fontSize: 11,
-                                      }}
-                                    >
-                                      <div>
-                                        [{pe.dependency.edge_id}] {pe.dependency.provider_id} →{" "}
-                                        {pe.dependency.consumer_id} ({pe.dependency.contract_type || "Blank"} ·{" "}
-                                        Strength: {pe.dependency.strength} · Evidence:{" "}
-                                        {pe.dependency.evidence || "Missing"})
-                                      </div>
-                                      <div style={{ color: "var(--text-dim)", fontSize: 10, marginTop: 2 }}>
-                                        {pe.telemetry
-                                          ? `Telemetry: ${pe.telemetry.observation_count} observation(s) (${pe.telemetry.first_timestamp} .. ${pe.telemetry.last_timestamp})`
-                                          : "Telemetry: 0 observations matched to this edge"}
-                                      </div>
+                          <div style={{ fontSize: 13, color: "var(--text-primary)", lineHeight: 1.5 }}>
+                            {selectedExposure.reason}
+                          </div>
+
+                          <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+                            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase", marginBottom: 4 }}>
+                              Recommendation
+                            </div>
+                            <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                              {selectedExposure.recommendation}
+                            </div>
+                          </div>
+
+                          {selectedExposure.path_edges.length > 0 && (
+                            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+                              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", textTransform: "uppercase", marginBottom: 6 }}>
+                                Propagation Path &amp; Telemetry
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                                {selectedExposure.path_edges.map((pe) => (
+                                  <div
+                                    key={pe.dependency.edge_id}
+                                    style={{
+                                      padding: "8px 10px",
+                                      background: "var(--bg-subtle)",
+                                      border: "1px solid var(--border)",
+                                      borderRadius: "var(--radius-sm)",
+                                      fontFamily: "var(--font-mono)",
+                                      fontSize: 11,
+                                    }}
+                                  >
+                                    <div>
+                                      [{pe.dependency.edge_id}] {pe.dependency.provider_id} →{" "}
+                                      {pe.dependency.consumer_id} ({pe.dependency.contract_type || "Blank"} ·{" "}
+                                      {pe.dependency.strength} · {pe.dependency.evidence || "Missing"})
                                     </div>
-                                  ))}
-                                </div>
-                              )}
+                                    <div style={{ color: "var(--text-dim)", marginTop: 3 }}>
+                                      {pe.telemetry
+                                        ? `Telemetry: ${pe.telemetry.observation_count} observation(s) (${pe.telemetry.first_timestamp} .. ${pe.telemetry.last_timestamp})`
+                                        : "Telemetry: 0 observations matched"}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           )}
-                        </div>
-                      );
-                    })}
+                        </aside>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )
+                );
+              })()
             )}
 
+            {/* 2. Impact Report (Editorial Measure + Print Preserved) */}
             {activeTab === "report" && (() => {
               if (!analysis) {
                 return (
@@ -1327,12 +1494,15 @@ export const Ps04DemoPage: React.FC = () => {
                 <div
                   className="ps04-impact-report-printable"
                   style={{
-                    padding: "16px 18px",
-                    background: "var(--bg-panel)",
+                    maxWidth: 880,
+                    margin: "0 auto",
+                    padding: "18px 20px",
+                    background: "var(--bg-surface)",
                     border: "1px solid var(--border)",
+                    borderRadius: "var(--radius-md)",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 14,
+                    gap: 16,
                   }}
                 >
                   {/* Report Header */}
@@ -1344,73 +1514,72 @@ export const Ps04DemoPage: React.FC = () => {
                       gap: 12,
                       flexWrap: "wrap",
                       borderBottom: "1px solid var(--border)",
-                      paddingBottom: 10,
+                      paddingBottom: 12,
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                         One-Page Change Impact Report · {report.change_id} · {report.change_type} ({report.urgency})
                       </div>
-                      <div style={{ fontSize: 16, fontWeight: 700, fontFamily: "var(--font-mono)", marginTop: 2 }}>
+                      <div style={{ fontSize: 17, fontWeight: 600, fontFamily: "var(--font-mono)", marginTop: 2 }}>
                         {report.root_component
                           ? `${report.root_component.component_id} — ${report.root_component.name}`
                           : "Changed Component"}
                       </div>
                       {report.root_component && (
-                        <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
                           Domain: {report.root_component.domain || "—"} · Type: {report.root_component.component_type || "—"} · Criticality: {report.root_component.criticality || "—"} · Version: {report.root_component.version || "—"}
                         </div>
                       )}
                       {report.description && (
-                        <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
+                        <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 4 }}>
                           {report.description}
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
-                      className="tab-btn ps04-no-print"
+                      className="btn-secondary ps04-no-print"
                       onClick={() => window.print()}
-                      style={{ border: "1px solid var(--border)", padding: "5px 10px", fontSize: 11 }}
                     >
                       Print / Save PDF
                     </button>
                   </div>
 
                   {/* Overall Summary Strip */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>TOTAL EXPOSED</div>
-                      <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+                  <div className="ps04-report-card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
+                    <div>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)" }}>TOTAL EXPOSED</div>
+                      <div style={{ fontSize: 18, fontWeight: 600, fontFamily: "var(--font-mono)" }}>
                         {report.summary.total_exposed}
                       </div>
-                      <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>
+                      <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
                         {report.summary.direct_count} direct · {report.summary.indirect_count} indirect
                       </div>
                     </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>RISK BREAKDOWN</div>
+                    <div>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)" }}>RISK BREAKDOWN</div>
                       <div style={{ fontSize: 12, fontFamily: "var(--font-mono)", marginTop: 4 }}>
                         {report.summary.high_risk_count} High · {report.summary.degraded_risk_count} Deg · {report.summary.uncertain_risk_count} Unc
                       </div>
                     </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>MAX DEPTH</div>
-                      <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
+                    <div>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)" }}>MAX DEPTH</div>
+                      <div style={{ fontSize: 18, fontWeight: 600, fontFamily: "var(--font-mono)" }}>
                         {report.summary.max_hops} {report.summary.max_hops === 1 ? "hop" : "hops"}
                       </div>
                     </div>
-                    <div style={{ padding: "8px 10px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
-                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>PATH EDGE EVIDENCE</div>
-                      <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", marginTop: 4 }}>
+                    <div>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)" }}>PATH EDGE EVIDENCE</div>
+                      <div style={{ fontSize: 12, fontFamily: "var(--font-mono)", marginTop: 4 }}>
                         {report.evidence_counts.confirmed} Conf · {report.evidence_counts.observed} Obs · {report.evidence_counts.inferred} Inf · {report.evidence_counts.missing} Miss
                       </div>
                     </div>
                   </div>
 
                   {/* Impacted Domains & Critical Path */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
-                    <div style={{ padding: "10px 12px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+                    <div className="ps04-report-card" style={{ padding: "10px 12px", background: "var(--bg-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
                         IMPACTED DOMAINS ({report.affected_domains.length})
                       </div>
@@ -1432,7 +1601,7 @@ export const Ps04DemoPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div style={{ padding: "10px 12px", background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
+                    <div className="ps04-report-card" style={{ padding: "10px 12px", background: "var(--bg-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
                         CRITICAL PATH
                       </div>
@@ -1463,14 +1632,15 @@ export const Ps04DemoPage: React.FC = () => {
                         REPRESENTATIVE IMPACT PATHS ({report.representative_paths.length}
                         {report.omitted_paths_count > 0 ? ` of ${report.summary.total_exposed}` : ""})
                       </div>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontFamily: "var(--font-mono)" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontFamily: "var(--font-mono)" }}>
                         {report.representative_paths.map((p) => (
                           <div
                             key={p.component_id}
                             style={{
-                              padding: "5px 8px",
-                              background: "var(--bg-elevated)",
+                              padding: "6px 10px",
+                              background: "var(--bg-subtle)",
                               border: "1px solid var(--border)",
+                              borderRadius: "var(--radius-xs)",
                               display: "flex",
                               justifyContent: "space-between",
                               gap: 8,
@@ -1484,7 +1654,7 @@ export const Ps04DemoPage: React.FC = () => {
                           </div>
                         ))}
                         {report.omitted_paths_count > 0 && (
-                          <div style={{ color: "var(--text-dim)", fontSize: 10 }}>
+                          <div style={{ color: "var(--text-dim)", fontSize: 11 }}>
                             +{report.omitted_paths_count} additional exposed component(s) in Impacted Components tab.
                           </div>
                         )}
@@ -1496,16 +1666,17 @@ export const Ps04DemoPage: React.FC = () => {
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
                       PRE-CHANGE TEST RECOMMENDATIONS ({report.recommendations.length}
-                      {report.omitted_recommendations_count > 0 ? ` shown` : ""})
+                      {report.omitted_recommendations_count > 0 ? " shown" : ""})
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11 }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}>
                       {report.recommendations.map((rec) => (
                         <div
                           key={rec.component_id}
                           style={{
-                            padding: "6px 8px",
-                            background: "var(--bg-elevated)",
+                            padding: "6px 10px",
+                            background: "var(--bg-subtle)",
                             border: "1px solid var(--border)",
+                            borderRadius: "var(--radius-xs)",
                           }}
                         >
                           <strong style={{ fontFamily: "var(--font-mono)" }}>{rec.component_id}</strong>{" "}
@@ -1514,7 +1685,7 @@ export const Ps04DemoPage: React.FC = () => {
                         </div>
                       ))}
                       {report.omitted_recommendations_count > 0 && (
-                        <div style={{ color: "var(--text-dim)", fontSize: 10 }}>
+                        <div style={{ color: "var(--text-dim)", fontSize: 11 }}>
                           +{report.omitted_recommendations_count} additional recommendation(s) in Impacted Components tab.
                         </div>
                       )}
@@ -1522,11 +1693,11 @@ export const Ps04DemoPage: React.FC = () => {
                   </div>
 
                   {/* Evidence & Limitations */}
-                  <div>
+                  <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
                     <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", marginBottom: 6 }}>
                       EVIDENCE &amp; LIMITATIONS
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 11, color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 3 }}>
+                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 4 }}>
                       {report.limitations.map((lim, i) => (
                         <li key={i}>{lim}</li>
                       ))}
@@ -1536,47 +1707,65 @@ export const Ps04DemoPage: React.FC = () => {
               );
             })()}
 
+            {/* 3. Rules & Limitations (2-Column Editorial Split) */}
             {activeTab === "rules" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                {analysis && analysis.limitations.length > 0 && (
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--status-warn)", marginBottom: 6 }}>
-                      ANALYSIS LIMITATIONS & UNCERTAINTIES
+              <div className="ps04-rules-grid">
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {analysis && analysis.limitations.length > 0 && (
+                    <div>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--status-warn)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+                        Analysis Limitations &amp; Uncertainties
+                      </div>
+                      <ul style={{ paddingLeft: 18, fontSize: 13, color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 6 }}>
+                        {analysis.limitations.map((lim, i) => (
+                          <li key={i}>{lim}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <div className="evidence-list">
-                      {analysis.limitations.map((lim, i) => (
-                        <div key={i} className="evidence-item" style={{ fontSize: 12 }}>
-                          {lim}
+                  )}
+
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+                      Official PS-04 Rules (R1–R6)
+                    </div>
+                    <div style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
+                      {dataset.rules.map((r, i) => (
+                        <div
+                          key={r.rule}
+                          style={{
+                            padding: "10px 12px",
+                            borderBottom: i < dataset.rules.length - 1 ? "1px solid var(--border)" : "none",
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: 10,
+                            fontSize: 13,
+                          }}
+                        >
+                          <span className="risk-badge low" style={{ flexShrink: 0 }}>{r.rule}</span>
+                          <span style={{ color: "var(--text-secondary)" }}>{r.description}</span>
                         </div>
                       ))}
                     </div>
                   </div>
-                )}
-
-                <div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
-                    OFFICIAL PS-04 RULES (R1–R6)
-                  </div>
-                  <div className="evidence-list">
-                    {dataset.rules.map((r) => (
-                      <div key={r.rule} className="evidence-item" style={{ gap: 10 }}>
-                        <span className="risk-badge low" style={{ flexShrink: 0 }}>{r.rule}</span>
-                        <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{r.description}</span>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
-                    WORKBOOK DATA QUALITY WARNINGS ({dataset.warnings.length})
+                  <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
+                    Workbook Data Quality Warnings ({dataset.warnings.length})
                   </div>
-                  <div className="evidence-list">
+                  <div style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
                     {dataset.warnings.map((w, i) => (
-                      <div key={i} className="evidence-item" style={{ justifyContent: "space-between", gap: 8 }}>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 11 }}>
-                          [{w.kind}] {w.sheet} / {w.record_id}: {w.message}
-                        </span>
+                      <div
+                        key={i}
+                        style={{
+                          padding: "8px 12px",
+                          borderBottom: i < dataset.warnings.length - 1 ? "1px solid var(--border)" : "none",
+                          fontFamily: "var(--font-mono)",
+                          fontSize: 12,
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        <strong style={{ color: "var(--text-primary)" }}>[{w.kind}]</strong> {w.sheet} / {w.record_id}: {w.message}
                       </div>
                     ))}
                   </div>
@@ -1584,11 +1773,13 @@ export const Ps04DemoPage: React.FC = () => {
               </div>
             )}
 
+            {/* 4. Component Catalog */}
             {activeTab === "catalog" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <button
-                    className={`tab-btn${domainFilter === "ALL" ? " active" : ""}`}
+                    className={`ps04-seg-btn${domainFilter === "ALL" ? " active" : ""}`}
+                    style={{ border: "1px solid var(--border)" }}
                     onClick={() => setDomainFilter("ALL")}
                   >
                     All ({dataset.components.length})
@@ -1596,7 +1787,8 @@ export const Ps04DemoPage: React.FC = () => {
                   {dataset.summary?.domains.map((dom) => (
                     <button
                       key={dom}
-                      className={`tab-btn${domainFilter === dom ? " active" : ""}`}
+                      className={`ps04-seg-btn${domainFilter === dom ? " active" : ""}`}
+                      style={{ border: "1px solid var(--border)" }}
                       onClick={() => setDomainFilter(dom)}
                     >
                       {dom}
@@ -1604,7 +1796,7 @@ export const Ps04DemoPage: React.FC = () => {
                   ))}
                 </div>
 
-                <div style={{ overflowX: "auto" }}>
+                <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
                   <table className="impact-table">
                     <thead>
                       <tr>

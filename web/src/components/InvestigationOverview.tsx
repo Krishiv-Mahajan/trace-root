@@ -69,9 +69,11 @@ export const InvestigationOverview: React.FC<InvestigationOverviewProps> = ({
       {/* Change Identity & Overall Impact Summary */}
       <div
         style={{
-          padding: "14px 16px",
-          background: "var(--bg-panel)",
+          padding: "16px 18px",
+          background: "var(--bg-surface)",
           border: "1px solid var(--border)",
+          borderRadius: "var(--radius-md)",
+          boxShadow: "var(--shadow-sm)",
           display: "flex",
           flexDirection: "column",
           gap: 10,
@@ -288,8 +290,9 @@ export const InvestigationOverview: React.FC<InvestigationOverviewProps> = ({
           style={{
             padding: "10px 14px",
             background: "var(--status-warn-bg)",
-            border: "1px solid var(--status-warn)",
-            color: "#fde68a",
+            border: "1px solid var(--status-warn-border)",
+            borderRadius: "var(--radius-sm)",
+            color: "var(--status-warn)",
             fontSize: 12,
             display: "flex",
             flexDirection: "column",

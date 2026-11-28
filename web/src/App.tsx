@@ -23,10 +23,21 @@ const BREADCRUMBS: Record<NavPage, string[]> = {
 
 export default function App() {
   const [activePage, setActivePage] = useState<NavPage>("investigate");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [workspaceId, setWorkspaceId] = useState<string>(DEFAULT_WORKSPACE_ID);
   const [clusterId, setClusterId] = useState<string>(""); // Default: "All clusters"
   const [clustersData, setClustersData] = useState<ListClustersResponse | null>(null);
   const [investigateTarget, setInvestigateTarget] = useState<ResourceItem | null>(null);
+
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileNavOpen]);
 
   // Bootstrap CSRF token once on mount
   useEffect(() => {
@@ -59,7 +70,12 @@ export default function App() {
       {/* ── Left sidebar ── */}
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={(page) => {
+          setActivePage(page);
+          setMobileNavOpen(false);
+        }}
+        isOpen={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
         workspaceId={workspaceId}
         clusterId={clusterId}
         clustersData={clustersData}
@@ -82,7 +98,11 @@ export default function App() {
 
       {/* ── Main area ── */}
       <div className="main-area">
-        <TopBar breadcrumb={breadcrumb} />
+        <TopBar
+          breadcrumb={breadcrumb}
+          onOpenMenu={() => setMobileNavOpen(true)}
+          isMenuOpen={mobileNavOpen}
+        />
 
         <main className="page-content">
           <ErrorBoundary fallbackTitle="Page encounter an unexpected rendering error">

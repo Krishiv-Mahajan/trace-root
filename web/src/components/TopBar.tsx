@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Menu } from "lucide-react";
 import { getSystemHealth, checkHealth } from "../api/client";
 
 interface TopBarProps {
   breadcrumb: string[];
+  onOpenMenu?: () => void;
+  isMenuOpen?: boolean;
 }
 
 interface StatusState {
@@ -19,7 +22,7 @@ function useNow() {
   return now;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ breadcrumb }) => {
+export const TopBar: React.FC<TopBarProps> = ({ breadcrumb, onOpenMenu, isMenuOpen = false }) => {
   const [status, setStatus] = useState<StatusState>({ api: "loading", core: "loading" });
   const now = useNow();
 
@@ -60,46 +63,57 @@ export const TopBar: React.FC<TopBarProps> = ({ breadcrumb }) => {
 
   const timeStr = now.toISOString().replace("T", " ").slice(0, 19);
 
-  const apiLabel = status.api === "loading" ? "..." : status.api === "ok" ? "CONNECTED" : "UNREACHABLE";
-  const coreLabel = status.core === "loading" ? "..." : status.core === "ok" ? "HEALTHY" : status.core === "warn" ? "DEGRADED" : "UNREACHABLE";
+  const apiLabel = status.api === "loading" ? "Checking" : status.api === "ok" ? "Connected" : "Unreachable";
+  const coreLabel = status.core === "loading" ? "Checking" : status.core === "ok" ? "Healthy" : status.core === "warn" ? "Degraded" : "Unreachable";
 
   return (
-    <div className="topbar" role="banner">
-      {/* Breadcrumbs */}
-      <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
-        {breadcrumb.map((crumb, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && <span className="topbar-breadcrumb-sep">›</span>}
-            <span className={i === breadcrumb.length - 1 ? "topbar-breadcrumb-active" : ""}>
-              {crumb}
-            </span>
-          </React.Fragment>
-        ))}
-      </nav>
+    <header className="topbar" role="banner">
+      <div className="topbar-left">
+        {onOpenMenu && (
+          <button
+            type="button"
+            className="topbar-menu-btn"
+            onClick={onOpenMenu}
+            aria-label="Open navigation menu"
+            aria-expanded={isMenuOpen}
+          >
+            <Menu size={16} />
+          </button>
+        )}
+
+        {/* Breadcrumbs */}
+        <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
+          {breadcrumb.map((crumb, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <span className="topbar-breadcrumb-sep">/</span>}
+              <span className={i === breadcrumb.length - 1 ? "topbar-breadcrumb-active" : ""}>
+                {crumb}
+              </span>
+            </React.Fragment>
+          ))}
+        </nav>
+      </div>
 
       {/* Right side: status indicators + clock + help */}
       <div className="topbar-right">
-        {/* API status */}
-        <div className="topbar-status" aria-label={`API status: ${apiLabel}`}>
-          <div className={`topbar-status-dot ${status.api === "ok" ? "ok" : status.api === "loading" ? "warn" : "err"}`} />
+        <div className="topbar-status-pill" aria-label={`API status: ${apiLabel}`}>
+          <span className={`topbar-status-dot ${status.api === "ok" ? "ok" : status.api === "loading" ? "warn" : "err"}`} />
           <span className="topbar-status-label">API</span>
-          <span className="topbar-status-value">[{apiLabel}]</span>
+          <span className="topbar-status-value">{apiLabel}</span>
         </div>
 
-        {/* Core Engine status */}
-        <div className="topbar-status" aria-label={`Core Engine status: ${coreLabel}`}>
-          <div className={`topbar-status-dot ${status.core === "ok" ? "ok" : status.core === "warn" ? "warn" : "err"}`} />
-          <span className="topbar-status-label">Core Engine</span>
-          <span className="topbar-status-value">[{coreLabel}]</span>
+        <div className="topbar-status-pill" aria-label={`Core Engine status: ${coreLabel}`}>
+          <span className={`topbar-status-dot ${status.core === "ok" ? "ok" : status.core === "warn" ? "warn" : "err"}`} />
+          <span className="topbar-status-label">Engine</span>
+          <span className="topbar-status-value">{coreLabel}</span>
         </div>
 
-        {/* Clock */}
         <div className="topbar-time" aria-label="Current time">
-          {timeStr}
+          {timeStr} UTC
         </div>
 
-        {/* Help */}
         <button
+          type="button"
           className="topbar-help"
           aria-label="Help"
           title="Documentation and help"
@@ -107,6 +121,6 @@ export const TopBar: React.FC<TopBarProps> = ({ breadcrumb }) => {
           ?
         </button>
       </div>
-    </div>
+    </header>
   );
 };

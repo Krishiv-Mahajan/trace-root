@@ -36,11 +36,12 @@ export const ComponentInvestigationDetail: React.FC<ComponentInvestigationDetail
       <div
         style={{
           padding: "28px 18px",
-          background: "var(--bg-panel)",
+          background: "var(--bg-surface)",
           border: "1px solid var(--border)",
+          borderRadius: "var(--radius-md)",
           textAlign: "center",
           color: "var(--text-dim)",
-          fontSize: 12,
+          fontSize: 13,
         }}
       >
         Select an affected component from the list to inspect its dependency path, risk drivers,
@@ -56,8 +57,10 @@ export const ComponentInvestigationDetail: React.FC<ComponentInvestigationDetail
     <div
       style={{
         padding: "16px",
-        background: "var(--bg-panel)",
+        background: "var(--bg-surface)",
         border: "1px solid var(--border)",
+        borderRadius: "var(--radius-md)",
+        boxShadow: "var(--shadow-sm)",
         display: "flex",
         flexDirection: "column",
         gap: 14,
@@ -89,15 +92,11 @@ export const ComponentInvestigationDetail: React.FC<ComponentInvestigationDetail
           {onInspectAsTarget && (
             <button
               type="button"
-              className="tab-btn"
+              className="graph-ctrl-btn"
               onClick={() => onInspectAsTarget(component.resource)}
               style={{
-                border: "1px solid var(--border)",
-                padding: "4px 8px",
-                fontSize: 11,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
+                padding: "4px 10px",
+                fontSize: 12,
               }}
               title="Re-run investigation with this component as the changed target"
             >
@@ -325,12 +324,13 @@ export const ComponentInvestigationDetail: React.FC<ComponentInvestigationDetail
         {component.unresolvedEvidenceCount > 0 && (
           <div
             style={{
-              padding: "6px 10px",
+              padding: "8px 10px",
               marginBottom: 8,
               background: "var(--status-warn-bg)",
-              border: "1px solid var(--status-warn)",
-              color: "#fde68a",
-              fontSize: 11,
+              border: "1px solid var(--status-warn-border)",
+              borderRadius: "var(--radius-sm)",
+              color: "var(--status-warn)",
+              fontSize: 12,
               display: "flex",
               alignItems: "center",
               gap: 6,

@@ -51,12 +51,13 @@ export class ErrorBoundary extends Component<Props, State> {
           className="error-boundary-panel"
           style={{
             padding: "24px",
-            background: "var(--bg-panel)",
-            border: "1px solid var(--status-error)",
-            borderRadius: 2,
-            margin: "16px 0",
-            fontFamily: "var(--font-mono)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--status-err-border)",
+            borderRadius: "var(--radius-md)",
+            margin: "20px 28px",
+            fontFamily: "var(--font-sans)",
             color: "var(--text-primary)",
+            boxShadow: "var(--shadow-sm)",
           }}
         >
           <div
@@ -93,14 +94,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
           <div
             style={{
-              background: "rgba(0, 0, 0, 0.4)",
+              background: "var(--bg-subtle)",
               border: "1px solid var(--border)",
               padding: "12px 14px",
-              borderRadius: 2,
+              borderRadius: "var(--radius-sm)",
               marginBottom: 16,
             }}
           >
-            <div style={{ color: "var(--status-error)", fontSize: 13, marginBottom: 6, fontWeight: 500 }}>
+            <div style={{ color: "var(--status-error)", fontSize: 13, marginBottom: 6, fontWeight: 500, fontFamily: "var(--font-mono)" }}>
               {this.state.error?.name}: {this.state.error?.message}
             </div>
             {this.state.errorInfo?.componentStack && (
@@ -108,7 +109,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 style={{
                   margin: 0,
                   fontSize: 11,
-                  color: "var(--text-dim)",
+                  fontFamily: "var(--font-mono)",
+                  color: "var(--text-secondary)",
                   overflowX: "auto",
                   maxHeight: "180px",
                   lineHeight: 1.4,

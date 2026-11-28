@@ -171,9 +171,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
             style={{
               fontSize: 9,
               padding: "1px 6px",
-              background: isImpactMode ? "rgba(214,90,90,0.15)" : "rgba(255,255,255,0.08)",
+              background: isImpactMode ? "var(--status-err-bg)" : "var(--bg-surface)",
               color: isImpactMode ? "var(--status-error)" : "var(--text-secondary)",
-              border: isImpactMode ? "1px solid var(--status-error)" : "1px solid var(--border)",
+              border: isImpactMode ? "1px solid var(--status-err-border)" : "1px solid var(--border)",
             }}
           >
             {isImpactMode
@@ -303,9 +303,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                       <span
                         className="risk-badge low"
                         style={{
-                          background: "rgba(255,255,255,0.08)",
+                          background: "var(--bg-nav-active)",
                           color: "var(--text-primary)",
-                          border: "1px solid var(--text-primary)",
+                          border: "1px solid var(--border-strong)",
                         }}
                       >
                         TARGET
@@ -320,7 +320,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                         style={{
                           background: "var(--status-ok-bg)",
                           color: "var(--status-ok)",
-                          border: "1px solid var(--status-ok)",
+                          border: "1px solid var(--status-ok-border)",
                         }}
                       >
                         NOT IMPACTED
@@ -329,7 +329,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                       <span
                         className="risk-badge low"
                         style={{
-                          background: "rgba(255,255,255,0.05)",
+                          background: "var(--bg-subtle)",
                           color: "var(--text-secondary)",
                           border: "1px solid var(--border)",
                         }}
@@ -340,8 +340,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                       <span
                         className="risk-badge low"
                         style={{
-                          background: "rgba(255,255,255,0.06)",
+                          background: "var(--bg-subtle)",
                           color: "var(--text-dim)",
+                          border: "1px solid var(--border)",
                         }}
                       >
                         INCONCLUSIVE
@@ -497,14 +498,12 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
 
                 const badgeBg =
                   node.status === "target"
-                    ? "rgba(255, 255, 255, 0.1)"
+                    ? "var(--bg-nav-active)"
                     : node.status === "impacted"
                     ? "var(--status-err-bg)"
                     : node.status === "non_impacted"
                     ? "var(--status-ok-bg)"
-                    : node.status === "connected"
-                    ? "rgba(255, 255, 255, 0.05)"
-                    : "rgba(255, 255, 255, 0.04)";
+                    : "var(--bg-subtle)";
 
                 const badgeTextFill =
                   node.status === "target"
@@ -548,9 +547,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                     <rect
                       width={NODE_W}
                       height={NODE_H}
-                      rx={3}
-                      ry={3}
-                      fill="var(--bg-elevated)"
+                      rx={6}
+                      ry={6}
+                      fill="var(--bg-surface)"
                       stroke={borderColor}
                       strokeWidth={borderWidth}
                     />
@@ -647,7 +646,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                 width: 10,
                 height: 10,
                 border: "2px solid var(--text-primary)",
-                background: "#181818",
+                background: "var(--bg-surface)",
                 display: "inline-block",
                 borderRadius: 2,
               }}
@@ -662,7 +661,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                     width: 10,
                     height: 10,
                     border: "1.5px solid var(--status-error)",
-                    background: "rgba(214,90,90,0.15)",
+                    background: "var(--status-err-bg)",
                     display: "inline-block",
                     borderRadius: 2,
                   }}
@@ -675,7 +674,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                     width: 10,
                     height: 10,
                     border: "1.5px solid var(--status-ok)",
-                    background: "rgba(85,200,120,0.15)",
+                    background: "var(--status-ok-bg)",
                     display: "inline-block",
                     borderRadius: 2,
                   }}

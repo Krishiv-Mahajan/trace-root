@@ -215,8 +215,9 @@ const RelationshipsTable: React.FC<{
                   <span
                     className="risk-badge low"
                     style={{
-                      background: "rgba(255,255,255,0.06)",
+                      background: "var(--bg-subtle)",
                       color: "var(--text-primary)",
+                      border: "1px solid var(--border)",
                       fontFamily: "var(--font-mono)",
                       fontSize: 10,
                     }}
@@ -529,7 +530,7 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
       {/* ── Analysis form ── */}
       <form className="analysis-form" onSubmit={handleAnalyze}>
         {/* 1. Target resource */}
-        <div className="form-section" style={{ gridColumn: 1 }}>
+        <div className="form-section">
           <div className="form-section-label">
             1. Target Resource {clusterId && clusterId !== "all" && `[${clusterId}]`}
           </div>
@@ -614,7 +615,7 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
         </div>
 
         {/* 2. Proposed change */}
-        <div className="form-section" style={{ gridColumn: 2 }}>
+        <div className="form-section">
           <div className="form-section-label">2. Proposed Change</div>
           <div className="change-type-grid">
             {(["DELETE", "UPDATE", "SCALE", "REPLACE"] as ChangeType[]).map((ct) => {
@@ -640,7 +641,7 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
         </div>
 
         {/* 3. Change details */}
-        <div className="form-section details-section" style={{ gridColumn: 3 }}>
+        <div className="form-section details-section">
           <div className="form-section-label">3. Change Details (Optional)</div>
           <input
             type="text"
@@ -653,7 +654,7 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
         </div>
 
         {/* Analyze button */}
-        <div className="analyze-section" style={{ gridColumn: 4 }}>
+        <div className="analyze-section">
           <button
             type="submit"
             className="analyze-btn"
@@ -741,8 +742,8 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
                 <span
                   className="risk-badge low"
                   style={{
-                    background: "rgba(255,255,255,0.08)",
-                    color: "var(--text-primary)",
+                    background: "var(--bg-subtle)",
+                    color: "var(--text-secondary)",
                     border: "1px solid var(--border)",
                     fontSize: 10,
                   }}
@@ -756,12 +757,13 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
           {/* Exploration guidance banner */}
           <div
             style={{
-              background: "rgba(255, 255, 255, 0.03)",
+              background: "var(--bg-surface)",
               border: "1px solid var(--border)",
+              borderRadius: "var(--radius-sm)",
               color: "var(--text-secondary)",
               padding: "10px 14px",
               marginBottom: 16,
-              fontSize: 12,
+              fontSize: 13,
               display: "flex",
               gap: 10,
               alignItems: "center",
@@ -962,8 +964,9 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
                         gap: 8,
                         alignItems: "center",
                         padding: "10px 12px",
-                        background: "var(--bg-elevated)",
+                        background: "var(--bg-subtle)",
                         border: "1px solid var(--border)",
+                        borderRadius: "var(--radius-sm)",
                       }}
                     >
                       <div style={{ position: "relative", flex: "1 1 200px" }}>
@@ -1048,15 +1051,8 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
                     </div>
 
                     {/* Split View: Affected List + Component Detail */}
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "minmax(340px, 1.15fr) minmax(320px, 1fr)",
-                        gap: 14,
-                        alignItems: "start",
-                      }}
-                    >
-                      <div style={{ overflowX: "auto", border: "1px solid var(--border)" }}>
+                    <div className="investigate-split-view">
+                      <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
                         <table className="impact-table">
                           <thead>
                             <tr>
@@ -1083,7 +1079,7 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
                                     onClick={() => setSelectedAffectedKey(item.key)}
                                     style={{
                                       cursor: "pointer",
-                                      background: isSelected ? "rgba(255,255,255,0.06)" : undefined,
+                                      background: isSelected ? "var(--bg-nav-active)" : undefined,
                                     }}
                                   >
                                     <td>

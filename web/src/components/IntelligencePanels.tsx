@@ -97,8 +97,9 @@ export const AssemblyWarningsBanner: React.FC<{ warnings?: AssemblyWarning[] }> 
     <div
       style={{
         background: "var(--status-warn-bg)",
-        border: "1px solid var(--status-warn)",
-        color: "#fde68a",
+        border: "1px solid var(--status-warn-border)",
+        borderRadius: "var(--radius-sm)",
+        color: "var(--status-warn)",
         padding: "10px 14px",
         marginBottom: 16,
         fontSize: 12,
@@ -828,9 +829,10 @@ export const RecommendationsPanel: React.FC<{
                     <div
                       style={{
                         fontSize: 11,
-                        color: "#fde68a",
+                        color: "var(--status-warn)",
                         background: "var(--status-warn-bg)",
-                        border: "1px solid var(--status-warn)",
+                        border: "1px solid var(--status-warn-border)",
+                        borderRadius: "var(--radius-sm)",
                         padding: "6px 10px",
                       }}
                     >

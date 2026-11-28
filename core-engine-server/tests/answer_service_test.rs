@@ -405,7 +405,7 @@ async fn test_rpc_change_aware_delete_vs_update() {
     assert!(!resp_delete.impacted_resources[0].impact_reason.is_empty());
     assert_eq!(resp_delete.impacted_resources[1].impact_type, "INDIRECT");
 
-    // 2. UPDATE on db -> reaches api and frontend
+    // 2. UPDATE on db -> should reach ONLY api (depth 1), frontend suppressed in v1
     let req_update = Request::new(AnalyzeImpactRequest {
         target: Some(proto_identity("kubernetes", "service", "db")),
         direction: "incoming".to_string(),
@@ -421,7 +421,7 @@ async fn test_rpc_change_aware_delete_vs_update() {
         .await
         .unwrap()
         .into_inner();
-    assert_eq!(resp_update.summary.unwrap().impacted_count, 2);
+    assert_eq!(resp_update.summary.unwrap().impacted_count, 1);
     assert_eq!(
         resp_update.impacted_resources[0]
             .resource
@@ -432,7 +432,7 @@ async fn test_rpc_change_aware_delete_vs_update() {
     );
     assert_eq!(resp_update.impacted_resources[0].impact_type, "DIRECT");
 
-    // 3. SCALE on db -> reaches api through DEPENDS_ON and frontend through CALLS
+    // 3. SCALE on db -> db only has DEPENDS_ON incoming, SCALE requires CALLS => 0 impacted
     let req_scale = Request::new(AnalyzeImpactRequest {
         target: Some(proto_identity("kubernetes", "service", "db")),
         direction: "incoming".to_string(),
@@ -448,19 +448,24 @@ async fn test_rpc_change_aware_delete_vs_update() {
         .await
         .unwrap()
         .into_inner();
-    assert_eq!(resp_scale.summary.unwrap().impacted_count, 2);
+    assert_eq!(resp_scale.summary.unwrap().impacted_count, 0);
     let scale_assessment = resp_scale.change_assessment.unwrap();
     assert_eq!(
         scale_assessment.change_type,
         proto::ChangeType::Scale as i32
     );
     assert_eq!(scale_assessment.impact_nature, "POTENTIAL_IMPACT");
-    for impacts in [&resp_update.impacted_resources, &resp_scale.impacted_resources] {
-        assert_eq!(impacts[1].depth, 2);
-        assert_eq!(impacts[1].impact_type, "INDIRECT");
-    }
+    let has_dep_explanation = scale_assessment.limitations.iter().any(|l| {
+        l.contains("declarative dependencies (e.g. DEPENDS_ON)")
+            && l.contains("no runtime CALLS relationships were observed")
+    });
+    assert!(
+        has_dep_explanation,
+        "limitations: {:?}",
+        scale_assessment.limitations
+    );
 
-    // 3b. REPLACE on db -> reaches api and frontend
+    // 3b. REPLACE on db -> reaches api (depth 1) only, frontend (depth 2) suppressed
     let req_replace = Request::new(AnalyzeImpactRequest {
         target: Some(proto_identity("kubernetes", "service", "db")),
         direction: "incoming".to_string(),
@@ -476,7 +481,7 @@ async fn test_rpc_change_aware_delete_vs_update() {
         .await
         .unwrap()
         .into_inner();
-    assert_eq!(resp_replace.summary.unwrap().impacted_count, 2);
+    assert_eq!(resp_replace.summary.unwrap().impacted_count, 1);
     assert_eq!(
         resp_replace.impacted_resources[0]
             .resource
@@ -490,8 +495,6 @@ async fn test_rpc_change_aware_delete_vs_update() {
     assert!(resp_replace.impacted_resources[0]
         .impact_reason
         .contains("transient rollover"));
-    assert_eq!(resp_replace.impacted_resources[1].depth, 2);
-    assert_eq!(resp_replace.impacted_resources[1].impact_type, "INDIRECT");
     let replace_assessment = resp_replace.change_assessment.unwrap();
     assert_eq!(
         replace_assessment.change_type,

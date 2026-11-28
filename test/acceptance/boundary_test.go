@@ -934,7 +934,7 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 		}
 	}
 
-	// 2. UPDATE: reaches both direct and indirect dependents
+	// 2. UPDATE: reaches client-x (depth 1) and service-b (depth 1); service-c (depth 2) is suppressed
 	respUpd, err := client.AnalyzeImpact(ctx, &corev1.AnalyzeImpactRequest{
 		Target:      target,
 		Direction:   "incoming",
@@ -948,11 +948,16 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 	if err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
-	if respUpd.Summary.ImpactedCount != 3 {
-		t.Errorf("UPDATE expected 3 impacted resources, got %d", respUpd.Summary.ImpactedCount)
+	if respUpd.Summary.ImpactedCount != 2 {
+		t.Errorf("UPDATE expected 2 impacted resources (depth 1 only), got %d", respUpd.Summary.ImpactedCount)
+	}
+	for _, ir := range respUpd.ImpactedResources {
+		if ir.Depth != 1 {
+			t.Errorf("UPDATE expected depth 1 only, got depth %d for %s", ir.Depth, ir.Resource.ProviderId)
+		}
 	}
 
-	// 3. SCALE: reaches both direct and indirect dependents
+	// 3. SCALE: reaches ONLY client-x (CALLS edge); service-b (DEPENDS_ON) suppressed
 	respScale, err := client.AnalyzeImpact(ctx, &corev1.AnalyzeImpactRequest{
 		Target:      target,
 		Direction:   "incoming",
@@ -966,14 +971,14 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SCALE failed: %v", err)
 	}
-	if respScale.Summary.ImpactedCount != 3 {
-		t.Errorf("SCALE expected 3 impacted resources, got %d", respScale.Summary.ImpactedCount)
+	if respScale.Summary.ImpactedCount != 1 {
+		t.Errorf("SCALE expected 1 impacted resource (CALLS only), got %d", respScale.Summary.ImpactedCount)
 	}
 	if len(respScale.ImpactedResources) > 0 && respScale.ImpactedResources[0].Resource.ProviderId != "client-x" {
 		t.Errorf("SCALE expected client-x, got %s", respScale.ImpactedResources[0].Resource.ProviderId)
 	}
 
-	// 4. REPLACE: reaches both direct and indirect dependents
+	// 4. REPLACE: reaches client-x (depth 1) and service-b (depth 1); service-c (depth 2) suppressed
 	respRepl, err := client.AnalyzeImpact(ctx, &corev1.AnalyzeImpactRequest{
 		Target:      target,
 		Direction:   "incoming",
@@ -987,8 +992,8 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 	if err != nil {
 		t.Fatalf("REPLACE failed: %v", err)
 	}
-	if respRepl.Summary.ImpactedCount != 3 {
-		t.Errorf("REPLACE expected 3 impacted resources, got %d", respRepl.Summary.ImpactedCount)
+	if respRepl.Summary.ImpactedCount != 2 {
+		t.Errorf("REPLACE expected 2 impacted resources, got %d", respRepl.Summary.ImpactedCount)
 	}
 
 	// 5. Unspecified ChangeType: rejected with InvalidArgument
@@ -1049,7 +1054,7 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 		}
 	}
 
-	// 8. SCALE on service-b (has only incoming DEPENDS_ON from service-c, no CALLS) -> 1 impact
+	// 8. SCALE on service-b (has only incoming DEPENDS_ON from service-c, no CALLS) -> 0 impacts + explicit limitation
 	targetB := &corev1.ResourceIdentity{
 		Provider:     "kubernetes",
 		ResourceType: "service",
@@ -1067,22 +1072,31 @@ func TestBoundary_AnalyzeImpact_ChangeAware(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SCALE on service-b failed: %v", err)
 	}
-	if respScaleB.Summary.ImpactedCount != 1 {
-		t.Errorf("SCALE on service-b expected 1 impact, got %d", respScaleB.Summary.ImpactedCount)
+	if respScaleB.Summary.ImpactedCount != 0 {
+		t.Errorf("SCALE on service-b expected 0 impacts, got %d", respScaleB.Summary.ImpactedCount)
 	}
 	if respScaleB.ChangeAssessment == nil {
 		t.Fatal("expected non-nil ChangeAssessment for SCALE on service-b")
 	}
-
+	hasDepExplanation := false
+	for _, lim := range respScaleB.ChangeAssessment.Limitations {
+		if strings.Contains(lim, "declarative dependencies (e.g. DEPENDS_ON)") && strings.Contains(lim, "no runtime CALLS relationships were observed") {
+			hasDepExplanation = true
+			break
+		}
+	}
+	if !hasDepExplanation {
+		t.Errorf("expected limitation explaining DEPENDS_ON exclusion, got: %+v", respScaleB.ChangeAssessment.Limitations)
+	}
 }
 
 // TestBoundary_ScaleImpact_DiscoveredRuntimeTraffic validates that:
-//  1. RuntimeConnectionRule discovers CALLS (Invocation) relationships from genuine runtime evidence.
-//  2. ResourceReferenceRule discovers DEPENDS_ON (Dependency) relationships from declarative references.
-//  3. Loading these discovered relationships into CoreEngine allows SCALE impact analysis
-//     to traverse runtime callers (CALLS) and declared dependencies (DEPENDS_ON).
-//  4. DELETE impact analysis traverses BOTH runtime callers and declarative dependencies.
-//  5. Incomplete/unmatched runtime evidence yields Insufficient evidence without creating speculative CALLS.
+// 1. RuntimeConnectionRule discovers CALLS (Invocation) relationships from genuine runtime evidence.
+// 2. ResourceReferenceRule discovers DEPENDS_ON (Dependency) relationships from declarative references.
+// 3. Loading these discovered relationships into CoreEngine allows SCALE impact analysis
+//    to traverse runtime callers (CALLS) while strictly suppressing declarative dependencies (DEPENDS_ON).
+// 4. DELETE impact analysis traverses BOTH runtime callers and declarative dependencies.
+// 5. Incomplete/unmatched runtime evidence yields Insufficient evidence without creating speculative CALLS.
 func TestBoundary_ScaleImpact_DiscoveredRuntimeTraffic(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -1213,7 +1227,7 @@ func TestBoundary_ScaleImpact_DiscoveredRuntimeTraffic(t *testing.T) {
 		ProviderId:   "payments/backend-service",
 	}
 
-	// 5. SCALE Impact Analysis: Must reach caller-pod (CALLS) and config-dep (DEPENDS_ON)
+	// 5. SCALE Impact Analysis: Must reach caller-pod (CALLS) and suppress config-dep (DEPENDS_ON)
 	respScale, err := client.AnalyzeImpact(ctx, &corev1.AnalyzeImpactRequest{
 		Target:      targetService,
 		Direction:   "incoming",
@@ -1228,18 +1242,14 @@ func TestBoundary_ScaleImpact_DiscoveredRuntimeTraffic(t *testing.T) {
 		t.Fatalf("AnalyzeImpact SCALE failed: %v", err)
 	}
 
-	if respScale.Summary.ImpactedCount != 2 {
-		t.Fatalf("SCALE expected 2 impacted resources (CALLS and DEPENDS_ON), got %d", respScale.Summary.ImpactedCount)
+	if respScale.Summary.ImpactedCount != 1 {
+		t.Fatalf("SCALE expected exactly 1 impacted resource (CALLS only), got %d", respScale.Summary.ImpactedCount)
 	}
-	seen := make(map[string]bool)
-	for _, impact := range respScale.ImpactedResources {
-		seen[impact.Resource.ProviderId] = true
-		if impact.Depth != 1 {
-			t.Errorf("SCALE expected depth 1, got %d", impact.Depth)
-		}
+	if respScale.ImpactedResources[0].Resource.ProviderId != "payments/caller-pod" {
+		t.Errorf("SCALE expected caller-pod impacted, got %s", respScale.ImpactedResources[0].Resource.ProviderId)
 	}
-	if !seen["payments/caller-pod"] || !seen["payments/config-dep"] {
-		t.Errorf("SCALE expected runtime and declared dependents, got %v", seen)
+	if respScale.ImpactedResources[0].Depth != 1 {
+		t.Errorf("SCALE expected depth 1, got %d", respScale.ImpactedResources[0].Depth)
 	}
 
 	// 6. DELETE Impact Analysis: Must reach BOTH caller-pod and config-dep
@@ -1441,7 +1451,7 @@ func TestBoundary_EndpointSlice_RoutesTo_ScaleImpactIsolation(t *testing.T) {
 	}
 
 	if respScale.Summary.ImpactedCount != 1 {
-		t.Fatalf("SCALE expected only the caller across the ROUTES_TO boundary, got %d", respScale.Summary.ImpactedCount)
+		t.Fatalf("SCALE expected exactly 1 impacted resource (CALLS only), got %d", respScale.Summary.ImpactedCount)
 	}
 	if respScale.ImpactedResources[0].Resource.ProviderId != "payments/client-pod" {
 		t.Errorf("SCALE expected client-pod, got %s", respScale.ImpactedResources[0].Resource.ProviderId)

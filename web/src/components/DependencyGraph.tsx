@@ -1,3 +1,4 @@
+import { connectedNodeIds } from "../utils/graphHighlight";
 import React, {
   useRef,
   useState,
@@ -54,6 +55,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ mx: 0, my: 0, ox: 0, oy: 0 });
   const dragDistanceRef = useRef(0);
@@ -97,6 +99,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
   // Dragging (Pan)
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
+    setHoveredNodeId(null);
     setDragging(true);
     isDraggingRef.current = true;
     dragDistanceRef.current = 0;
@@ -157,6 +160,10 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
     nodes.forEach((n) => m.set(n.id, n));
     return m;
   }, [nodes]);
+
+  const hoveredId = !dragging && hoveredNodeId && nodeById.has(hoveredNodeId) ? hoveredNodeId : null;
+  const activeId = hoveredId ?? (selectedNodeId && nodeById.has(selectedNodeId) ? selectedNodeId : null);
+  const highlightedNodes = useMemo(() => connectedNodeIds(activeId, edges), [activeId, edges]);
 
   return (
     <div className="graph-section" style={{ position: "relative" }}>
@@ -414,6 +421,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                 >
                   <path d="M0,1 L0,6 L6,3.5 z" fill="var(--text-dim)" />
                 </marker>
+                <marker id="investigate-arrow-highlight" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0,1 L0,6 L6,3.5 z" fill="var(--text-primary)" />
+                </marker>
               </defs>
 
               {/* ── Directed Edges ── */}
@@ -425,22 +435,23 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                 const mx = (fromNode.x + toNode.x + NODE_W) / 2;
                 const my = (fromNode.y + toNode.y + NODE_H) / 2;
                 const isProp = e.isPropagating;
+                const highlighted = activeId === e.from || activeId === e.to;
 
                 return (
-                  <g key={`edge-${i}`}>
+                  <g key={`edge-${i}`} opacity={activeId ? (highlighted ? 1 : 0.2) : 1} style={{ transition: "opacity 0.15s" }}>
                     <path
                       d={d}
                       className="graph-edge-line"
-                      stroke={isProp ? "var(--status-ok)" : "var(--border-strong)"}
-                      strokeWidth={isProp ? 1.5 : 1.2}
+                      stroke={highlighted ? "var(--text-primary)" : isProp ? "var(--status-ok)" : "var(--border-strong)"}
+                      strokeWidth={highlighted ? 2 : isProp ? 1.5 : 1.2}
                       strokeDasharray={isProp ? undefined : "4,4"}
                       fill="none"
                       markerEnd={
-                        isProp
+                        highlighted ? "url(#investigate-arrow-highlight)" : isProp
                           ? "url(#arrowhead-propagating)"
                           : "url(#arrowhead-boundary)"
                       }
-                      opacity={0.8}
+                      opacity={activeId ? 1 : 0.8}
                     />
                     <rect
                       x={mx - 30}
@@ -482,7 +493,8 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                   subMeta.length > 21 ? subMeta.slice(0, 20) + "…" : subMeta;
 
                 // Honest Impact-Status Coloring
-                const borderColor = isSelected
+                const isHovered = hoveredId === node.id;
+                const borderColor = isSelected || isHovered
                   ? "var(--text-primary)"
                   : node.status === "target"
                   ? "var(--text-primary)"
@@ -494,7 +506,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                   ? "var(--border-strong)"
                   : "var(--text-dim)";
 
-                const borderWidth = isSelected || node.status === "target" ? 2 : 1.5;
+                const borderWidth = isHovered ? 2.5 : isSelected || node.status === "target" ? 2 : 1.5;
 
                 const badgeBg =
                   node.status === "target"
@@ -533,7 +545,12 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                     className="graph-node-group"
                     transform={`translate(${node.x}, ${node.y})`}
                     onClick={() => handleNodeClick(node)}
-                    style={{ cursor: "pointer" }}
+                    onMouseEnter={() => {
+                      if (!isDraggingRef.current) setHoveredNodeId(node.id);
+                    }}
+                    onMouseLeave={() => setHoveredNodeId((id) => id === node.id ? null : id)}
+                    opacity={!activeId || highlightedNodes.has(node.id) ? 1 : 0.25}
+                    style={{ cursor: "pointer", transition: "opacity 0.15s" }}
                     role="button"
                     aria-label={`${node.name} (${node.type}) — ${tooltipStatus}`}
                     tabIndex={0}

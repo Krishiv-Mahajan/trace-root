@@ -1,4 +1,5 @@
 import test from "node:test";
+import { connectedNodeIds } from "../utils/graphHighlight";
 import assert from "node:assert/strict";
 import {
   buildGraph,
@@ -494,4 +495,14 @@ test("Regression: Selecting another node in graph refocuses topology immediately
   assert.equal(graphB.nodes.find((n) => n.providerId === "cluster-1/prod/svc-auth")?.status, "connected");
   assert.equal(graphB.edges.length, 1);
   assert.equal(graphB.edges[0].label, "CALLS");
+});
+
+test("hover highlight includes incoming and outgoing neighbours only", () => {
+  const edges = [
+    { from: "upstream", to: "active" },
+    { from: "active", to: "downstream" },
+    { from: "downstream", to: "indirect" },
+  ];
+  assert.deepEqual(connectedNodeIds("active", edges), new Set(["active", "upstream", "downstream"]));
+  assert.deepEqual(connectedNodeIds(null, edges), new Set());
 });

@@ -1,3 +1,4 @@
+import { connectedNodeIds } from "../utils/graphHighlight";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle,
@@ -81,6 +82,7 @@ const Ps04PropagationGraph: React.FC<{
   onSelectNode: (componentId: string) => void;
 }> = ({ analysis, selectedId, onSelectNode }) => {
   const [zoom, setZoom] = useState(1);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
   const layout = useMemo(() => {
     const exposures = analysis.exposures;
@@ -157,6 +159,10 @@ const Ps04PropagationGraph: React.FC<{
     return { width, height, nodeW, nodeH, pos, edges: Array.from(edgeMap.values()), critSet };
   }, [analysis]);
 
+  const hoveredId = hoveredNodeId && layout.pos.has(hoveredNodeId) ? hoveredNodeId : null;
+  const activeId = hoveredId ?? (selectedId && layout.pos.has(selectedId) ? selectedId : null);
+  const highlightedNodes = useMemo(() => connectedNodeIds(activeId, layout.edges), [activeId, layout.edges]);
+
   return (
     <div className="ps04-graph-panel">
       <div className="graph-header">
@@ -226,6 +232,9 @@ const Ps04PropagationGraph: React.FC<{
             <marker id="ps04-arrow-unc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
               <polygon points="0 0, 8 3, 0 6" fill="#71717A" />
             </marker>
+            <marker id="ps04-arrow-highlight" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#1F1F23" />
+            </marker>
           </defs>
 
           {/* Edges — critical path emphasized, non-critical kept clearly readable */}
@@ -237,6 +246,7 @@ const Ps04PropagationGraph: React.FC<{
             const y1 = fromPos.y + layout.nodeH / 2;
             const x2 = toPos.x;
             const y2 = toPos.y + layout.nodeH / 2;
+            const highlighted = activeId === e.from || activeId === e.to;
             const isCrit = layout.critSet.has(e.edgeId);
             const color = ps04RiskColor(e.risk);
             const marker =
@@ -249,15 +259,15 @@ const Ps04PropagationGraph: React.FC<{
             const midY = (y1 + y2) / 2;
 
             return (
-              <g key={e.edgeId}>
+              <g key={e.edgeId} opacity={activeId ? (highlighted ? 1 : 0.2) : 1} style={{ transition: "opacity 0.15s" }}>
                 <path
                   d={`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`}
                   fill="none"
-                  stroke={color}
-                  strokeWidth={isCrit ? 2.3 : 1.4}
+                  stroke={highlighted ? "#1F1F23" : color}
+                  strokeWidth={highlighted ? 2 : isCrit ? 2.3 : 1.4}
                   strokeDasharray={e.isUncertain ? "4 3" : undefined}
-                  markerEnd={marker}
-                  opacity={isCrit ? 0.95 : 0.72}
+                  markerEnd={highlighted ? "url(#ps04-arrow-highlight)" : marker}
+                  opacity={activeId ? 1 : isCrit ? 0.95 : 0.72}
                 />
                 <rect
                   x={midX - 44}
@@ -287,14 +297,18 @@ const Ps04PropagationGraph: React.FC<{
           {Array.from(layout.pos.values()).map(({ x, y, exp }) => {
             const isRoot = exp.hops === 0;
             const isSelected = selectedId === exp.component_id;
-            const border = isSelected ? "#1F1F23" : ps04RiskColor(exp.risk);
+            const isHovered = hoveredId === exp.component_id;
+            const border = isSelected || isHovered ? "#1F1F23" : ps04RiskColor(exp.risk);
 
             return (
               <g
                 key={exp.component_id}
                 transform={`translate(${x}, ${y})`}
                 onClick={() => onSelectNode(exp.component_id)}
-                style={{ cursor: "pointer" }}
+                onMouseEnter={() => setHoveredNodeId(exp.component_id)}
+                onMouseLeave={() => setHoveredNodeId((id) => id === exp.component_id ? null : id)}
+                opacity={!activeId || highlightedNodes.has(exp.component_id) ? 1 : 0.25}
+                style={{ cursor: "pointer", transition: "opacity 0.15s" }}
               >
                 <title>{`${exp.component_id} — ${exp.component_name}\nDomain: ${exp.domain} · Hop: ${exp.hops} · Risk: ${exp.risk}`}</title>
                 <rect
@@ -303,7 +317,7 @@ const Ps04PropagationGraph: React.FC<{
                   rx={5}
                   fill={isRoot ? "#FEF2F2" : "#FFFFFF"}
                   stroke={border}
-                  strokeWidth={isSelected || isRoot ? 2 : 1.2}
+                  strokeWidth={isHovered ? 2.5 : isSelected || isRoot ? 2 : 1.2}
                 />
                 <text
                   x={10}

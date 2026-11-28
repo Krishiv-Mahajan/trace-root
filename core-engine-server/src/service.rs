@@ -92,6 +92,7 @@ impl DiscoveryService for DiscoveryServiceImpl {
 use std::collections::HashMap;
 use std::sync::RwLock;
 use wb_core_engine::answer::AnswerEngine;
+use wb_core_engine::output::OutputAssembler;
 use wb_core_engine::{Evidence, Graph, ProvenanceStore};
 use wb_core_proto::core_v1::answer_service_server::AnswerService;
 use wb_core_proto::core_v1::{
@@ -100,7 +101,7 @@ use wb_core_proto::core_v1::{
 };
 
 use crate::convert::{
-    impact_answer_to_proto, proto_to_answer_request, proto_to_diagnostic, proto_to_relationship,
+    analysis_output_to_proto, proto_to_answer_request, proto_to_diagnostic, proto_to_relationship,
     proto_to_relationship_evidence, proto_to_resource_identity,
 };
 
@@ -227,7 +228,8 @@ impl AnswerService for AnswerServiceImpl {
             &tenant_state.evidence,
             &domain_req,
         );
-        let proto_resp = impact_answer_to_proto(answer);
+        let output = OutputAssembler::assemble(&answer);
+        let proto_resp = analysis_output_to_proto(output);
 
         let mut resp = Response::new(proto_resp);
         if let Ok(val) = self.instance_id.parse() {
@@ -322,5 +324,68 @@ impl AnswerService for AnswerServiceImpl {
         }
 
         Ok(resp)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wb_core_engine::relationship::{Relationship, RelationshipKind};
+    use wb_core_engine::resource::{Provider, ResourceIdentity, ResourceKind};
+    use wb_core_proto::core_v1 as proto;
+
+    #[tokio::test]
+    async fn test_analyze_impact_returns_assembled_intelligence() {
+        let mut graph = Graph::new();
+        let mut provenance = ProvenanceStore::new();
+
+        let target = ResourceIdentity::new(
+            Provider::new("internal"),
+            ResourceKind::new("service"),
+            "payments-db",
+        );
+        let caller = ResourceIdentity::new(
+            Provider::new("internal"),
+            ResourceKind::new("service"),
+            "checkout-svc",
+        );
+
+        graph.add_observed_resource(target.clone());
+        graph.add_observed_resource(caller.clone());
+        let rel = Relationship::new(caller.clone(), target.clone(), RelationshipKind::CALLS);
+        graph.add_relationship(rel.clone());
+        provenance.add_relationship(rel);
+
+        let svc = AnswerServiceImpl::with_state(graph, provenance, Vec::new());
+
+        let req = Request::new(AnalyzeImpactRequest {
+            target: Some(proto::ResourceIdentity {
+                provider: "internal".to_string(),
+                resource_type: "service".to_string(),
+                provider_id: "payments-db".to_string(),
+            }),
+            direction: "incoming".to_string(),
+            max_depth: 2,
+            workspace_id: "".to_string(),
+            proposed_change: Some(proto::ProposedChange {
+                change_type: proto::ChangeType::Delete as i32,
+                details: "Decommission database".to_string(),
+            }),
+        });
+
+        let resp = svc.analyze_impact(req).await.unwrap().into_inner();
+        assert_eq!(resp.summary.as_ref().unwrap().impacted_count, 1);
+
+        let intel = resp
+            .intelligence
+            .expect("AnswerServiceImpl::analyze_impact must attach AnalysisIntelligence");
+        let intel_summary = intel.summary.expect("intelligence summary must be present");
+        assert_eq!(intel_summary.impacted_count, 1);
+        assert_eq!(intel_summary.direct_count, 1);
+        assert_eq!(intel_summary.warning_count, 0);
+        assert!(intel.risk.is_some());
+        assert!(intel.confidence.is_some());
+        assert!(intel.explanation.is_some());
+        assert!(intel.recommendations.is_some());
     }
 }

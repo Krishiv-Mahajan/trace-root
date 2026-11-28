@@ -26,3 +26,6 @@ Thumbs.db
 # Local binaries and runtime state
 bin/
 .run/
+
+# Local hackathon workbook and datasets
+/data/

@@ -251,6 +251,345 @@ func (DiagnosticRelevance) EnumDescriptor() ([]byte, []int) {
 	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{3}
 }
 
+type OutputStatus int32
+
+const (
+	OutputStatus_OUTPUT_STATUS_UNSPECIFIED OutputStatus = 0
+	OutputStatus_OUTPUT_STATUS_COMPLETE    OutputStatus = 1
+	OutputStatus_OUTPUT_STATUS_PARTIAL     OutputStatus = 2
+	OutputStatus_OUTPUT_STATUS_DEGRADED    OutputStatus = 3
+)
+
+// Enum value maps for OutputStatus.
+var (
+	OutputStatus_name = map[int32]string{
+		0: "OUTPUT_STATUS_UNSPECIFIED",
+		1: "OUTPUT_STATUS_COMPLETE",
+		2: "OUTPUT_STATUS_PARTIAL",
+		3: "OUTPUT_STATUS_DEGRADED",
+	}
+	OutputStatus_value = map[string]int32{
+		"OUTPUT_STATUS_UNSPECIFIED": 0,
+		"OUTPUT_STATUS_COMPLETE":    1,
+		"OUTPUT_STATUS_PARTIAL":     2,
+		"OUTPUT_STATUS_DEGRADED":    3,
+	}
+)
+
+func (x OutputStatus) Enum() *OutputStatus {
+	p := new(OutputStatus)
+	*p = x
+	return p
+}
+
+func (x OutputStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OutputStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[4].Descriptor()
+}
+
+func (OutputStatus) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[4]
+}
+
+func (x OutputStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OutputStatus.Descriptor instead.
+func (OutputStatus) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{4}
+}
+
+type RiskLevel int32
+
+const (
+	RiskLevel_RISK_LEVEL_UNSPECIFIED RiskLevel = 0
+	RiskLevel_RISK_LEVEL_LOW         RiskLevel = 1
+	RiskLevel_RISK_LEVEL_MEDIUM      RiskLevel = 2
+	RiskLevel_RISK_LEVEL_HIGH        RiskLevel = 3
+	RiskLevel_RISK_LEVEL_CRITICAL    RiskLevel = 4
+)
+
+// Enum value maps for RiskLevel.
+var (
+	RiskLevel_name = map[int32]string{
+		0: "RISK_LEVEL_UNSPECIFIED",
+		1: "RISK_LEVEL_LOW",
+		2: "RISK_LEVEL_MEDIUM",
+		3: "RISK_LEVEL_HIGH",
+		4: "RISK_LEVEL_CRITICAL",
+	}
+	RiskLevel_value = map[string]int32{
+		"RISK_LEVEL_UNSPECIFIED": 0,
+		"RISK_LEVEL_LOW":         1,
+		"RISK_LEVEL_MEDIUM":      2,
+		"RISK_LEVEL_HIGH":        3,
+		"RISK_LEVEL_CRITICAL":    4,
+	}
+)
+
+func (x RiskLevel) Enum() *RiskLevel {
+	p := new(RiskLevel)
+	*p = x
+	return p
+}
+
+func (x RiskLevel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RiskLevel) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[5].Descriptor()
+}
+
+func (RiskLevel) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[5]
+}
+
+func (x RiskLevel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RiskLevel.Descriptor instead.
+func (RiskLevel) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{5}
+}
+
+type ConfidenceLevel int32
+
+const (
+	ConfidenceLevel_CONFIDENCE_LEVEL_UNSPECIFIED ConfidenceLevel = 0
+	ConfidenceLevel_CONFIDENCE_LEVEL_LOW         ConfidenceLevel = 1
+	ConfidenceLevel_CONFIDENCE_LEVEL_MEDIUM      ConfidenceLevel = 2
+	ConfidenceLevel_CONFIDENCE_LEVEL_HIGH        ConfidenceLevel = 3
+)
+
+// Enum value maps for ConfidenceLevel.
+var (
+	ConfidenceLevel_name = map[int32]string{
+		0: "CONFIDENCE_LEVEL_UNSPECIFIED",
+		1: "CONFIDENCE_LEVEL_LOW",
+		2: "CONFIDENCE_LEVEL_MEDIUM",
+		3: "CONFIDENCE_LEVEL_HIGH",
+	}
+	ConfidenceLevel_value = map[string]int32{
+		"CONFIDENCE_LEVEL_UNSPECIFIED": 0,
+		"CONFIDENCE_LEVEL_LOW":         1,
+		"CONFIDENCE_LEVEL_MEDIUM":      2,
+		"CONFIDENCE_LEVEL_HIGH":        3,
+	}
+)
+
+func (x ConfidenceLevel) Enum() *ConfidenceLevel {
+	p := new(ConfidenceLevel)
+	*p = x
+	return p
+}
+
+func (x ConfidenceLevel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ConfidenceLevel) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[6].Descriptor()
+}
+
+func (ConfidenceLevel) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[6]
+}
+
+func (x ConfidenceLevel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ConfidenceLevel.Descriptor instead.
+func (ConfidenceLevel) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{6}
+}
+
+type ReasonCategory int32
+
+const (
+	ReasonCategory_REASON_CATEGORY_UNSPECIFIED  ReasonCategory = 0
+	ReasonCategory_REASON_CATEGORY_EXPOSURE     ReasonCategory = 1
+	ReasonCategory_REASON_CATEGORY_PROPAGATION  ReasonCategory = 2
+	ReasonCategory_REASON_CATEGORY_RELATIONSHIP ReasonCategory = 3
+	ReasonCategory_REASON_CATEGORY_EVIDENCE     ReasonCategory = 4
+	ReasonCategory_REASON_CATEGORY_UNCERTAINTY  ReasonCategory = 5
+	ReasonCategory_REASON_CATEGORY_LIMITATION   ReasonCategory = 6
+)
+
+// Enum value maps for ReasonCategory.
+var (
+	ReasonCategory_name = map[int32]string{
+		0: "REASON_CATEGORY_UNSPECIFIED",
+		1: "REASON_CATEGORY_EXPOSURE",
+		2: "REASON_CATEGORY_PROPAGATION",
+		3: "REASON_CATEGORY_RELATIONSHIP",
+		4: "REASON_CATEGORY_EVIDENCE",
+		5: "REASON_CATEGORY_UNCERTAINTY",
+		6: "REASON_CATEGORY_LIMITATION",
+	}
+	ReasonCategory_value = map[string]int32{
+		"REASON_CATEGORY_UNSPECIFIED":  0,
+		"REASON_CATEGORY_EXPOSURE":     1,
+		"REASON_CATEGORY_PROPAGATION":  2,
+		"REASON_CATEGORY_RELATIONSHIP": 3,
+		"REASON_CATEGORY_EVIDENCE":     4,
+		"REASON_CATEGORY_UNCERTAINTY":  5,
+		"REASON_CATEGORY_LIMITATION":   6,
+	}
+)
+
+func (x ReasonCategory) Enum() *ReasonCategory {
+	p := new(ReasonCategory)
+	*p = x
+	return p
+}
+
+func (x ReasonCategory) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReasonCategory) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[7].Descriptor()
+}
+
+func (ReasonCategory) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[7]
+}
+
+func (x ReasonCategory) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReasonCategory.Descriptor instead.
+func (ReasonCategory) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{7}
+}
+
+type RecommendationPriority int32
+
+const (
+	RecommendationPriority_RECOMMENDATION_PRIORITY_UNSPECIFIED RecommendationPriority = 0
+	RecommendationPriority_RECOMMENDATION_PRIORITY_LOW         RecommendationPriority = 1
+	RecommendationPriority_RECOMMENDATION_PRIORITY_MEDIUM      RecommendationPriority = 2
+	RecommendationPriority_RECOMMENDATION_PRIORITY_HIGH        RecommendationPriority = 3
+	RecommendationPriority_RECOMMENDATION_PRIORITY_CRITICAL    RecommendationPriority = 4
+)
+
+// Enum value maps for RecommendationPriority.
+var (
+	RecommendationPriority_name = map[int32]string{
+		0: "RECOMMENDATION_PRIORITY_UNSPECIFIED",
+		1: "RECOMMENDATION_PRIORITY_LOW",
+		2: "RECOMMENDATION_PRIORITY_MEDIUM",
+		3: "RECOMMENDATION_PRIORITY_HIGH",
+		4: "RECOMMENDATION_PRIORITY_CRITICAL",
+	}
+	RecommendationPriority_value = map[string]int32{
+		"RECOMMENDATION_PRIORITY_UNSPECIFIED": 0,
+		"RECOMMENDATION_PRIORITY_LOW":         1,
+		"RECOMMENDATION_PRIORITY_MEDIUM":      2,
+		"RECOMMENDATION_PRIORITY_HIGH":        3,
+		"RECOMMENDATION_PRIORITY_CRITICAL":    4,
+	}
+)
+
+func (x RecommendationPriority) Enum() *RecommendationPriority {
+	p := new(RecommendationPriority)
+	*p = x
+	return p
+}
+
+func (x RecommendationPriority) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RecommendationPriority) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[8].Descriptor()
+}
+
+func (RecommendationPriority) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[8]
+}
+
+func (x RecommendationPriority) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RecommendationPriority.Descriptor instead.
+func (RecommendationPriority) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{8}
+}
+
+type RecommendationCategory int32
+
+const (
+	RecommendationCategory_RECOMMENDATION_CATEGORY_UNSPECIFIED       RecommendationCategory = 0
+	RecommendationCategory_RECOMMENDATION_CATEGORY_VALIDATION        RecommendationCategory = 1
+	RecommendationCategory_RECOMMENDATION_CATEGORY_MONITORING        RecommendationCategory = 2
+	RecommendationCategory_RECOMMENDATION_CATEGORY_ISOLATION         RecommendationCategory = 3
+	RecommendationCategory_RECOMMENDATION_CATEGORY_ROLLBACK          RecommendationCategory = 4
+	RecommendationCategory_RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW RecommendationCategory = 5
+	RecommendationCategory_RECOMMENDATION_CATEGORY_TESTING           RecommendationCategory = 6
+	RecommendationCategory_RECOMMENDATION_CATEGORY_INVESTIGATION     RecommendationCategory = 7
+)
+
+// Enum value maps for RecommendationCategory.
+var (
+	RecommendationCategory_name = map[int32]string{
+		0: "RECOMMENDATION_CATEGORY_UNSPECIFIED",
+		1: "RECOMMENDATION_CATEGORY_VALIDATION",
+		2: "RECOMMENDATION_CATEGORY_MONITORING",
+		3: "RECOMMENDATION_CATEGORY_ISOLATION",
+		4: "RECOMMENDATION_CATEGORY_ROLLBACK",
+		5: "RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW",
+		6: "RECOMMENDATION_CATEGORY_TESTING",
+		7: "RECOMMENDATION_CATEGORY_INVESTIGATION",
+	}
+	RecommendationCategory_value = map[string]int32{
+		"RECOMMENDATION_CATEGORY_UNSPECIFIED":       0,
+		"RECOMMENDATION_CATEGORY_VALIDATION":        1,
+		"RECOMMENDATION_CATEGORY_MONITORING":        2,
+		"RECOMMENDATION_CATEGORY_ISOLATION":         3,
+		"RECOMMENDATION_CATEGORY_ROLLBACK":          4,
+		"RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW": 5,
+		"RECOMMENDATION_CATEGORY_TESTING":           6,
+		"RECOMMENDATION_CATEGORY_INVESTIGATION":     7,
+	}
+)
+
+func (x RecommendationCategory) Enum() *RecommendationCategory {
+	p := new(RecommendationCategory)
+	*p = x
+	return p
+}
+
+func (x RecommendationCategory) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RecommendationCategory) Descriptor() protoreflect.EnumDescriptor {
+	return file_wb_core_v1_core_proto_enumTypes[9].Descriptor()
+}
+
+func (RecommendationCategory) Type() protoreflect.EnumType {
+	return &file_wb_core_v1_core_proto_enumTypes[9]
+}
+
+func (x RecommendationCategory) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RecommendationCategory.Descriptor instead.
+func (RecommendationCategory) EnumDescriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{9}
+}
+
 // ---------------------------------------------------------------------------
 // ResourceIdentity
 //
@@ -1805,8 +2144,10 @@ type AnalyzeImpactResponse struct {
 	ChangeAssessment  *ChangeAssessment      `protobuf:"bytes,8,opt,name=change_assessment,json=changeAssessment,proto3" json:"change_assessment,omitempty"`
 	Completeness      *AnalysisCompleteness  `protobuf:"bytes,9,opt,name=completeness,proto3" json:"completeness,omitempty"`
 	Diagnostics       []*DiagnosticItem      `protobuf:"bytes,10,rep,name=diagnostics,proto3" json:"diagnostics,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Assembled deterministic intelligence (risk, confidence, explanation, recommendations, warnings).
+	Intelligence  *AnalysisIntelligence `protobuf:"bytes,11,opt,name=intelligence,proto3" json:"intelligence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AnalyzeImpactResponse) Reset() {
@@ -1909,6 +2250,1549 @@ func (x *AnalyzeImpactResponse) GetDiagnostics() []*DiagnosticItem {
 	return nil
 }
 
+func (x *AnalyzeImpactResponse) GetIntelligence() *AnalysisIntelligence {
+	if x != nil {
+		return x.Intelligence
+	}
+	return nil
+}
+
+type AnalysisMetadata struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EngineName    string                 `protobuf:"bytes,1,opt,name=engine_name,json=engineName,proto3" json:"engine_name,omitempty"`
+	EngineVersion string                 `protobuf:"bytes,2,opt,name=engine_version,json=engineVersion,proto3" json:"engine_version,omitempty"`
+	SchemaVersion string                 `protobuf:"bytes,3,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisMetadata) Reset() {
+	*x = AnalysisMetadata{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisMetadata) ProtoMessage() {}
+
+func (x *AnalysisMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisMetadata.ProtoReflect.Descriptor instead.
+func (*AnalysisMetadata) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *AnalysisMetadata) GetEngineName() string {
+	if x != nil {
+		return x.EngineName
+	}
+	return ""
+}
+
+func (x *AnalysisMetadata) GetEngineVersion() string {
+	if x != nil {
+		return x.EngineVersion
+	}
+	return ""
+}
+
+func (x *AnalysisMetadata) GetSchemaVersion() string {
+	if x != nil {
+		return x.SchemaVersion
+	}
+	return ""
+}
+
+type OutputSummary struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Target              *ResourceIdentity      `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	Status              OutputStatus           `protobuf:"varint,2,opt,name=status,proto3,enum=wb.core.v1.OutputStatus" json:"status,omitempty"`
+	ImpactedCount       uint32                 `protobuf:"varint,3,opt,name=impacted_count,json=impactedCount,proto3" json:"impacted_count,omitempty"`
+	DirectCount         uint32                 `protobuf:"varint,4,opt,name=direct_count,json=directCount,proto3" json:"direct_count,omitempty"`
+	IndirectCount       uint32                 `protobuf:"varint,5,opt,name=indirect_count,json=indirectCount,proto3" json:"indirect_count,omitempty"`
+	MaxDepth            uint32                 `protobuf:"varint,6,opt,name=max_depth,json=maxDepth,proto3" json:"max_depth,omitempty"`
+	RiskLevel           RiskLevel              `protobuf:"varint,7,opt,name=risk_level,json=riskLevel,proto3,enum=wb.core.v1.RiskLevel" json:"risk_level,omitempty"`
+	RiskScore           uint32                 `protobuf:"varint,8,opt,name=risk_score,json=riskScore,proto3" json:"risk_score,omitempty"`
+	ConfidenceLevel     ConfidenceLevel        `protobuf:"varint,9,opt,name=confidence_level,json=confidenceLevel,proto3,enum=wb.core.v1.ConfidenceLevel" json:"confidence_level,omitempty"`
+	ConfidenceScore     uint32                 `protobuf:"varint,10,opt,name=confidence_score,json=confidenceScore,proto3" json:"confidence_score,omitempty"`
+	RecommendationCount uint32                 `protobuf:"varint,11,opt,name=recommendation_count,json=recommendationCount,proto3" json:"recommendation_count,omitempty"`
+	WarningCount        uint32                 `protobuf:"varint,12,opt,name=warning_count,json=warningCount,proto3" json:"warning_count,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *OutputSummary) Reset() {
+	*x = OutputSummary{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutputSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutputSummary) ProtoMessage() {}
+
+func (x *OutputSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutputSummary.ProtoReflect.Descriptor instead.
+func (*OutputSummary) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *OutputSummary) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *OutputSummary) GetStatus() OutputStatus {
+	if x != nil {
+		return x.Status
+	}
+	return OutputStatus_OUTPUT_STATUS_UNSPECIFIED
+}
+
+func (x *OutputSummary) GetImpactedCount() uint32 {
+	if x != nil {
+		return x.ImpactedCount
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetDirectCount() uint32 {
+	if x != nil {
+		return x.DirectCount
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetIndirectCount() uint32 {
+	if x != nil {
+		return x.IndirectCount
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetMaxDepth() uint32 {
+	if x != nil {
+		return x.MaxDepth
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetRiskLevel() RiskLevel {
+	if x != nil {
+		return x.RiskLevel
+	}
+	return RiskLevel_RISK_LEVEL_UNSPECIFIED
+}
+
+func (x *OutputSummary) GetRiskScore() uint32 {
+	if x != nil {
+		return x.RiskScore
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetConfidenceLevel() ConfidenceLevel {
+	if x != nil {
+		return x.ConfidenceLevel
+	}
+	return ConfidenceLevel_CONFIDENCE_LEVEL_UNSPECIFIED
+}
+
+func (x *OutputSummary) GetConfidenceScore() uint32 {
+	if x != nil {
+		return x.ConfidenceScore
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetRecommendationCount() uint32 {
+	if x != nil {
+		return x.RecommendationCount
+	}
+	return 0
+}
+
+func (x *OutputSummary) GetWarningCount() uint32 {
+	if x != nil {
+		return x.WarningCount
+	}
+	return 0
+}
+
+type AssemblyWarning struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssemblyWarning) Reset() {
+	*x = AssemblyWarning{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssemblyWarning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssemblyWarning) ProtoMessage() {}
+
+func (x *AssemblyWarning) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssemblyWarning.ProtoReflect.Descriptor instead.
+func (*AssemblyWarning) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AssemblyWarning) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *AssemblyWarning) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type RiskFactor struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RuleId        string                 `protobuf:"bytes,1,opt,name=rule_id,json=ruleId,proto3" json:"rule_id,omitempty"`
+	Points        uint32                 `protobuf:"varint,2,opt,name=points,proto3" json:"points,omitempty"`
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RiskFactor) Reset() {
+	*x = RiskFactor{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RiskFactor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RiskFactor) ProtoMessage() {}
+
+func (x *RiskFactor) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RiskFactor.ProtoReflect.Descriptor instead.
+func (*RiskFactor) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *RiskFactor) GetRuleId() string {
+	if x != nil {
+		return x.RuleId
+	}
+	return ""
+}
+
+func (x *RiskFactor) GetPoints() uint32 {
+	if x != nil {
+		return x.Points
+	}
+	return 0
+}
+
+func (x *RiskFactor) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type ComponentRisk struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Resource      *ResourceIdentity      `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
+	Depth         uint32                 `protobuf:"varint,2,opt,name=depth,proto3" json:"depth,omitempty"`
+	ImpactType    string                 `protobuf:"bytes,3,opt,name=impact_type,json=impactType,proto3" json:"impact_type,omitempty"`
+	Score         uint32                 `protobuf:"varint,4,opt,name=score,proto3" json:"score,omitempty"`
+	Level         RiskLevel              `protobuf:"varint,5,opt,name=level,proto3,enum=wb.core.v1.RiskLevel" json:"level,omitempty"`
+	Factors       []*RiskFactor          `protobuf:"bytes,6,rep,name=factors,proto3" json:"factors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ComponentRisk) Reset() {
+	*x = ComponentRisk{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComponentRisk) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComponentRisk) ProtoMessage() {}
+
+func (x *ComponentRisk) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComponentRisk.ProtoReflect.Descriptor instead.
+func (*ComponentRisk) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ComponentRisk) GetResource() *ResourceIdentity {
+	if x != nil {
+		return x.Resource
+	}
+	return nil
+}
+
+func (x *ComponentRisk) GetDepth() uint32 {
+	if x != nil {
+		return x.Depth
+	}
+	return 0
+}
+
+func (x *ComponentRisk) GetImpactType() string {
+	if x != nil {
+		return x.ImpactType
+	}
+	return ""
+}
+
+func (x *ComponentRisk) GetScore() uint32 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
+func (x *ComponentRisk) GetLevel() RiskLevel {
+	if x != nil {
+		return x.Level
+	}
+	return RiskLevel_RISK_LEVEL_UNSPECIFIED
+}
+
+func (x *ComponentRisk) GetFactors() []*RiskFactor {
+	if x != nil {
+		return x.Factors
+	}
+	return nil
+}
+
+type BlastRadiusRisk struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Target         *ResourceIdentity      `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	Score          uint32                 `protobuf:"varint,2,opt,name=score,proto3" json:"score,omitempty"`
+	Level          RiskLevel              `protobuf:"varint,3,opt,name=level,proto3,enum=wb.core.v1.RiskLevel" json:"level,omitempty"`
+	SummaryFactors []*RiskFactor          `protobuf:"bytes,4,rep,name=summary_factors,json=summaryFactors,proto3" json:"summary_factors,omitempty"`
+	Components     []*ComponentRisk       `protobuf:"bytes,5,rep,name=components,proto3" json:"components,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *BlastRadiusRisk) Reset() {
+	*x = BlastRadiusRisk{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BlastRadiusRisk) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BlastRadiusRisk) ProtoMessage() {}
+
+func (x *BlastRadiusRisk) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BlastRadiusRisk.ProtoReflect.Descriptor instead.
+func (*BlastRadiusRisk) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *BlastRadiusRisk) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *BlastRadiusRisk) GetScore() uint32 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
+func (x *BlastRadiusRisk) GetLevel() RiskLevel {
+	if x != nil {
+		return x.Level
+	}
+	return RiskLevel_RISK_LEVEL_UNSPECIFIED
+}
+
+func (x *BlastRadiusRisk) GetSummaryFactors() []*RiskFactor {
+	if x != nil {
+		return x.SummaryFactors
+	}
+	return nil
+}
+
+func (x *BlastRadiusRisk) GetComponents() []*ComponentRisk {
+	if x != nil {
+		return x.Components
+	}
+	return nil
+}
+
+type ConfidenceFactor struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RuleId        string                 `protobuf:"bytes,1,opt,name=rule_id,json=ruleId,proto3" json:"rule_id,omitempty"`
+	Delta         int32                  `protobuf:"varint,2,opt,name=delta,proto3" json:"delta,omitempty"`
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfidenceFactor) Reset() {
+	*x = ConfidenceFactor{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfidenceFactor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfidenceFactor) ProtoMessage() {}
+
+func (x *ConfidenceFactor) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfidenceFactor.ProtoReflect.Descriptor instead.
+func (*ConfidenceFactor) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ConfidenceFactor) GetRuleId() string {
+	if x != nil {
+		return x.RuleId
+	}
+	return ""
+}
+
+func (x *ConfidenceFactor) GetDelta() int32 {
+	if x != nil {
+		return x.Delta
+	}
+	return 0
+}
+
+func (x *ConfidenceFactor) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type AnalysisConfidence struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Target        *ResourceIdentity      `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	Score         uint32                 `protobuf:"varint,2,opt,name=score,proto3" json:"score,omitempty"`
+	Level         ConfidenceLevel        `protobuf:"varint,3,opt,name=level,proto3,enum=wb.core.v1.ConfidenceLevel" json:"level,omitempty"`
+	Summary       string                 `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
+	Factors       []*ConfidenceFactor    `protobuf:"bytes,5,rep,name=factors,proto3" json:"factors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisConfidence) Reset() {
+	*x = AnalysisConfidence{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisConfidence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisConfidence) ProtoMessage() {}
+
+func (x *AnalysisConfidence) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisConfidence.ProtoReflect.Descriptor instead.
+func (*AnalysisConfidence) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *AnalysisConfidence) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *AnalysisConfidence) GetScore() uint32 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
+func (x *AnalysisConfidence) GetLevel() ConfidenceLevel {
+	if x != nil {
+		return x.Level
+	}
+	return ConfidenceLevel_CONFIDENCE_LEVEL_UNSPECIFIED
+}
+
+func (x *AnalysisConfidence) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+func (x *AnalysisConfidence) GetFactors() []*ConfidenceFactor {
+	if x != nil {
+		return x.Factors
+	}
+	return nil
+}
+
+type ExplanationReason struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RuleId        string                 `protobuf:"bytes,1,opt,name=rule_id,json=ruleId,proto3" json:"rule_id,omitempty"`
+	Category      ReasonCategory         `protobuf:"varint,2,opt,name=category,proto3,enum=wb.core.v1.ReasonCategory" json:"category,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExplanationReason) Reset() {
+	*x = ExplanationReason{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExplanationReason) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExplanationReason) ProtoMessage() {}
+
+func (x *ExplanationReason) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExplanationReason.ProtoReflect.Descriptor instead.
+func (*ExplanationReason) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ExplanationReason) GetRuleId() string {
+	if x != nil {
+		return x.RuleId
+	}
+	return ""
+}
+
+func (x *ExplanationReason) GetCategory() ReasonCategory {
+	if x != nil {
+		return x.Category
+	}
+	return ReasonCategory_REASON_CATEGORY_UNSPECIFIED
+}
+
+func (x *ExplanationReason) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+type EvidenceReference struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Resolved        bool                   `protobuf:"varint,2,opt,name=resolved,proto3" json:"resolved,omitempty"`
+	Provider        *string                `protobuf:"bytes,3,opt,name=provider,proto3,oneof" json:"provider,omitempty"`
+	Collector       *string                `protobuf:"bytes,4,opt,name=collector,proto3,oneof" json:"collector,omitempty"`
+	ObservationType *string                `protobuf:"bytes,5,opt,name=observation_type,json=observationType,proto3,oneof" json:"observation_type,omitempty"`
+	ObservedAt      *string                `protobuf:"bytes,6,opt,name=observed_at,json=observedAt,proto3,oneof" json:"observed_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EvidenceReference) Reset() {
+	*x = EvidenceReference{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvidenceReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvidenceReference) ProtoMessage() {}
+
+func (x *EvidenceReference) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvidenceReference.ProtoReflect.Descriptor instead.
+func (*EvidenceReference) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *EvidenceReference) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *EvidenceReference) GetResolved() bool {
+	if x != nil {
+		return x.Resolved
+	}
+	return false
+}
+
+func (x *EvidenceReference) GetProvider() string {
+	if x != nil && x.Provider != nil {
+		return *x.Provider
+	}
+	return ""
+}
+
+func (x *EvidenceReference) GetCollector() string {
+	if x != nil && x.Collector != nil {
+		return *x.Collector
+	}
+	return ""
+}
+
+func (x *EvidenceReference) GetObservationType() string {
+	if x != nil && x.ObservationType != nil {
+		return *x.ObservationType
+	}
+	return ""
+}
+
+func (x *EvidenceReference) GetObservedAt() string {
+	if x != nil && x.ObservedAt != nil {
+		return *x.ObservedAt
+	}
+	return ""
+}
+
+type RelationshipExplanation struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Source        *ResourceIdentity      `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	Target        *ResourceIdentity      `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	Kind          string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
+	Category      string                 `protobuf:"bytes,4,opt,name=category,proto3" json:"category,omitempty"`
+	State         string                 `protobuf:"bytes,5,opt,name=state,proto3" json:"state,omitempty"`
+	Description   string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	EvidenceIds   []string               `protobuf:"bytes,7,rep,name=evidence_ids,json=evidenceIds,proto3" json:"evidence_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RelationshipExplanation) Reset() {
+	*x = RelationshipExplanation{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RelationshipExplanation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RelationshipExplanation) ProtoMessage() {}
+
+func (x *RelationshipExplanation) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RelationshipExplanation.ProtoReflect.Descriptor instead.
+func (*RelationshipExplanation) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *RelationshipExplanation) GetSource() *ResourceIdentity {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *RelationshipExplanation) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *RelationshipExplanation) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *RelationshipExplanation) GetCategory() string {
+	if x != nil {
+		return x.Category
+	}
+	return ""
+}
+
+func (x *RelationshipExplanation) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *RelationshipExplanation) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *RelationshipExplanation) GetEvidenceIds() []string {
+	if x != nil {
+		return x.EvidenceIds
+	}
+	return nil
+}
+
+type PropagationExplanation struct {
+	state              protoimpl.MessageState     `protogen:"open.v1"`
+	Depth              uint32                     `protobuf:"varint,1,opt,name=depth,proto3" json:"depth,omitempty"`
+	Chain              []*ResourceIdentity        `protobuf:"bytes,2,rep,name=chain,proto3" json:"chain,omitempty"`
+	Relationships      []*RelationshipExplanation `protobuf:"bytes,3,rep,name=relationships,proto3" json:"relationships,omitempty"`
+	EvidenceReferences []*EvidenceReference       `protobuf:"bytes,4,rep,name=evidence_references,json=evidenceReferences,proto3" json:"evidence_references,omitempty"`
+	Summary            string                     `protobuf:"bytes,5,opt,name=summary,proto3" json:"summary,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *PropagationExplanation) Reset() {
+	*x = PropagationExplanation{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PropagationExplanation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PropagationExplanation) ProtoMessage() {}
+
+func (x *PropagationExplanation) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PropagationExplanation.ProtoReflect.Descriptor instead.
+func (*PropagationExplanation) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *PropagationExplanation) GetDepth() uint32 {
+	if x != nil {
+		return x.Depth
+	}
+	return 0
+}
+
+func (x *PropagationExplanation) GetChain() []*ResourceIdentity {
+	if x != nil {
+		return x.Chain
+	}
+	return nil
+}
+
+func (x *PropagationExplanation) GetRelationships() []*RelationshipExplanation {
+	if x != nil {
+		return x.Relationships
+	}
+	return nil
+}
+
+func (x *PropagationExplanation) GetEvidenceReferences() []*EvidenceReference {
+	if x != nil {
+		return x.EvidenceReferences
+	}
+	return nil
+}
+
+func (x *PropagationExplanation) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+type ComponentExplanation struct {
+	state              protoimpl.MessageState     `protogen:"open.v1"`
+	Resource           *ResourceIdentity          `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
+	ImpactType         string                     `protobuf:"bytes,2,opt,name=impact_type,json=impactType,proto3" json:"impact_type,omitempty"`
+	Depth              uint32                     `protobuf:"varint,3,opt,name=depth,proto3" json:"depth,omitempty"`
+	Summary            string                     `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
+	Reasons            []*ExplanationReason       `protobuf:"bytes,5,rep,name=reasons,proto3" json:"reasons,omitempty"`
+	Paths              []*PropagationExplanation  `protobuf:"bytes,6,rep,name=paths,proto3" json:"paths,omitempty"`
+	Relationships      []*RelationshipExplanation `protobuf:"bytes,7,rep,name=relationships,proto3" json:"relationships,omitempty"`
+	EvidenceReferences []*EvidenceReference       `protobuf:"bytes,8,rep,name=evidence_references,json=evidenceReferences,proto3" json:"evidence_references,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ComponentExplanation) Reset() {
+	*x = ComponentExplanation{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComponentExplanation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComponentExplanation) ProtoMessage() {}
+
+func (x *ComponentExplanation) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComponentExplanation.ProtoReflect.Descriptor instead.
+func (*ComponentExplanation) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ComponentExplanation) GetResource() *ResourceIdentity {
+	if x != nil {
+		return x.Resource
+	}
+	return nil
+}
+
+func (x *ComponentExplanation) GetImpactType() string {
+	if x != nil {
+		return x.ImpactType
+	}
+	return ""
+}
+
+func (x *ComponentExplanation) GetDepth() uint32 {
+	if x != nil {
+		return x.Depth
+	}
+	return 0
+}
+
+func (x *ComponentExplanation) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+func (x *ComponentExplanation) GetReasons() []*ExplanationReason {
+	if x != nil {
+		return x.Reasons
+	}
+	return nil
+}
+
+func (x *ComponentExplanation) GetPaths() []*PropagationExplanation {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+func (x *ComponentExplanation) GetRelationships() []*RelationshipExplanation {
+	if x != nil {
+		return x.Relationships
+	}
+	return nil
+}
+
+func (x *ComponentExplanation) GetEvidenceReferences() []*EvidenceReference {
+	if x != nil {
+		return x.EvidenceReferences
+	}
+	return nil
+}
+
+type UncertaintyItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RuleId        string                 `protobuf:"bytes,1,opt,name=rule_id,json=ruleId,proto3" json:"rule_id,omitempty"`
+	Source        string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UncertaintyItem) Reset() {
+	*x = UncertaintyItem{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UncertaintyItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UncertaintyItem) ProtoMessage() {}
+
+func (x *UncertaintyItem) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UncertaintyItem.ProtoReflect.Descriptor instead.
+func (*UncertaintyItem) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *UncertaintyItem) GetRuleId() string {
+	if x != nil {
+		return x.RuleId
+	}
+	return ""
+}
+
+func (x *UncertaintyItem) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *UncertaintyItem) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type ImpactExplanation struct {
+	state                       protoimpl.MessageState    `protogen:"open.v1"`
+	Target                      *ResourceIdentity         `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	ChangeType                  *string                   `protobuf:"bytes,2,opt,name=change_type,json=changeType,proto3,oneof" json:"change_type,omitempty"`
+	OverallSummary              string                    `protobuf:"bytes,3,opt,name=overall_summary,json=overallSummary,proto3" json:"overall_summary,omitempty"`
+	Components                  []*ComponentExplanation   `protobuf:"bytes,4,rep,name=components,proto3" json:"components,omitempty"`
+	Propagations                []*PropagationExplanation `protobuf:"bytes,5,rep,name=propagations,proto3" json:"propagations,omitempty"`
+	SupportingEvidence          []*EvidenceReference      `protobuf:"bytes,6,rep,name=supporting_evidence,json=supportingEvidence,proto3" json:"supporting_evidence,omitempty"`
+	UncertaintiesAndLimitations []*UncertaintyItem        `protobuf:"bytes,7,rep,name=uncertainties_and_limitations,json=uncertaintiesAndLimitations,proto3" json:"uncertainties_and_limitations,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *ImpactExplanation) Reset() {
+	*x = ImpactExplanation{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImpactExplanation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImpactExplanation) ProtoMessage() {}
+
+func (x *ImpactExplanation) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImpactExplanation.ProtoReflect.Descriptor instead.
+func (*ImpactExplanation) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ImpactExplanation) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *ImpactExplanation) GetChangeType() string {
+	if x != nil && x.ChangeType != nil {
+		return *x.ChangeType
+	}
+	return ""
+}
+
+func (x *ImpactExplanation) GetOverallSummary() string {
+	if x != nil {
+		return x.OverallSummary
+	}
+	return ""
+}
+
+func (x *ImpactExplanation) GetComponents() []*ComponentExplanation {
+	if x != nil {
+		return x.Components
+	}
+	return nil
+}
+
+func (x *ImpactExplanation) GetPropagations() []*PropagationExplanation {
+	if x != nil {
+		return x.Propagations
+	}
+	return nil
+}
+
+func (x *ImpactExplanation) GetSupportingEvidence() []*EvidenceReference {
+	if x != nil {
+		return x.SupportingEvidence
+	}
+	return nil
+}
+
+func (x *ImpactExplanation) GetUncertaintiesAndLimitations() []*UncertaintyItem {
+	if x != nil {
+		return x.UncertaintiesAndLimitations
+	}
+	return nil
+}
+
+type RecommendationTrigger struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Source        string                 `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	Fact          string                 `protobuf:"bytes,2,opt,name=fact,proto3" json:"fact,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecommendationTrigger) Reset() {
+	*x = RecommendationTrigger{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecommendationTrigger) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecommendationTrigger) ProtoMessage() {}
+
+func (x *RecommendationTrigger) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecommendationTrigger.ProtoReflect.Descriptor instead.
+func (*RecommendationTrigger) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *RecommendationTrigger) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *RecommendationTrigger) GetFact() string {
+	if x != nil {
+		return x.Fact
+	}
+	return ""
+}
+
+type RecommendationEvidence struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	EvidenceIds    []string               `protobuf:"bytes,1,rep,name=evidence_ids,json=evidenceIds,proto3" json:"evidence_ids,omitempty"`
+	RuleReferences []string               `protobuf:"bytes,2,rep,name=rule_references,json=ruleReferences,proto3" json:"rule_references,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RecommendationEvidence) Reset() {
+	*x = RecommendationEvidence{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecommendationEvidence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecommendationEvidence) ProtoMessage() {}
+
+func (x *RecommendationEvidence) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecommendationEvidence.ProtoReflect.Descriptor instead.
+func (*RecommendationEvidence) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *RecommendationEvidence) GetEvidenceIds() []string {
+	if x != nil {
+		return x.EvidenceIds
+	}
+	return nil
+}
+
+func (x *RecommendationEvidence) GetRuleReferences() []string {
+	if x != nil {
+		return x.RuleReferences
+	}
+	return nil
+}
+
+type EngineeringRecommendation struct {
+	state              protoimpl.MessageState   `protogen:"open.v1"`
+	RuleId             string                   `protobuf:"bytes,1,opt,name=rule_id,json=ruleId,proto3" json:"rule_id,omitempty"`
+	Category           RecommendationCategory   `protobuf:"varint,2,opt,name=category,proto3,enum=wb.core.v1.RecommendationCategory" json:"category,omitempty"`
+	Priority           RecommendationPriority   `protobuf:"varint,3,opt,name=priority,proto3,enum=wb.core.v1.RecommendationPriority" json:"priority,omitempty"`
+	Title              string                   `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
+	Action             string                   `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	Triggers           []*RecommendationTrigger `protobuf:"bytes,6,rep,name=triggers,proto3" json:"triggers,omitempty"`
+	AffectedComponents []*ResourceIdentity      `protobuf:"bytes,7,rep,name=affected_components,json=affectedComponents,proto3" json:"affected_components,omitempty"`
+	References         *RecommendationEvidence  `protobuf:"bytes,8,opt,name=references,proto3" json:"references,omitempty"`
+	UncertaintyNote    *string                  `protobuf:"bytes,9,opt,name=uncertainty_note,json=uncertaintyNote,proto3,oneof" json:"uncertainty_note,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *EngineeringRecommendation) Reset() {
+	*x = EngineeringRecommendation{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EngineeringRecommendation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EngineeringRecommendation) ProtoMessage() {}
+
+func (x *EngineeringRecommendation) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EngineeringRecommendation.ProtoReflect.Descriptor instead.
+func (*EngineeringRecommendation) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *EngineeringRecommendation) GetRuleId() string {
+	if x != nil {
+		return x.RuleId
+	}
+	return ""
+}
+
+func (x *EngineeringRecommendation) GetCategory() RecommendationCategory {
+	if x != nil {
+		return x.Category
+	}
+	return RecommendationCategory_RECOMMENDATION_CATEGORY_UNSPECIFIED
+}
+
+func (x *EngineeringRecommendation) GetPriority() RecommendationPriority {
+	if x != nil {
+		return x.Priority
+	}
+	return RecommendationPriority_RECOMMENDATION_PRIORITY_UNSPECIFIED
+}
+
+func (x *EngineeringRecommendation) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *EngineeringRecommendation) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *EngineeringRecommendation) GetTriggers() []*RecommendationTrigger {
+	if x != nil {
+		return x.Triggers
+	}
+	return nil
+}
+
+func (x *EngineeringRecommendation) GetAffectedComponents() []*ResourceIdentity {
+	if x != nil {
+		return x.AffectedComponents
+	}
+	return nil
+}
+
+func (x *EngineeringRecommendation) GetReferences() *RecommendationEvidence {
+	if x != nil {
+		return x.References
+	}
+	return nil
+}
+
+func (x *EngineeringRecommendation) GetUncertaintyNote() string {
+	if x != nil && x.UncertaintyNote != nil {
+		return *x.UncertaintyNote
+	}
+	return ""
+}
+
+type RecommendationSet struct {
+	state           protoimpl.MessageState       `protogen:"open.v1"`
+	Target          *ResourceIdentity            `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	Summary         string                       `protobuf:"bytes,2,opt,name=summary,proto3" json:"summary,omitempty"`
+	Recommendations []*EngineeringRecommendation `protobuf:"bytes,3,rep,name=recommendations,proto3" json:"recommendations,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RecommendationSet) Reset() {
+	*x = RecommendationSet{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecommendationSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecommendationSet) ProtoMessage() {}
+
+func (x *RecommendationSet) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecommendationSet.ProtoReflect.Descriptor instead.
+func (*RecommendationSet) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *RecommendationSet) GetTarget() *ResourceIdentity {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *RecommendationSet) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+func (x *RecommendationSet) GetRecommendations() []*EngineeringRecommendation {
+	if x != nil {
+		return x.Recommendations
+	}
+	return nil
+}
+
+type AnalysisIntelligence struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Metadata        *AnalysisMetadata      `protobuf:"bytes,1,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Status          OutputStatus           `protobuf:"varint,2,opt,name=status,proto3,enum=wb.core.v1.OutputStatus" json:"status,omitempty"`
+	Summary         *OutputSummary         `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
+	Risk            *BlastRadiusRisk       `protobuf:"bytes,4,opt,name=risk,proto3" json:"risk,omitempty"`
+	Confidence      *AnalysisConfidence    `protobuf:"bytes,5,opt,name=confidence,proto3" json:"confidence,omitempty"`
+	Explanation     *ImpactExplanation     `protobuf:"bytes,6,opt,name=explanation,proto3" json:"explanation,omitempty"`
+	Recommendations *RecommendationSet     `protobuf:"bytes,7,opt,name=recommendations,proto3" json:"recommendations,omitempty"`
+	Warnings        []*AssemblyWarning     `protobuf:"bytes,8,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AnalysisIntelligence) Reset() {
+	*x = AnalysisIntelligence{}
+	mi := &file_wb_core_v1_core_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisIntelligence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisIntelligence) ProtoMessage() {}
+
+func (x *AnalysisIntelligence) ProtoReflect() protoreflect.Message {
+	mi := &file_wb_core_v1_core_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisIntelligence.ProtoReflect.Descriptor instead.
+func (*AnalysisIntelligence) Descriptor() ([]byte, []int) {
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AnalysisIntelligence) GetMetadata() *AnalysisMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetStatus() OutputStatus {
+	if x != nil {
+		return x.Status
+	}
+	return OutputStatus_OUTPUT_STATUS_UNSPECIFIED
+}
+
+func (x *AnalysisIntelligence) GetSummary() *OutputSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetRisk() *BlastRadiusRisk {
+	if x != nil {
+		return x.Risk
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetConfidence() *AnalysisConfidence {
+	if x != nil {
+		return x.Confidence
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetExplanation() *ImpactExplanation {
+	if x != nil {
+		return x.Explanation
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetRecommendations() *RecommendationSet {
+	if x != nil {
+		return x.Recommendations
+	}
+	return nil
+}
+
+func (x *AnalysisIntelligence) GetWarnings() []*AssemblyWarning {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
 // Association between a relationship and its supporting evidence observations.
 type RelationshipEvidence struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1920,7 +3804,7 @@ type RelationshipEvidence struct {
 
 func (x *RelationshipEvidence) Reset() {
 	*x = RelationshipEvidence{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[23]
+	mi := &file_wb_core_v1_core_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1932,7 +3816,7 @@ func (x *RelationshipEvidence) String() string {
 func (*RelationshipEvidence) ProtoMessage() {}
 
 func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[23]
+	mi := &file_wb_core_v1_core_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1945,7 +3829,7 @@ func (x *RelationshipEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationshipEvidence.ProtoReflect.Descriptor instead.
 func (*RelationshipEvidence) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{23}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *RelationshipEvidence) GetRelationship() *Relationship {
@@ -1983,7 +3867,7 @@ type LoadStateRequest struct {
 
 func (x *LoadStateRequest) Reset() {
 	*x = LoadStateRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[24]
+	mi := &file_wb_core_v1_core_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1995,7 +3879,7 @@ func (x *LoadStateRequest) String() string {
 func (*LoadStateRequest) ProtoMessage() {}
 
 func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[24]
+	mi := &file_wb_core_v1_core_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2008,7 +3892,7 @@ func (x *LoadStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateRequest.ProtoReflect.Descriptor instead.
 func (*LoadStateRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{24}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *LoadStateRequest) GetWorkspaceId() string {
@@ -2066,7 +3950,7 @@ type LoadStateResponse struct {
 
 func (x *LoadStateResponse) Reset() {
 	*x = LoadStateResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[25]
+	mi := &file_wb_core_v1_core_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2078,7 +3962,7 @@ func (x *LoadStateResponse) String() string {
 func (*LoadStateResponse) ProtoMessage() {}
 
 func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[25]
+	mi := &file_wb_core_v1_core_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2091,7 +3975,7 @@ func (x *LoadStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadStateResponse.ProtoReflect.Descriptor instead.
 func (*LoadStateResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{25}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *LoadStateResponse) GetWorkspaceId() string {
@@ -2132,7 +4016,7 @@ type InvalidateWorkspaceRequest struct {
 
 func (x *InvalidateWorkspaceRequest) Reset() {
 	*x = InvalidateWorkspaceRequest{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[26]
+	mi := &file_wb_core_v1_core_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2144,7 +4028,7 @@ func (x *InvalidateWorkspaceRequest) String() string {
 func (*InvalidateWorkspaceRequest) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[26]
+	mi := &file_wb_core_v1_core_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2157,7 +4041,7 @@ func (x *InvalidateWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{26}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *InvalidateWorkspaceRequest) GetWorkspaceId() string {
@@ -2178,7 +4062,7 @@ type InvalidateWorkspaceResponse struct {
 
 func (x *InvalidateWorkspaceResponse) Reset() {
 	*x = InvalidateWorkspaceResponse{}
-	mi := &file_wb_core_v1_core_proto_msgTypes[27]
+	mi := &file_wb_core_v1_core_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2190,7 +4074,7 @@ func (x *InvalidateWorkspaceResponse) String() string {
 func (*InvalidateWorkspaceResponse) ProtoMessage() {}
 
 func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wb_core_v1_core_proto_msgTypes[27]
+	mi := &file_wb_core_v1_core_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2203,7 +4087,7 @@ func (x *InvalidateWorkspaceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvalidateWorkspaceResponse.ProtoReflect.Descriptor instead.
 func (*InvalidateWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{27}
+	return file_wb_core_v1_core_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *InvalidateWorkspaceResponse) GetWorkspaceId() string {
@@ -2330,7 +4214,7 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\x13completeness_impact\x18\n" +
 	" \x01(\x0e2\x1e.wb.core.v1.CompletenessStatusR\x12completenessImpact\x12*\n" +
 	"\x11first_observed_at\x18\v \x01(\tR\x0ffirstObservedAt\x12(\n" +
-	"\x10last_observed_at\x18\f \x01(\tR\x0elastObservedAt\"\x94\x05\n" +
+	"\x10last_observed_at\x18\f \x01(\tR\x0elastObservedAt\"\xda\x05\n" +
 	"\x15AnalyzeImpactResponse\x124\n" +
 	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x123\n" +
 	"\asummary\x18\x02 \x01(\v2\x19.wb.core.v1.ImpactSummaryR\asummary\x12K\n" +
@@ -2342,7 +4226,154 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	"\x11change_assessment\x18\b \x01(\v2\x1c.wb.core.v1.ChangeAssessmentR\x10changeAssessment\x12D\n" +
 	"\fcompleteness\x18\t \x01(\v2 .wb.core.v1.AnalysisCompletenessR\fcompleteness\x12<\n" +
 	"\vdiagnostics\x18\n" +
-	" \x03(\v2\x1a.wb.core.v1.DiagnosticItemR\vdiagnostics\"w\n" +
+	" \x03(\v2\x1a.wb.core.v1.DiagnosticItemR\vdiagnostics\x12D\n" +
+	"\fintelligence\x18\v \x01(\v2 .wb.core.v1.AnalysisIntelligenceR\fintelligence\"\x81\x01\n" +
+	"\x10AnalysisMetadata\x12\x1f\n" +
+	"\vengine_name\x18\x01 \x01(\tR\n" +
+	"engineName\x12%\n" +
+	"\x0eengine_version\x18\x02 \x01(\tR\rengineVersion\x12%\n" +
+	"\x0eschema_version\x18\x03 \x01(\tR\rschemaVersion\"\xa5\x04\n" +
+	"\rOutputSummary\x124\n" +
+	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x120\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x18.wb.core.v1.OutputStatusR\x06status\x12%\n" +
+	"\x0eimpacted_count\x18\x03 \x01(\rR\rimpactedCount\x12!\n" +
+	"\fdirect_count\x18\x04 \x01(\rR\vdirectCount\x12%\n" +
+	"\x0eindirect_count\x18\x05 \x01(\rR\rindirectCount\x12\x1b\n" +
+	"\tmax_depth\x18\x06 \x01(\rR\bmaxDepth\x124\n" +
+	"\n" +
+	"risk_level\x18\a \x01(\x0e2\x15.wb.core.v1.RiskLevelR\triskLevel\x12\x1d\n" +
+	"\n" +
+	"risk_score\x18\b \x01(\rR\triskScore\x12F\n" +
+	"\x10confidence_level\x18\t \x01(\x0e2\x1b.wb.core.v1.ConfidenceLevelR\x0fconfidenceLevel\x12)\n" +
+	"\x10confidence_score\x18\n" +
+	" \x01(\rR\x0fconfidenceScore\x121\n" +
+	"\x14recommendation_count\x18\v \x01(\rR\x13recommendationCount\x12#\n" +
+	"\rwarning_count\x18\f \x01(\rR\fwarningCount\"?\n" +
+	"\x0fAssemblyWarning\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"_\n" +
+	"\n" +
+	"RiskFactor\x12\x17\n" +
+	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x12\x16\n" +
+	"\x06points\x18\x02 \x01(\rR\x06points\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\"\xf5\x01\n" +
+	"\rComponentRisk\x128\n" +
+	"\bresource\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\bresource\x12\x14\n" +
+	"\x05depth\x18\x02 \x01(\rR\x05depth\x12\x1f\n" +
+	"\vimpact_type\x18\x03 \x01(\tR\n" +
+	"impactType\x12\x14\n" +
+	"\x05score\x18\x04 \x01(\rR\x05score\x12+\n" +
+	"\x05level\x18\x05 \x01(\x0e2\x15.wb.core.v1.RiskLevelR\x05level\x120\n" +
+	"\afactors\x18\x06 \x03(\v2\x16.wb.core.v1.RiskFactorR\afactors\"\x86\x02\n" +
+	"\x0fBlastRadiusRisk\x124\n" +
+	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x12\x14\n" +
+	"\x05score\x18\x02 \x01(\rR\x05score\x12+\n" +
+	"\x05level\x18\x03 \x01(\x0e2\x15.wb.core.v1.RiskLevelR\x05level\x12?\n" +
+	"\x0fsummary_factors\x18\x04 \x03(\v2\x16.wb.core.v1.RiskFactorR\x0esummaryFactors\x129\n" +
+	"\n" +
+	"components\x18\x05 \x03(\v2\x19.wb.core.v1.ComponentRiskR\n" +
+	"components\"c\n" +
+	"\x10ConfidenceFactor\x12\x17\n" +
+	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x12\x14\n" +
+	"\x05delta\x18\x02 \x01(\x05R\x05delta\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\"\xe5\x01\n" +
+	"\x12AnalysisConfidence\x124\n" +
+	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x12\x14\n" +
+	"\x05score\x18\x02 \x01(\rR\x05score\x121\n" +
+	"\x05level\x18\x03 \x01(\x0e2\x1b.wb.core.v1.ConfidenceLevelR\x05level\x12\x18\n" +
+	"\asummary\x18\x04 \x01(\tR\asummary\x126\n" +
+	"\afactors\x18\x05 \x03(\v2\x1c.wb.core.v1.ConfidenceFactorR\afactors\"x\n" +
+	"\x11ExplanationReason\x12\x17\n" +
+	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x126\n" +
+	"\bcategory\x18\x02 \x01(\x0e2\x1a.wb.core.v1.ReasonCategoryR\bcategory\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"\x99\x02\n" +
+	"\x11EvidenceReference\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\bresolved\x18\x02 \x01(\bR\bresolved\x12\x1f\n" +
+	"\bprovider\x18\x03 \x01(\tH\x00R\bprovider\x88\x01\x01\x12!\n" +
+	"\tcollector\x18\x04 \x01(\tH\x01R\tcollector\x88\x01\x01\x12.\n" +
+	"\x10observation_type\x18\x05 \x01(\tH\x02R\x0fobservationType\x88\x01\x01\x12$\n" +
+	"\vobserved_at\x18\x06 \x01(\tH\x03R\n" +
+	"observedAt\x88\x01\x01B\v\n" +
+	"\t_providerB\f\n" +
+	"\n" +
+	"_collectorB\x13\n" +
+	"\x11_observation_typeB\x0e\n" +
+	"\f_observed_at\"\x90\x02\n" +
+	"\x17RelationshipExplanation\x124\n" +
+	"\x06source\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06source\x124\n" +
+	"\x06target\x18\x02 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x12\x12\n" +
+	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x1a\n" +
+	"\bcategory\x18\x04 \x01(\tR\bcategory\x12\x14\n" +
+	"\x05state\x18\x05 \x01(\tR\x05state\x12 \n" +
+	"\vdescription\x18\x06 \x01(\tR\vdescription\x12!\n" +
+	"\fevidence_ids\x18\a \x03(\tR\vevidenceIds\"\x97\x02\n" +
+	"\x16PropagationExplanation\x12\x14\n" +
+	"\x05depth\x18\x01 \x01(\rR\x05depth\x122\n" +
+	"\x05chain\x18\x02 \x03(\v2\x1c.wb.core.v1.ResourceIdentityR\x05chain\x12I\n" +
+	"\rrelationships\x18\x03 \x03(\v2#.wb.core.v1.RelationshipExplanationR\rrelationships\x12N\n" +
+	"\x13evidence_references\x18\x04 \x03(\v2\x1d.wb.core.v1.EvidenceReferenceR\x12evidenceReferences\x12\x18\n" +
+	"\asummary\x18\x05 \x01(\tR\asummary\"\xaf\x03\n" +
+	"\x14ComponentExplanation\x128\n" +
+	"\bresource\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\bresource\x12\x1f\n" +
+	"\vimpact_type\x18\x02 \x01(\tR\n" +
+	"impactType\x12\x14\n" +
+	"\x05depth\x18\x03 \x01(\rR\x05depth\x12\x18\n" +
+	"\asummary\x18\x04 \x01(\tR\asummary\x127\n" +
+	"\areasons\x18\x05 \x03(\v2\x1d.wb.core.v1.ExplanationReasonR\areasons\x128\n" +
+	"\x05paths\x18\x06 \x03(\v2\".wb.core.v1.PropagationExplanationR\x05paths\x12I\n" +
+	"\rrelationships\x18\a \x03(\v2#.wb.core.v1.RelationshipExplanationR\rrelationships\x12N\n" +
+	"\x13evidence_references\x18\b \x03(\v2\x1d.wb.core.v1.EvidenceReferenceR\x12evidenceReferences\"\\\n" +
+	"\x0fUncertaintyItem\x12\x17\n" +
+	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"\xe3\x03\n" +
+	"\x11ImpactExplanation\x124\n" +
+	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x12$\n" +
+	"\vchange_type\x18\x02 \x01(\tH\x00R\n" +
+	"changeType\x88\x01\x01\x12'\n" +
+	"\x0foverall_summary\x18\x03 \x01(\tR\x0eoverallSummary\x12@\n" +
+	"\n" +
+	"components\x18\x04 \x03(\v2 .wb.core.v1.ComponentExplanationR\n" +
+	"components\x12F\n" +
+	"\fpropagations\x18\x05 \x03(\v2\".wb.core.v1.PropagationExplanationR\fpropagations\x12N\n" +
+	"\x13supporting_evidence\x18\x06 \x03(\v2\x1d.wb.core.v1.EvidenceReferenceR\x12supportingEvidence\x12_\n" +
+	"\x1duncertainties_and_limitations\x18\a \x03(\v2\x1b.wb.core.v1.UncertaintyItemR\x1buncertaintiesAndLimitationsB\x0e\n" +
+	"\f_change_type\"C\n" +
+	"\x15RecommendationTrigger\x12\x16\n" +
+	"\x06source\x18\x01 \x01(\tR\x06source\x12\x12\n" +
+	"\x04fact\x18\x02 \x01(\tR\x04fact\"d\n" +
+	"\x16RecommendationEvidence\x12!\n" +
+	"\fevidence_ids\x18\x01 \x03(\tR\vevidenceIds\x12'\n" +
+	"\x0frule_references\x18\x02 \x03(\tR\x0eruleReferences\"\xf9\x03\n" +
+	"\x19EngineeringRecommendation\x12\x17\n" +
+	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x12>\n" +
+	"\bcategory\x18\x02 \x01(\x0e2\".wb.core.v1.RecommendationCategoryR\bcategory\x12>\n" +
+	"\bpriority\x18\x03 \x01(\x0e2\".wb.core.v1.RecommendationPriorityR\bpriority\x12\x14\n" +
+	"\x05title\x18\x04 \x01(\tR\x05title\x12\x16\n" +
+	"\x06action\x18\x05 \x01(\tR\x06action\x12=\n" +
+	"\btriggers\x18\x06 \x03(\v2!.wb.core.v1.RecommendationTriggerR\btriggers\x12M\n" +
+	"\x13affected_components\x18\a \x03(\v2\x1c.wb.core.v1.ResourceIdentityR\x12affectedComponents\x12B\n" +
+	"\n" +
+	"references\x18\b \x01(\v2\".wb.core.v1.RecommendationEvidenceR\n" +
+	"references\x12.\n" +
+	"\x10uncertainty_note\x18\t \x01(\tH\x00R\x0funcertaintyNote\x88\x01\x01B\x13\n" +
+	"\x11_uncertainty_note\"\xb4\x01\n" +
+	"\x11RecommendationSet\x124\n" +
+	"\x06target\x18\x01 \x01(\v2\x1c.wb.core.v1.ResourceIdentityR\x06target\x12\x18\n" +
+	"\asummary\x18\x02 \x01(\tR\asummary\x12O\n" +
+	"\x0frecommendations\x18\x03 \x03(\v2%.wb.core.v1.EngineeringRecommendationR\x0frecommendations\"\xeb\x03\n" +
+	"\x14AnalysisIntelligence\x128\n" +
+	"\bmetadata\x18\x01 \x01(\v2\x1c.wb.core.v1.AnalysisMetadataR\bmetadata\x120\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x18.wb.core.v1.OutputStatusR\x06status\x123\n" +
+	"\asummary\x18\x03 \x01(\v2\x19.wb.core.v1.OutputSummaryR\asummary\x12/\n" +
+	"\x04risk\x18\x04 \x01(\v2\x1b.wb.core.v1.BlastRadiusRiskR\x04risk\x12>\n" +
+	"\n" +
+	"confidence\x18\x05 \x01(\v2\x1e.wb.core.v1.AnalysisConfidenceR\n" +
+	"confidence\x12?\n" +
+	"\vexplanation\x18\x06 \x01(\v2\x1d.wb.core.v1.ImpactExplanationR\vexplanation\x12G\n" +
+	"\x0frecommendations\x18\a \x01(\v2\x1d.wb.core.v1.RecommendationSetR\x0frecommendations\x127\n" +
+	"\bwarnings\x18\b \x03(\v2\x1b.wb.core.v1.AssemblyWarningR\bwarnings\"w\n" +
 	"\x14RelationshipEvidence\x12<\n" +
 	"\frelationship\x18\x01 \x01(\v2\x18.wb.core.v1.RelationshipR\frelationship\x12!\n" +
 	"\fevidence_ids\x18\x02 \x03(\tR\vevidenceIds\"\xf8\x02\n" +
@@ -2384,7 +4415,46 @@ const file_wb_core_v1_core_proto_rawDesc = "" +
 	" DIAGNOSTIC_RELEVANCE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bDIAGNOSTIC_RELEVANCE_TARGET\x10\x01\x12%\n" +
 	"!DIAGNOSTIC_RELEVANCE_BLAST_RADIUS\x10\x02\x12\"\n" +
-	"\x1eDIAGNOSTIC_RELEVANCE_WORKSPACE\x10\x032e\n" +
+	"\x1eDIAGNOSTIC_RELEVANCE_WORKSPACE\x10\x03*\x80\x01\n" +
+	"\fOutputStatus\x12\x1d\n" +
+	"\x19OUTPUT_STATUS_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16OUTPUT_STATUS_COMPLETE\x10\x01\x12\x19\n" +
+	"\x15OUTPUT_STATUS_PARTIAL\x10\x02\x12\x1a\n" +
+	"\x16OUTPUT_STATUS_DEGRADED\x10\x03*\x80\x01\n" +
+	"\tRiskLevel\x12\x1a\n" +
+	"\x16RISK_LEVEL_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eRISK_LEVEL_LOW\x10\x01\x12\x15\n" +
+	"\x11RISK_LEVEL_MEDIUM\x10\x02\x12\x13\n" +
+	"\x0fRISK_LEVEL_HIGH\x10\x03\x12\x17\n" +
+	"\x13RISK_LEVEL_CRITICAL\x10\x04*\x85\x01\n" +
+	"\x0fConfidenceLevel\x12 \n" +
+	"\x1cCONFIDENCE_LEVEL_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14CONFIDENCE_LEVEL_LOW\x10\x01\x12\x1b\n" +
+	"\x17CONFIDENCE_LEVEL_MEDIUM\x10\x02\x12\x19\n" +
+	"\x15CONFIDENCE_LEVEL_HIGH\x10\x03*\xf1\x01\n" +
+	"\x0eReasonCategory\x12\x1f\n" +
+	"\x1bREASON_CATEGORY_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18REASON_CATEGORY_EXPOSURE\x10\x01\x12\x1f\n" +
+	"\x1bREASON_CATEGORY_PROPAGATION\x10\x02\x12 \n" +
+	"\x1cREASON_CATEGORY_RELATIONSHIP\x10\x03\x12\x1c\n" +
+	"\x18REASON_CATEGORY_EVIDENCE\x10\x04\x12\x1f\n" +
+	"\x1bREASON_CATEGORY_UNCERTAINTY\x10\x05\x12\x1e\n" +
+	"\x1aREASON_CATEGORY_LIMITATION\x10\x06*\xce\x01\n" +
+	"\x16RecommendationPriority\x12'\n" +
+	"#RECOMMENDATION_PRIORITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bRECOMMENDATION_PRIORITY_LOW\x10\x01\x12\"\n" +
+	"\x1eRECOMMENDATION_PRIORITY_MEDIUM\x10\x02\x12 \n" +
+	"\x1cRECOMMENDATION_PRIORITY_HIGH\x10\x03\x12$\n" +
+	" RECOMMENDATION_PRIORITY_CRITICAL\x10\x04*\xdd\x02\n" +
+	"\x16RecommendationCategory\x12'\n" +
+	"#RECOMMENDATION_CATEGORY_UNSPECIFIED\x10\x00\x12&\n" +
+	"\"RECOMMENDATION_CATEGORY_VALIDATION\x10\x01\x12&\n" +
+	"\"RECOMMENDATION_CATEGORY_MONITORING\x10\x02\x12%\n" +
+	"!RECOMMENDATION_CATEGORY_ISOLATION\x10\x03\x12$\n" +
+	" RECOMMENDATION_CATEGORY_ROLLBACK\x10\x04\x12-\n" +
+	")RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW\x10\x05\x12#\n" +
+	"\x1fRECOMMENDATION_CATEGORY_TESTING\x10\x06\x12)\n" +
+	"%RECOMMENDATION_CATEGORY_INVESTIGATION\x10\a2e\n" +
 	"\x10DiscoveryService\x12Q\n" +
 	"\fRunDiscovery\x12\x1f.wb.core.v1.RunDiscoveryRequest\x1a .wb.core.v1.RunDiscoveryResponse2\x97\x02\n" +
 	"\rAnswerService\x12T\n" +
@@ -2404,100 +4474,172 @@ func file_wb_core_v1_core_proto_rawDescGZIP() []byte {
 	return file_wb_core_v1_core_proto_rawDescData
 }
 
-var file_wb_core_v1_core_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_wb_core_v1_core_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_wb_core_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_wb_core_v1_core_proto_goTypes = []any{
 	(ChangeType)(0),                     // 0: wb.core.v1.ChangeType
 	(CompletenessStatus)(0),             // 1: wb.core.v1.CompletenessStatus
 	(DiagnosticSeverity)(0),             // 2: wb.core.v1.DiagnosticSeverity
 	(DiagnosticRelevance)(0),            // 3: wb.core.v1.DiagnosticRelevance
-	(*ResourceIdentity)(nil),            // 4: wb.core.v1.ResourceIdentity
-	(*EvidenceSource)(nil),              // 5: wb.core.v1.EvidenceSource
-	(*Evidence)(nil),                    // 6: wb.core.v1.Evidence
-	(*Relationship)(nil),                // 7: wb.core.v1.Relationship
-	(*DiscoveredRelationship)(nil),      // 8: wb.core.v1.DiscoveredRelationship
-	(*DiscoveryResult)(nil),             // 9: wb.core.v1.DiscoveryResult
-	(*Insufficient)(nil),                // 10: wb.core.v1.Insufficient
-	(*Conflict)(nil),                    // 11: wb.core.v1.Conflict
-	(*Invalid)(nil),                     // 12: wb.core.v1.Invalid
-	(*RunDiscoveryRequest)(nil),         // 13: wb.core.v1.RunDiscoveryRequest
-	(*RunDiscoveryResponse)(nil),        // 14: wb.core.v1.RunDiscoveryResponse
-	(*ProposedChange)(nil),              // 15: wb.core.v1.ProposedChange
-	(*ChangeAssessment)(nil),            // 16: wb.core.v1.ChangeAssessment
-	(*AnalyzeImpactRequest)(nil),        // 17: wb.core.v1.AnalyzeImpactRequest
-	(*ImpactSummary)(nil),               // 18: wb.core.v1.ImpactSummary
-	(*ImpactedResource)(nil),            // 19: wb.core.v1.ImpactedResource
-	(*AnswerRelationship)(nil),          // 20: wb.core.v1.AnswerRelationship
-	(*ImpactPath)(nil),                  // 21: wb.core.v1.ImpactPath
-	(*AnswerEvidence)(nil),              // 22: wb.core.v1.AnswerEvidence
-	(*ExplanationFact)(nil),             // 23: wb.core.v1.ExplanationFact
-	(*AnalysisCompleteness)(nil),        // 24: wb.core.v1.AnalysisCompleteness
-	(*DiagnosticItem)(nil),              // 25: wb.core.v1.DiagnosticItem
-	(*AnalyzeImpactResponse)(nil),       // 26: wb.core.v1.AnalyzeImpactResponse
-	(*RelationshipEvidence)(nil),        // 27: wb.core.v1.RelationshipEvidence
-	(*LoadStateRequest)(nil),            // 28: wb.core.v1.LoadStateRequest
-	(*LoadStateResponse)(nil),           // 29: wb.core.v1.LoadStateResponse
-	(*InvalidateWorkspaceRequest)(nil),  // 30: wb.core.v1.InvalidateWorkspaceRequest
-	(*InvalidateWorkspaceResponse)(nil), // 31: wb.core.v1.InvalidateWorkspaceResponse
+	(OutputStatus)(0),                   // 4: wb.core.v1.OutputStatus
+	(RiskLevel)(0),                      // 5: wb.core.v1.RiskLevel
+	(ConfidenceLevel)(0),                // 6: wb.core.v1.ConfidenceLevel
+	(ReasonCategory)(0),                 // 7: wb.core.v1.ReasonCategory
+	(RecommendationPriority)(0),         // 8: wb.core.v1.RecommendationPriority
+	(RecommendationCategory)(0),         // 9: wb.core.v1.RecommendationCategory
+	(*ResourceIdentity)(nil),            // 10: wb.core.v1.ResourceIdentity
+	(*EvidenceSource)(nil),              // 11: wb.core.v1.EvidenceSource
+	(*Evidence)(nil),                    // 12: wb.core.v1.Evidence
+	(*Relationship)(nil),                // 13: wb.core.v1.Relationship
+	(*DiscoveredRelationship)(nil),      // 14: wb.core.v1.DiscoveredRelationship
+	(*DiscoveryResult)(nil),             // 15: wb.core.v1.DiscoveryResult
+	(*Insufficient)(nil),                // 16: wb.core.v1.Insufficient
+	(*Conflict)(nil),                    // 17: wb.core.v1.Conflict
+	(*Invalid)(nil),                     // 18: wb.core.v1.Invalid
+	(*RunDiscoveryRequest)(nil),         // 19: wb.core.v1.RunDiscoveryRequest
+	(*RunDiscoveryResponse)(nil),        // 20: wb.core.v1.RunDiscoveryResponse
+	(*ProposedChange)(nil),              // 21: wb.core.v1.ProposedChange
+	(*ChangeAssessment)(nil),            // 22: wb.core.v1.ChangeAssessment
+	(*AnalyzeImpactRequest)(nil),        // 23: wb.core.v1.AnalyzeImpactRequest
+	(*ImpactSummary)(nil),               // 24: wb.core.v1.ImpactSummary
+	(*ImpactedResource)(nil),            // 25: wb.core.v1.ImpactedResource
+	(*AnswerRelationship)(nil),          // 26: wb.core.v1.AnswerRelationship
+	(*ImpactPath)(nil),                  // 27: wb.core.v1.ImpactPath
+	(*AnswerEvidence)(nil),              // 28: wb.core.v1.AnswerEvidence
+	(*ExplanationFact)(nil),             // 29: wb.core.v1.ExplanationFact
+	(*AnalysisCompleteness)(nil),        // 30: wb.core.v1.AnalysisCompleteness
+	(*DiagnosticItem)(nil),              // 31: wb.core.v1.DiagnosticItem
+	(*AnalyzeImpactResponse)(nil),       // 32: wb.core.v1.AnalyzeImpactResponse
+	(*AnalysisMetadata)(nil),            // 33: wb.core.v1.AnalysisMetadata
+	(*OutputSummary)(nil),               // 34: wb.core.v1.OutputSummary
+	(*AssemblyWarning)(nil),             // 35: wb.core.v1.AssemblyWarning
+	(*RiskFactor)(nil),                  // 36: wb.core.v1.RiskFactor
+	(*ComponentRisk)(nil),               // 37: wb.core.v1.ComponentRisk
+	(*BlastRadiusRisk)(nil),             // 38: wb.core.v1.BlastRadiusRisk
+	(*ConfidenceFactor)(nil),            // 39: wb.core.v1.ConfidenceFactor
+	(*AnalysisConfidence)(nil),          // 40: wb.core.v1.AnalysisConfidence
+	(*ExplanationReason)(nil),           // 41: wb.core.v1.ExplanationReason
+	(*EvidenceReference)(nil),           // 42: wb.core.v1.EvidenceReference
+	(*RelationshipExplanation)(nil),     // 43: wb.core.v1.RelationshipExplanation
+	(*PropagationExplanation)(nil),      // 44: wb.core.v1.PropagationExplanation
+	(*ComponentExplanation)(nil),        // 45: wb.core.v1.ComponentExplanation
+	(*UncertaintyItem)(nil),             // 46: wb.core.v1.UncertaintyItem
+	(*ImpactExplanation)(nil),           // 47: wb.core.v1.ImpactExplanation
+	(*RecommendationTrigger)(nil),       // 48: wb.core.v1.RecommendationTrigger
+	(*RecommendationEvidence)(nil),      // 49: wb.core.v1.RecommendationEvidence
+	(*EngineeringRecommendation)(nil),   // 50: wb.core.v1.EngineeringRecommendation
+	(*RecommendationSet)(nil),           // 51: wb.core.v1.RecommendationSet
+	(*AnalysisIntelligence)(nil),        // 52: wb.core.v1.AnalysisIntelligence
+	(*RelationshipEvidence)(nil),        // 53: wb.core.v1.RelationshipEvidence
+	(*LoadStateRequest)(nil),            // 54: wb.core.v1.LoadStateRequest
+	(*LoadStateResponse)(nil),           // 55: wb.core.v1.LoadStateResponse
+	(*InvalidateWorkspaceRequest)(nil),  // 56: wb.core.v1.InvalidateWorkspaceRequest
+	(*InvalidateWorkspaceResponse)(nil), // 57: wb.core.v1.InvalidateWorkspaceResponse
 }
 var file_wb_core_v1_core_proto_depIdxs = []int32{
-	5,  // 0: wb.core.v1.Evidence.source:type_name -> wb.core.v1.EvidenceSource
-	4,  // 1: wb.core.v1.Evidence.subject:type_name -> wb.core.v1.ResourceIdentity
-	4,  // 2: wb.core.v1.Relationship.source:type_name -> wb.core.v1.ResourceIdentity
-	4,  // 3: wb.core.v1.Relationship.target:type_name -> wb.core.v1.ResourceIdentity
-	7,  // 4: wb.core.v1.DiscoveredRelationship.relationship:type_name -> wb.core.v1.Relationship
-	8,  // 5: wb.core.v1.DiscoveryResult.discovered:type_name -> wb.core.v1.DiscoveredRelationship
-	10, // 6: wb.core.v1.DiscoveryResult.insufficient:type_name -> wb.core.v1.Insufficient
-	11, // 7: wb.core.v1.DiscoveryResult.conflict:type_name -> wb.core.v1.Conflict
-	12, // 8: wb.core.v1.DiscoveryResult.invalid:type_name -> wb.core.v1.Invalid
-	6,  // 9: wb.core.v1.RunDiscoveryRequest.evidence:type_name -> wb.core.v1.Evidence
-	9,  // 10: wb.core.v1.RunDiscoveryResponse.results:type_name -> wb.core.v1.DiscoveryResult
+	11, // 0: wb.core.v1.Evidence.source:type_name -> wb.core.v1.EvidenceSource
+	10, // 1: wb.core.v1.Evidence.subject:type_name -> wb.core.v1.ResourceIdentity
+	10, // 2: wb.core.v1.Relationship.source:type_name -> wb.core.v1.ResourceIdentity
+	10, // 3: wb.core.v1.Relationship.target:type_name -> wb.core.v1.ResourceIdentity
+	13, // 4: wb.core.v1.DiscoveredRelationship.relationship:type_name -> wb.core.v1.Relationship
+	14, // 5: wb.core.v1.DiscoveryResult.discovered:type_name -> wb.core.v1.DiscoveredRelationship
+	16, // 6: wb.core.v1.DiscoveryResult.insufficient:type_name -> wb.core.v1.Insufficient
+	17, // 7: wb.core.v1.DiscoveryResult.conflict:type_name -> wb.core.v1.Conflict
+	18, // 8: wb.core.v1.DiscoveryResult.invalid:type_name -> wb.core.v1.Invalid
+	12, // 9: wb.core.v1.RunDiscoveryRequest.evidence:type_name -> wb.core.v1.Evidence
+	15, // 10: wb.core.v1.RunDiscoveryResponse.results:type_name -> wb.core.v1.DiscoveryResult
 	0,  // 11: wb.core.v1.ProposedChange.change_type:type_name -> wb.core.v1.ChangeType
 	0,  // 12: wb.core.v1.ChangeAssessment.change_type:type_name -> wb.core.v1.ChangeType
-	4,  // 13: wb.core.v1.AnalyzeImpactRequest.target:type_name -> wb.core.v1.ResourceIdentity
-	15, // 14: wb.core.v1.AnalyzeImpactRequest.proposed_change:type_name -> wb.core.v1.ProposedChange
-	4,  // 15: wb.core.v1.ImpactedResource.resource:type_name -> wb.core.v1.ResourceIdentity
-	7,  // 16: wb.core.v1.AnswerRelationship.relationship:type_name -> wb.core.v1.Relationship
-	4,  // 17: wb.core.v1.ImpactPath.resources:type_name -> wb.core.v1.ResourceIdentity
-	7,  // 18: wb.core.v1.ImpactPath.relationships:type_name -> wb.core.v1.Relationship
-	5,  // 19: wb.core.v1.AnswerEvidence.source:type_name -> wb.core.v1.EvidenceSource
-	21, // 20: wb.core.v1.ExplanationFact.path:type_name -> wb.core.v1.ImpactPath
-	20, // 21: wb.core.v1.ExplanationFact.relationships:type_name -> wb.core.v1.AnswerRelationship
+	10, // 13: wb.core.v1.AnalyzeImpactRequest.target:type_name -> wb.core.v1.ResourceIdentity
+	21, // 14: wb.core.v1.AnalyzeImpactRequest.proposed_change:type_name -> wb.core.v1.ProposedChange
+	10, // 15: wb.core.v1.ImpactedResource.resource:type_name -> wb.core.v1.ResourceIdentity
+	13, // 16: wb.core.v1.AnswerRelationship.relationship:type_name -> wb.core.v1.Relationship
+	10, // 17: wb.core.v1.ImpactPath.resources:type_name -> wb.core.v1.ResourceIdentity
+	13, // 18: wb.core.v1.ImpactPath.relationships:type_name -> wb.core.v1.Relationship
+	11, // 19: wb.core.v1.AnswerEvidence.source:type_name -> wb.core.v1.EvidenceSource
+	27, // 20: wb.core.v1.ExplanationFact.path:type_name -> wb.core.v1.ImpactPath
+	26, // 21: wb.core.v1.ExplanationFact.relationships:type_name -> wb.core.v1.AnswerRelationship
 	1,  // 22: wb.core.v1.AnalysisCompleteness.status:type_name -> wb.core.v1.CompletenessStatus
 	2,  // 23: wb.core.v1.DiagnosticItem.severity:type_name -> wb.core.v1.DiagnosticSeverity
-	4,  // 24: wb.core.v1.DiagnosticItem.target:type_name -> wb.core.v1.ResourceIdentity
-	4,  // 25: wb.core.v1.DiagnosticItem.referenced_resource:type_name -> wb.core.v1.ResourceIdentity
+	10, // 24: wb.core.v1.DiagnosticItem.target:type_name -> wb.core.v1.ResourceIdentity
+	10, // 25: wb.core.v1.DiagnosticItem.referenced_resource:type_name -> wb.core.v1.ResourceIdentity
 	3,  // 26: wb.core.v1.DiagnosticItem.relevance:type_name -> wb.core.v1.DiagnosticRelevance
 	1,  // 27: wb.core.v1.DiagnosticItem.completeness_impact:type_name -> wb.core.v1.CompletenessStatus
-	4,  // 28: wb.core.v1.AnalyzeImpactResponse.target:type_name -> wb.core.v1.ResourceIdentity
-	18, // 29: wb.core.v1.AnalyzeImpactResponse.summary:type_name -> wb.core.v1.ImpactSummary
-	19, // 30: wb.core.v1.AnalyzeImpactResponse.impacted_resources:type_name -> wb.core.v1.ImpactedResource
-	20, // 31: wb.core.v1.AnalyzeImpactResponse.relationships:type_name -> wb.core.v1.AnswerRelationship
-	21, // 32: wb.core.v1.AnalyzeImpactResponse.paths:type_name -> wb.core.v1.ImpactPath
-	22, // 33: wb.core.v1.AnalyzeImpactResponse.evidence:type_name -> wb.core.v1.AnswerEvidence
-	23, // 34: wb.core.v1.AnalyzeImpactResponse.explanation_facts:type_name -> wb.core.v1.ExplanationFact
-	16, // 35: wb.core.v1.AnalyzeImpactResponse.change_assessment:type_name -> wb.core.v1.ChangeAssessment
-	24, // 36: wb.core.v1.AnalyzeImpactResponse.completeness:type_name -> wb.core.v1.AnalysisCompleteness
-	25, // 37: wb.core.v1.AnalyzeImpactResponse.diagnostics:type_name -> wb.core.v1.DiagnosticItem
-	7,  // 38: wb.core.v1.RelationshipEvidence.relationship:type_name -> wb.core.v1.Relationship
-	7,  // 39: wb.core.v1.LoadStateRequest.relationships:type_name -> wb.core.v1.Relationship
-	27, // 40: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
-	6,  // 41: wb.core.v1.LoadStateRequest.evidence:type_name -> wb.core.v1.Evidence
-	4,  // 42: wb.core.v1.LoadStateRequest.observed_resources:type_name -> wb.core.v1.ResourceIdentity
-	25, // 43: wb.core.v1.LoadStateRequest.diagnostics:type_name -> wb.core.v1.DiagnosticItem
-	13, // 44: wb.core.v1.DiscoveryService.RunDiscovery:input_type -> wb.core.v1.RunDiscoveryRequest
-	17, // 45: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
-	28, // 46: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
-	30, // 47: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
-	14, // 48: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
-	26, // 49: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
-	29, // 50: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
-	31, // 51: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
-	48, // [48:52] is the sub-list for method output_type
-	44, // [44:48] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	10, // 28: wb.core.v1.AnalyzeImpactResponse.target:type_name -> wb.core.v1.ResourceIdentity
+	24, // 29: wb.core.v1.AnalyzeImpactResponse.summary:type_name -> wb.core.v1.ImpactSummary
+	25, // 30: wb.core.v1.AnalyzeImpactResponse.impacted_resources:type_name -> wb.core.v1.ImpactedResource
+	26, // 31: wb.core.v1.AnalyzeImpactResponse.relationships:type_name -> wb.core.v1.AnswerRelationship
+	27, // 32: wb.core.v1.AnalyzeImpactResponse.paths:type_name -> wb.core.v1.ImpactPath
+	28, // 33: wb.core.v1.AnalyzeImpactResponse.evidence:type_name -> wb.core.v1.AnswerEvidence
+	29, // 34: wb.core.v1.AnalyzeImpactResponse.explanation_facts:type_name -> wb.core.v1.ExplanationFact
+	22, // 35: wb.core.v1.AnalyzeImpactResponse.change_assessment:type_name -> wb.core.v1.ChangeAssessment
+	30, // 36: wb.core.v1.AnalyzeImpactResponse.completeness:type_name -> wb.core.v1.AnalysisCompleteness
+	31, // 37: wb.core.v1.AnalyzeImpactResponse.diagnostics:type_name -> wb.core.v1.DiagnosticItem
+	52, // 38: wb.core.v1.AnalyzeImpactResponse.intelligence:type_name -> wb.core.v1.AnalysisIntelligence
+	10, // 39: wb.core.v1.OutputSummary.target:type_name -> wb.core.v1.ResourceIdentity
+	4,  // 40: wb.core.v1.OutputSummary.status:type_name -> wb.core.v1.OutputStatus
+	5,  // 41: wb.core.v1.OutputSummary.risk_level:type_name -> wb.core.v1.RiskLevel
+	6,  // 42: wb.core.v1.OutputSummary.confidence_level:type_name -> wb.core.v1.ConfidenceLevel
+	10, // 43: wb.core.v1.ComponentRisk.resource:type_name -> wb.core.v1.ResourceIdentity
+	5,  // 44: wb.core.v1.ComponentRisk.level:type_name -> wb.core.v1.RiskLevel
+	36, // 45: wb.core.v1.ComponentRisk.factors:type_name -> wb.core.v1.RiskFactor
+	10, // 46: wb.core.v1.BlastRadiusRisk.target:type_name -> wb.core.v1.ResourceIdentity
+	5,  // 47: wb.core.v1.BlastRadiusRisk.level:type_name -> wb.core.v1.RiskLevel
+	36, // 48: wb.core.v1.BlastRadiusRisk.summary_factors:type_name -> wb.core.v1.RiskFactor
+	37, // 49: wb.core.v1.BlastRadiusRisk.components:type_name -> wb.core.v1.ComponentRisk
+	10, // 50: wb.core.v1.AnalysisConfidence.target:type_name -> wb.core.v1.ResourceIdentity
+	6,  // 51: wb.core.v1.AnalysisConfidence.level:type_name -> wb.core.v1.ConfidenceLevel
+	39, // 52: wb.core.v1.AnalysisConfidence.factors:type_name -> wb.core.v1.ConfidenceFactor
+	7,  // 53: wb.core.v1.ExplanationReason.category:type_name -> wb.core.v1.ReasonCategory
+	10, // 54: wb.core.v1.RelationshipExplanation.source:type_name -> wb.core.v1.ResourceIdentity
+	10, // 55: wb.core.v1.RelationshipExplanation.target:type_name -> wb.core.v1.ResourceIdentity
+	10, // 56: wb.core.v1.PropagationExplanation.chain:type_name -> wb.core.v1.ResourceIdentity
+	43, // 57: wb.core.v1.PropagationExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
+	42, // 58: wb.core.v1.PropagationExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
+	10, // 59: wb.core.v1.ComponentExplanation.resource:type_name -> wb.core.v1.ResourceIdentity
+	41, // 60: wb.core.v1.ComponentExplanation.reasons:type_name -> wb.core.v1.ExplanationReason
+	44, // 61: wb.core.v1.ComponentExplanation.paths:type_name -> wb.core.v1.PropagationExplanation
+	43, // 62: wb.core.v1.ComponentExplanation.relationships:type_name -> wb.core.v1.RelationshipExplanation
+	42, // 63: wb.core.v1.ComponentExplanation.evidence_references:type_name -> wb.core.v1.EvidenceReference
+	10, // 64: wb.core.v1.ImpactExplanation.target:type_name -> wb.core.v1.ResourceIdentity
+	45, // 65: wb.core.v1.ImpactExplanation.components:type_name -> wb.core.v1.ComponentExplanation
+	44, // 66: wb.core.v1.ImpactExplanation.propagations:type_name -> wb.core.v1.PropagationExplanation
+	42, // 67: wb.core.v1.ImpactExplanation.supporting_evidence:type_name -> wb.core.v1.EvidenceReference
+	46, // 68: wb.core.v1.ImpactExplanation.uncertainties_and_limitations:type_name -> wb.core.v1.UncertaintyItem
+	9,  // 69: wb.core.v1.EngineeringRecommendation.category:type_name -> wb.core.v1.RecommendationCategory
+	8,  // 70: wb.core.v1.EngineeringRecommendation.priority:type_name -> wb.core.v1.RecommendationPriority
+	48, // 71: wb.core.v1.EngineeringRecommendation.triggers:type_name -> wb.core.v1.RecommendationTrigger
+	10, // 72: wb.core.v1.EngineeringRecommendation.affected_components:type_name -> wb.core.v1.ResourceIdentity
+	49, // 73: wb.core.v1.EngineeringRecommendation.references:type_name -> wb.core.v1.RecommendationEvidence
+	10, // 74: wb.core.v1.RecommendationSet.target:type_name -> wb.core.v1.ResourceIdentity
+	50, // 75: wb.core.v1.RecommendationSet.recommendations:type_name -> wb.core.v1.EngineeringRecommendation
+	33, // 76: wb.core.v1.AnalysisIntelligence.metadata:type_name -> wb.core.v1.AnalysisMetadata
+	4,  // 77: wb.core.v1.AnalysisIntelligence.status:type_name -> wb.core.v1.OutputStatus
+	34, // 78: wb.core.v1.AnalysisIntelligence.summary:type_name -> wb.core.v1.OutputSummary
+	38, // 79: wb.core.v1.AnalysisIntelligence.risk:type_name -> wb.core.v1.BlastRadiusRisk
+	40, // 80: wb.core.v1.AnalysisIntelligence.confidence:type_name -> wb.core.v1.AnalysisConfidence
+	47, // 81: wb.core.v1.AnalysisIntelligence.explanation:type_name -> wb.core.v1.ImpactExplanation
+	51, // 82: wb.core.v1.AnalysisIntelligence.recommendations:type_name -> wb.core.v1.RecommendationSet
+	35, // 83: wb.core.v1.AnalysisIntelligence.warnings:type_name -> wb.core.v1.AssemblyWarning
+	13, // 84: wb.core.v1.RelationshipEvidence.relationship:type_name -> wb.core.v1.Relationship
+	13, // 85: wb.core.v1.LoadStateRequest.relationships:type_name -> wb.core.v1.Relationship
+	53, // 86: wb.core.v1.LoadStateRequest.associations:type_name -> wb.core.v1.RelationshipEvidence
+	12, // 87: wb.core.v1.LoadStateRequest.evidence:type_name -> wb.core.v1.Evidence
+	10, // 88: wb.core.v1.LoadStateRequest.observed_resources:type_name -> wb.core.v1.ResourceIdentity
+	31, // 89: wb.core.v1.LoadStateRequest.diagnostics:type_name -> wb.core.v1.DiagnosticItem
+	19, // 90: wb.core.v1.DiscoveryService.RunDiscovery:input_type -> wb.core.v1.RunDiscoveryRequest
+	23, // 91: wb.core.v1.AnswerService.AnalyzeImpact:input_type -> wb.core.v1.AnalyzeImpactRequest
+	54, // 92: wb.core.v1.AnswerService.LoadState:input_type -> wb.core.v1.LoadStateRequest
+	56, // 93: wb.core.v1.AnswerService.InvalidateWorkspace:input_type -> wb.core.v1.InvalidateWorkspaceRequest
+	20, // 94: wb.core.v1.DiscoveryService.RunDiscovery:output_type -> wb.core.v1.RunDiscoveryResponse
+	32, // 95: wb.core.v1.AnswerService.AnalyzeImpact:output_type -> wb.core.v1.AnalyzeImpactResponse
+	55, // 96: wb.core.v1.AnswerService.LoadState:output_type -> wb.core.v1.LoadStateResponse
+	57, // 97: wb.core.v1.AnswerService.InvalidateWorkspace:output_type -> wb.core.v1.InvalidateWorkspaceResponse
+	94, // [94:98] is the sub-list for method output_type
+	90, // [90:94] is the sub-list for method input_type
+	90, // [90:90] is the sub-list for extension type_name
+	90, // [90:90] is the sub-list for extension extendee
+	0,  // [0:90] is the sub-list for field type_name
 }
 
 func init() { file_wb_core_v1_core_proto_init() }
@@ -2511,13 +4653,16 @@ func file_wb_core_v1_core_proto_init() {
 		(*DiscoveryResult_Conflict)(nil),
 		(*DiscoveryResult_Invalid)(nil),
 	}
+	file_wb_core_v1_core_proto_msgTypes[32].OneofWrappers = []any{}
+	file_wb_core_v1_core_proto_msgTypes[37].OneofWrappers = []any{}
+	file_wb_core_v1_core_proto_msgTypes[40].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_wb_core_v1_core_proto_rawDesc), len(file_wb_core_v1_core_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   28,
+			NumEnums:      10,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

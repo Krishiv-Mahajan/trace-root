@@ -754,13 +754,22 @@ func TestIntegration_ChangeAware_BackwardCompatibilityEndToEnd(t *testing.T) {
 				}
 			}
 
-			// Raw JSON check: omitempty must suppress change_assessment and impact_type
-			bodyStr := rr.Body.String()
-			if strings.Contains(bodyStr, `"change_assessment"`) {
-				t.Errorf("raw JSON must not contain change_assessment in legacy mode: %s", bodyStr)
+			// Raw JSON check: omitempty must suppress change_assessment and impact_type on legacy ImpactAnswer fields
+			var rawMap map[string]any
+			if err := json.Unmarshal(rr.Body.Bytes(), &rawMap); err != nil {
+				t.Fatalf("failed to unmarshal response JSON: %v", err)
 			}
-			if strings.Contains(bodyStr, `"impact_type"`) {
-				t.Errorf("raw JSON must not contain impact_type in legacy mode: %s", bodyStr)
+			delete(rawMap, "intelligence")
+			legacyBytes, err := json.Marshal(rawMap)
+			if err != nil {
+				t.Fatalf("failed to marshal legacy payload: %v", err)
+			}
+			legacyStr := string(legacyBytes)
+			if strings.Contains(legacyStr, `"change_assessment"`) {
+				t.Errorf("raw JSON must not contain change_assessment in legacy mode: %s", legacyStr)
+			}
+			if strings.Contains(legacyStr, `"impact_type"`) {
+				t.Errorf("raw JSON must not contain impact_type in legacy mode: %s", legacyStr)
 			}
 		})
 	}

@@ -32,10 +32,29 @@ import type {
 } from "../types";
 import { analyzeImpact, listResources, listDependencies } from "../api/client";
 import { DependencyGraph } from "./DependencyGraph";
+import {
+  AssemblyWarningsBanner,
+  ConfidencePanel,
+  ExplanationPanel,
+  IntelligenceOverviewCards,
+  RecommendationsPanel,
+  RiskPanel,
+  formatStatusLabel,
+} from "./IntelligencePanels";
 import { parseProviderID, resourceKey, sameResourceIdentity } from "../utils/resource";
 
 // ── Tab definitions ─────────────────────────────────────────────────────────
-type TabId = "impacted" | "paths" | "evidence" | "assumptions" | "limitations" | "diagnostics";
+type TabId =
+  | "impacted"
+  | "recommendations"
+  | "risk"
+  | "confidence"
+  | "explanation"
+  | "paths"
+  | "evidence"
+  | "assumptions"
+  | "limitations"
+  | "diagnostics";
 
 interface Tab {
   id: TabId;
@@ -541,6 +560,30 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
   const tabs: Tab[] = answer
     ? [
         { id: "impacted", label: "Impacted Resources", count: answer.impacted_resources.length },
+        ...(answer.intelligence
+          ? [
+              {
+                id: "recommendations" as TabId,
+                label: "Recommendations",
+                count: answer.intelligence.recommendations?.recommendations.length ?? 0,
+              },
+              {
+                id: "risk" as TabId,
+                label: "Risk",
+                count: answer.intelligence.risk?.components.length ?? 0,
+              },
+              {
+                id: "confidence" as TabId,
+                label: "Confidence",
+                count: answer.intelligence.confidence?.factors.length ?? 0,
+              },
+              {
+                id: "explanation" as TabId,
+                label: "Explanation",
+                count: answer.intelligence.explanation?.components.length ?? 0,
+              },
+            ]
+          : []),
         { id: "paths", label: "Dependency Paths", count: answer.paths?.length ?? 0 },
         { id: "evidence", label: "Evidence", count: answer.evidence?.length ?? 0 },
         { id: "assumptions", label: "Assumptions", count: answer.change_assessment?.assumptions.length ?? 0 },
@@ -981,13 +1024,22 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
                   <span style={{ color: "var(--text-dim)" }}>{answer.target.provider_id}</span>
                 </div>
               </div>
-              {analysisTime && (
-                <div className="results-status">
-                  <div className="results-status-dot" />
-                  <span className="results-status-label">Analysis Complete</span>
-                  <span className="results-status-time">{timeAgo(analysisTime)}</span>
-                </div>
-              )}
+              {analysisTime && (() => {
+                const effStatus = answer.intelligence?.status ?? answer.completeness?.status ?? "COMPLETE";
+                const dotColor =
+                  effStatus === "DEGRADED"
+                    ? "var(--status-error)"
+                    : effStatus === "PARTIAL"
+                    ? "var(--status-warn)"
+                    : "var(--status-ok)";
+                return (
+                  <div className="results-status">
+                    <div className="results-status-dot" style={{ background: dotColor }} />
+                    <span className="results-status-label">{formatStatusLabel(effStatus)}</span>
+                    <span className="results-status-time">{timeAgo(analysisTime)}</span>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -1020,6 +1072,9 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
               </div>
             </div>
           )}
+
+          {/* Assembly Consistency Warnings (if any) */}
+          <AssemblyWarningsBanner warnings={answer.intelligence?.warnings} />
 
           {/* Trustworthy Summary Stats (Derived strictly from real API response) */}
           <div className="summary-grid">
@@ -1057,6 +1112,14 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Analysis Intelligence Overview (Risk vs Confidence) */}
+          {answer.intelligence && (
+            <IntelligenceOverviewCards
+              intelligence={answer.intelligence}
+              onSelectTab={(tab) => setActiveTab(tab)}
+            />
+          )}
 
           {/* Dependency Graph */}
           <DependencyGraph
@@ -1105,6 +1168,63 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
               {activeTab === "impacted" && (
                 <ImpactedTable
                   answer={answer}
+                  onSelectResource={(res) => {
+                    const found = resources.find((r) => sameResourceIdentity(r, res));
+                    handleSelectResource(
+                      found || {
+                        provider: res.provider,
+                        resource_type: res.resource_type,
+                        provider_id: res.provider_id,
+                        first_observed_at: "",
+                        last_observed_at: "",
+                      }
+                    );
+                  }}
+                />
+              )}
+              {activeTab === "recommendations" && answer.intelligence && (
+                <RecommendationsPanel
+                  recommendations={answer.intelligence.recommendations}
+                  onSelectResource={(res) => {
+                    const found = resources.find((r) => sameResourceIdentity(r, res));
+                    handleSelectResource(
+                      found || {
+                        provider: res.provider,
+                        resource_type: res.resource_type,
+                        provider_id: res.provider_id,
+                        first_observed_at: "",
+                        last_observed_at: "",
+                      }
+                    );
+                  }}
+                />
+              )}
+              {activeTab === "risk" && answer.intelligence && (
+                <RiskPanel
+                  risk={answer.intelligence.risk}
+                  onSelectResource={(res) => {
+                    const found = resources.find((r) => sameResourceIdentity(r, res));
+                    handleSelectResource(
+                      found || {
+                        provider: res.provider,
+                        resource_type: res.resource_type,
+                        provider_id: res.provider_id,
+                        first_observed_at: "",
+                        last_observed_at: "",
+                      }
+                    );
+                  }}
+                />
+              )}
+              {activeTab === "confidence" && answer.intelligence && (
+                <ConfidencePanel
+                  confidence={answer.intelligence.confidence}
+                  explanation={answer.intelligence.explanation}
+                />
+              )}
+              {activeTab === "explanation" && answer.intelligence && (
+                <ExplanationPanel
+                  explanation={answer.intelligence.explanation}
                   onSelectResource={(res) => {
                     const found = resources.find((r) => sameResourceIdentity(r, res));
                     handleSelectResource(

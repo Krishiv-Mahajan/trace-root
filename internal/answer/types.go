@@ -124,6 +124,194 @@ type ImpactAnswer struct {
 	ChangeAssessment  *ChangeAssessment     `json:"change_assessment,omitempty"`
 	Completeness      *AnalysisCompleteness `json:"completeness,omitempty"`
 	Diagnostics       []DiagnosticItem      `json:"diagnostics,omitempty"`
+	Intelligence      *AnalysisIntelligence `json:"intelligence,omitempty"`
+}
+
+// ---------------------------------------------------------------------------
+// Analysis Intelligence DTOs
+// ---------------------------------------------------------------------------
+
+// AnalysisMetadata carries static engine and schema version metadata.
+type AnalysisMetadata struct {
+	EngineName    string `json:"engine_name"`
+	EngineVersion string `json:"engine_version"`
+	SchemaVersion string `json:"schema_version"`
+}
+
+// OutputSummary provides top-level executive metrics across impact, risk, confidence, and recommendations.
+type OutputSummary struct {
+	Target              ResourceIdentity `json:"target"`
+	Status              string           `json:"status"`
+	ImpactedCount       uint32           `json:"impacted_count"`
+	DirectCount         uint32           `json:"direct_count"`
+	IndirectCount       uint32           `json:"indirect_count"`
+	MaxDepth            uint32           `json:"max_depth"`
+	RiskLevel           string           `json:"risk_level"`
+	RiskScore           uint32           `json:"risk_score"`
+	ConfidenceLevel     string           `json:"confidence_level"`
+	ConfidenceScore     uint32           `json:"confidence_score"`
+	RecommendationCount uint32           `json:"recommendation_count"`
+	WarningCount        uint32           `json:"warning_count"`
+}
+
+// AssemblyWarning records a non-fatal consistency anomaly detected during output assembly.
+type AssemblyWarning struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// RiskFactor describes a single rule-backed contribution to a risk score.
+type RiskFactor struct {
+	RuleID      string `json:"rule_id"`
+	Points      uint32 `json:"points"`
+	Description string `json:"description"`
+}
+
+// ComponentRisk represents the risk assessment for a single impacted component.
+type ComponentRisk struct {
+	Resource   ResourceIdentity `json:"resource"`
+	Depth      uint32           `json:"depth"`
+	ImpactType string           `json:"impact_type"`
+	Score      uint32           `json:"score"`
+	Level      string           `json:"level"`
+	Factors    []RiskFactor     `json:"factors"`
+}
+
+// BlastRadiusRisk represents the aggregate risk assessment for the blast radius.
+type BlastRadiusRisk struct {
+	Target         ResourceIdentity `json:"target"`
+	Score          uint32           `json:"score"`
+	Level          string           `json:"level"`
+	SummaryFactors []RiskFactor     `json:"summary_factors"`
+	Components     []ComponentRisk  `json:"components"`
+}
+
+// ConfidenceFactor describes a signed rule-backed contribution or penalty to confidence.
+type ConfidenceFactor struct {
+	RuleID      string `json:"rule_id"`
+	Delta       int32  `json:"delta"`
+	Description string `json:"description"`
+}
+
+// AnalysisConfidence represents the evidential confidence assessment.
+type AnalysisConfidence struct {
+	Target  ResourceIdentity   `json:"target"`
+	Score   uint32             `json:"score"`
+	Level   string             `json:"level"`
+	Summary string             `json:"summary"`
+	Factors []ConfidenceFactor `json:"factors"`
+}
+
+// ExplanationReason provides a single rule-backed explanation reason.
+type ExplanationReason struct {
+	RuleID   string `json:"rule_id"`
+	Category string `json:"category"`
+	Text     string `json:"text"`
+}
+
+// EvidenceReference represents a resolved or unresolved reference to an evidence observation.
+type EvidenceReference struct {
+	ID              string  `json:"id"`
+	Resolved        bool    `json:"resolved"`
+	Provider        *string `json:"provider,omitempty"`
+	Collector       *string `json:"collector,omitempty"`
+	ObservationType *string `json:"observation_type,omitempty"`
+	ObservedAt      *string `json:"observed_at,omitempty"`
+}
+
+// RelationshipExplanation describes a recorded relationship along an impact path.
+type RelationshipExplanation struct {
+	Source      ResourceIdentity `json:"source"`
+	Target      ResourceIdentity `json:"target"`
+	Kind        string           `json:"kind"`
+	Category    string           `json:"category"`
+	State       string           `json:"state"`
+	Description string           `json:"description"`
+	EvidenceIDs []string         `json:"evidence_ids"`
+}
+
+// PropagationExplanation explains a single propagation chain.
+type PropagationExplanation struct {
+	Depth              uint32                    `json:"depth"`
+	Chain              []ResourceIdentity        `json:"chain"`
+	Relationships      []RelationshipExplanation `json:"relationships"`
+	EvidenceReferences []EvidenceReference       `json:"evidence_references"`
+	Summary            string                    `json:"summary"`
+}
+
+// ComponentExplanation provides a structured explanation for a single impacted resource.
+type ComponentExplanation struct {
+	Resource           ResourceIdentity          `json:"resource"`
+	ImpactType         string                    `json:"impact_type"`
+	Depth              uint32                    `json:"depth"`
+	Summary            string                    `json:"summary"`
+	Reasons            []ExplanationReason       `json:"reasons"`
+	Paths              []PropagationExplanation  `json:"paths"`
+	Relationships      []RelationshipExplanation `json:"relationships"`
+	EvidenceReferences []EvidenceReference       `json:"evidence_references"`
+}
+
+// UncertaintyItem captures a distinct uncertainty or limitation separate from confirmed facts.
+type UncertaintyItem struct {
+	RuleID  string `json:"rule_id"`
+	Source  string `json:"source"`
+	Message string `json:"message"`
+}
+
+// ImpactExplanation provides the complete structured explanation for an impact analysis.
+type ImpactExplanation struct {
+	Target                      ResourceIdentity         `json:"target"`
+	ChangeType                  *string                  `json:"change_type,omitempty"`
+	OverallSummary              string                   `json:"overall_summary"`
+	Components                  []ComponentExplanation   `json:"components"`
+	Propagations                []PropagationExplanation `json:"propagations"`
+	SupportingEvidence          []EvidenceReference      `json:"supporting_evidence"`
+	UncertaintiesAndLimitations []UncertaintyItem        `json:"uncertainties_and_limitations"`
+}
+
+// RecommendationTrigger describes a factual condition that triggered a recommendation.
+type RecommendationTrigger struct {
+	Source string `json:"source"`
+	Fact   string `json:"fact"`
+}
+
+// RecommendationEvidence captures evidence and rule references grounding a recommendation.
+type RecommendationEvidence struct {
+	EvidenceIDs    []string `json:"evidence_ids"`
+	RuleReferences []string `json:"rule_references"`
+}
+
+// EngineeringRecommendation represents a single actionable engineering recommendation.
+type EngineeringRecommendation struct {
+	RuleID             string                  `json:"rule_id"`
+	Category           string                  `json:"category"`
+	Priority           string                  `json:"priority"`
+	Title              string                  `json:"title"`
+	Action             string                  `json:"action"`
+	Triggers           []RecommendationTrigger `json:"triggers"`
+	AffectedComponents []ResourceIdentity      `json:"affected_components"`
+	References         *RecommendationEvidence `json:"references,omitempty"`
+	UncertaintyNote    *string                 `json:"uncertainty_note,omitempty"`
+}
+
+// RecommendationSet contains all deterministically ordered engineering recommendations.
+type RecommendationSet struct {
+	Target          ResourceIdentity            `json:"target"`
+	Summary         string                      `json:"summary"`
+	Recommendations []EngineeringRecommendation `json:"recommendations"`
+}
+
+// AnalysisIntelligence encapsulates the assembled deterministic risk, confidence,
+// explanation, recommendation, and warning outputs from the Rust Core Engine.
+type AnalysisIntelligence struct {
+	Metadata        *AnalysisMetadata   `json:"metadata,omitempty"`
+	Status          string              `json:"status"`
+	Summary         *OutputSummary      `json:"summary,omitempty"`
+	Risk            *BlastRadiusRisk    `json:"risk,omitempty"`
+	Confidence      *AnalysisConfidence `json:"confidence,omitempty"`
+	Explanation     *ImpactExplanation  `json:"explanation,omitempty"`
+	Recommendations *RecommendationSet  `json:"recommendations,omitempty"`
+	Warnings        []AssemblyWarning   `json:"warnings"`
 }
 
 // ImpactRequest defines the incoming payload for impact analysis.

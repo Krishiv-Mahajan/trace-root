@@ -419,7 +419,440 @@ func transformProtoResponse(resp *corev1.AnalyzeImpactResponse) *ImpactAnswer {
 		ChangeAssessment:  changeAssessment,
 		Completeness:      completeness,
 		Diagnostics:       diagnostics,
+		Intelligence:      transformAnalysisIntelligence(resp.Intelligence),
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Analysis Intelligence Proto Transformations
+// ---------------------------------------------------------------------------
+
+func transformAnalysisIntelligence(proto *corev1.AnalysisIntelligence) *AnalysisIntelligence {
+	if proto == nil {
+		return nil
+	}
+
+	warnings := make([]AssemblyWarning, 0, len(proto.Warnings))
+	for _, w := range proto.Warnings {
+		if w != nil {
+			warnings = append(warnings, AssemblyWarning{
+				Code:    w.Code,
+				Message: w.Message,
+			})
+		}
+	}
+
+	var meta *AnalysisMetadata
+	if proto.Metadata != nil {
+		meta = &AnalysisMetadata{
+			EngineName:    proto.Metadata.EngineName,
+			EngineVersion: proto.Metadata.EngineVersion,
+			SchemaVersion: proto.Metadata.SchemaVersion,
+		}
+	}
+
+	return &AnalysisIntelligence{
+		Metadata:        meta,
+		Status:          mapOutputStatus(proto.Status),
+		Summary:         transformOutputSummary(proto.Summary),
+		Risk:            transformBlastRadiusRisk(proto.Risk),
+		Confidence:      transformAnalysisConfidence(proto.Confidence),
+		Explanation:     transformImpactExplanation(proto.Explanation),
+		Recommendations: transformRecommendationSet(proto.Recommendations),
+		Warnings:        warnings,
+	}
+}
+
+func transformOutputSummary(proto *corev1.OutputSummary) *OutputSummary {
+	if proto == nil {
+		return nil
+	}
+	return &OutputSummary{
+		Target:              transformResourceIdentity(proto.Target),
+		Status:              mapOutputStatus(proto.Status),
+		ImpactedCount:       proto.ImpactedCount,
+		DirectCount:         proto.DirectCount,
+		IndirectCount:       proto.IndirectCount,
+		MaxDepth:            proto.MaxDepth,
+		RiskLevel:           mapRiskLevel(proto.RiskLevel),
+		RiskScore:           proto.RiskScore,
+		ConfidenceLevel:     mapConfidenceLevel(proto.ConfidenceLevel),
+		ConfidenceScore:     proto.ConfidenceScore,
+		RecommendationCount: proto.RecommendationCount,
+		WarningCount:        proto.WarningCount,
+	}
+}
+
+func transformBlastRadiusRisk(proto *corev1.BlastRadiusRisk) *BlastRadiusRisk {
+	if proto == nil {
+		return nil
+	}
+	summaryFactors := make([]RiskFactor, 0, len(proto.SummaryFactors))
+	for _, f := range proto.SummaryFactors {
+		if f != nil {
+			summaryFactors = append(summaryFactors, transformRiskFactor(f))
+		}
+	}
+	components := make([]ComponentRisk, 0, len(proto.Components))
+	for _, c := range proto.Components {
+		if c == nil {
+			continue
+		}
+		factors := make([]RiskFactor, 0, len(c.Factors))
+		for _, f := range c.Factors {
+			if f != nil {
+				factors = append(factors, transformRiskFactor(f))
+			}
+		}
+		components = append(components, ComponentRisk{
+			Resource:   transformResourceIdentity(c.Resource),
+			Depth:      c.Depth,
+			ImpactType: c.ImpactType,
+			Score:      c.Score,
+			Level:      mapRiskLevel(c.Level),
+			Factors:    factors,
+		})
+	}
+	return &BlastRadiusRisk{
+		Target:         transformResourceIdentity(proto.Target),
+		Score:          proto.Score,
+		Level:          mapRiskLevel(proto.Level),
+		SummaryFactors: summaryFactors,
+		Components:     components,
+	}
+}
+
+func transformRiskFactor(proto *corev1.RiskFactor) RiskFactor {
+	return RiskFactor{
+		RuleID:      proto.RuleId,
+		Points:      proto.Points,
+		Description: proto.Description,
+	}
+}
+
+func transformAnalysisConfidence(proto *corev1.AnalysisConfidence) *AnalysisConfidence {
+	if proto == nil {
+		return nil
+	}
+	factors := make([]ConfidenceFactor, 0, len(proto.Factors))
+	for _, f := range proto.Factors {
+		if f != nil {
+			factors = append(factors, ConfidenceFactor{
+				RuleID:      f.RuleId,
+				Delta:       f.Delta,
+				Description: f.Description,
+			})
+		}
+	}
+	return &AnalysisConfidence{
+		Target:  transformResourceIdentity(proto.Target),
+		Score:   proto.Score,
+		Level:   mapConfidenceLevel(proto.Level),
+		Summary: proto.Summary,
+		Factors: factors,
+	}
+}
+
+func transformImpactExplanation(proto *corev1.ImpactExplanation) *ImpactExplanation {
+	if proto == nil {
+		return nil
+	}
+	components := make([]ComponentExplanation, 0, len(proto.Components))
+	for _, c := range proto.Components {
+		if c == nil {
+			continue
+		}
+		reasons := make([]ExplanationReason, 0, len(c.Reasons))
+		for _, r := range c.Reasons {
+			if r != nil {
+				reasons = append(reasons, ExplanationReason{
+					RuleID:   r.RuleId,
+					Category: mapReasonCategory(r.Category),
+					Text:     r.Text,
+				})
+			}
+		}
+		paths := make([]PropagationExplanation, 0, len(c.Paths))
+		for _, p := range c.Paths {
+			if p != nil {
+				paths = append(paths, transformPropagationExplanation(p))
+			}
+		}
+		rels := make([]RelationshipExplanation, 0, len(c.Relationships))
+		for _, r := range c.Relationships {
+			if r != nil {
+				rels = append(rels, transformRelationshipExplanation(r))
+			}
+		}
+		evRefs := make([]EvidenceReference, 0, len(c.EvidenceReferences))
+		for _, e := range c.EvidenceReferences {
+			if e != nil {
+				evRefs = append(evRefs, transformEvidenceReference(e))
+			}
+		}
+		components = append(components, ComponentExplanation{
+			Resource:           transformResourceIdentity(c.Resource),
+			ImpactType:         c.ImpactType,
+			Depth:              c.Depth,
+			Summary:            c.Summary,
+			Reasons:            reasons,
+			Paths:              paths,
+			Relationships:      rels,
+			EvidenceReferences: evRefs,
+		})
+	}
+
+	propagations := make([]PropagationExplanation, 0, len(proto.Propagations))
+	for _, p := range proto.Propagations {
+		if p != nil {
+			propagations = append(propagations, transformPropagationExplanation(p))
+		}
+	}
+
+	supportingEv := make([]EvidenceReference, 0, len(proto.SupportingEvidence))
+	for _, e := range proto.SupportingEvidence {
+		if e != nil {
+			supportingEv = append(supportingEv, transformEvidenceReference(e))
+		}
+	}
+
+	uncertainties := make([]UncertaintyItem, 0, len(proto.UncertaintiesAndLimitations))
+	for _, u := range proto.UncertaintiesAndLimitations {
+		if u != nil {
+			uncertainties = append(uncertainties, UncertaintyItem{
+				RuleID:  u.RuleId,
+				Source:  u.Source,
+				Message: u.Message,
+			})
+		}
+	}
+
+	return &ImpactExplanation{
+		Target:                      transformResourceIdentity(proto.Target),
+		ChangeType:                  copyStringPtr(proto.ChangeType),
+		OverallSummary:              proto.OverallSummary,
+		Components:                  components,
+		Propagations:                propagations,
+		SupportingEvidence:          supportingEv,
+		UncertaintiesAndLimitations: uncertainties,
+	}
+}
+
+func transformPropagationExplanation(proto *corev1.PropagationExplanation) PropagationExplanation {
+	chain := make([]ResourceIdentity, 0, len(proto.Chain))
+	for _, r := range proto.Chain {
+		if r != nil {
+			chain = append(chain, transformResourceIdentity(r))
+		}
+	}
+	rels := make([]RelationshipExplanation, 0, len(proto.Relationships))
+	for _, r := range proto.Relationships {
+		if r != nil {
+			rels = append(rels, transformRelationshipExplanation(r))
+		}
+	}
+	evRefs := make([]EvidenceReference, 0, len(proto.EvidenceReferences))
+	for _, e := range proto.EvidenceReferences {
+		if e != nil {
+			evRefs = append(evRefs, transformEvidenceReference(e))
+		}
+	}
+	return PropagationExplanation{
+		Depth:              proto.Depth,
+		Chain:              chain,
+		Relationships:      rels,
+		EvidenceReferences: evRefs,
+		Summary:            proto.Summary,
+	}
+}
+
+func transformRelationshipExplanation(proto *corev1.RelationshipExplanation) RelationshipExplanation {
+	return RelationshipExplanation{
+		Source:      transformResourceIdentity(proto.Source),
+		Target:      transformResourceIdentity(proto.Target),
+		Kind:        proto.Kind,
+		Category:    proto.Category,
+		State:       proto.State,
+		Description: proto.Description,
+		EvidenceIDs: copyStringSlice(proto.EvidenceIds),
+	}
+}
+
+func transformEvidenceReference(proto *corev1.EvidenceReference) EvidenceReference {
+	return EvidenceReference{
+		ID:              proto.Id,
+		Resolved:        proto.Resolved,
+		Provider:        copyStringPtr(proto.Provider),
+		Collector:       copyStringPtr(proto.Collector),
+		ObservationType: copyStringPtr(proto.ObservationType),
+		ObservedAt:      copyStringPtr(proto.ObservedAt),
+	}
+}
+
+func transformRecommendationSet(proto *corev1.RecommendationSet) *RecommendationSet {
+	if proto == nil {
+		return nil
+	}
+	recs := make([]EngineeringRecommendation, 0, len(proto.Recommendations))
+	for _, r := range proto.Recommendations {
+		if r == nil {
+			continue
+		}
+		triggers := make([]RecommendationTrigger, 0, len(r.Triggers))
+		for _, t := range r.Triggers {
+			if t != nil {
+				triggers = append(triggers, RecommendationTrigger{
+					Source: t.Source,
+					Fact:   t.Fact,
+				})
+			}
+		}
+		affected := make([]ResourceIdentity, 0, len(r.AffectedComponents))
+		for _, c := range r.AffectedComponents {
+			if c != nil {
+				affected = append(affected, transformResourceIdentity(c))
+			}
+		}
+		var refs *RecommendationEvidence
+		if r.References != nil {
+			refs = &RecommendationEvidence{
+				EvidenceIDs:    copyStringSlice(r.References.EvidenceIds),
+				RuleReferences: copyStringSlice(r.References.RuleReferences),
+			}
+		}
+		recs = append(recs, EngineeringRecommendation{
+			RuleID:             r.RuleId,
+			Category:           mapRecommendationCategory(r.Category),
+			Priority:           mapRecommendationPriority(r.Priority),
+			Title:              r.Title,
+			Action:             r.Action,
+			Triggers:           triggers,
+			AffectedComponents: affected,
+			References:         refs,
+			UncertaintyNote:    copyStringPtr(r.UncertaintyNote),
+		})
+	}
+	return &RecommendationSet{
+		Target:          transformResourceIdentity(proto.Target),
+		Summary:         proto.Summary,
+		Recommendations: recs,
+	}
+}
+
+func mapOutputStatus(s corev1.OutputStatus) string {
+	switch s {
+	case corev1.OutputStatus_OUTPUT_STATUS_COMPLETE:
+		return "COMPLETE"
+	case corev1.OutputStatus_OUTPUT_STATUS_PARTIAL:
+		return "PARTIAL"
+	case corev1.OutputStatus_OUTPUT_STATUS_DEGRADED:
+		return "DEGRADED"
+	case corev1.OutputStatus_OUTPUT_STATUS_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(s))
+	}
+}
+
+func mapRiskLevel(l corev1.RiskLevel) string {
+	switch l {
+	case corev1.RiskLevel_RISK_LEVEL_LOW:
+		return "LOW"
+	case corev1.RiskLevel_RISK_LEVEL_MEDIUM:
+		return "MEDIUM"
+	case corev1.RiskLevel_RISK_LEVEL_HIGH:
+		return "HIGH"
+	case corev1.RiskLevel_RISK_LEVEL_CRITICAL:
+		return "CRITICAL"
+	case corev1.RiskLevel_RISK_LEVEL_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(l))
+	}
+}
+
+func mapConfidenceLevel(l corev1.ConfidenceLevel) string {
+	switch l {
+	case corev1.ConfidenceLevel_CONFIDENCE_LEVEL_LOW:
+		return "LOW"
+	case corev1.ConfidenceLevel_CONFIDENCE_LEVEL_MEDIUM:
+		return "MEDIUM"
+	case corev1.ConfidenceLevel_CONFIDENCE_LEVEL_HIGH:
+		return "HIGH"
+	case corev1.ConfidenceLevel_CONFIDENCE_LEVEL_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(l))
+	}
+}
+
+func mapReasonCategory(c corev1.ReasonCategory) string {
+	switch c {
+	case corev1.ReasonCategory_REASON_CATEGORY_EXPOSURE:
+		return "EXPOSURE"
+	case corev1.ReasonCategory_REASON_CATEGORY_PROPAGATION:
+		return "PROPAGATION"
+	case corev1.ReasonCategory_REASON_CATEGORY_RELATIONSHIP:
+		return "RELATIONSHIP"
+	case corev1.ReasonCategory_REASON_CATEGORY_EVIDENCE:
+		return "EVIDENCE"
+	case corev1.ReasonCategory_REASON_CATEGORY_UNCERTAINTY:
+		return "UNCERTAINTY"
+	case corev1.ReasonCategory_REASON_CATEGORY_LIMITATION:
+		return "LIMITATION"
+	case corev1.ReasonCategory_REASON_CATEGORY_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(c))
+	}
+}
+
+func mapRecommendationPriority(p corev1.RecommendationPriority) string {
+	switch p {
+	case corev1.RecommendationPriority_RECOMMENDATION_PRIORITY_LOW:
+		return "LOW"
+	case corev1.RecommendationPriority_RECOMMENDATION_PRIORITY_MEDIUM:
+		return "MEDIUM"
+	case corev1.RecommendationPriority_RECOMMENDATION_PRIORITY_HIGH:
+		return "HIGH"
+	case corev1.RecommendationPriority_RECOMMENDATION_PRIORITY_CRITICAL:
+		return "CRITICAL"
+	case corev1.RecommendationPriority_RECOMMENDATION_PRIORITY_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(p))
+	}
+}
+
+func mapRecommendationCategory(c corev1.RecommendationCategory) string {
+	switch c {
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_VALIDATION:
+		return "VALIDATION"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_MONITORING:
+		return "MONITORING"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_ISOLATION:
+		return "ISOLATION"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_ROLLBACK:
+		return "ROLLBACK"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_DEPENDENCY_REVIEW:
+		return "DEPENDENCY_REVIEW"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_TESTING:
+		return "TESTING"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_INVESTIGATION:
+		return "INVESTIGATION"
+	case corev1.RecommendationCategory_RECOMMENDATION_CATEGORY_UNSPECIFIED:
+		return "UNSPECIFIED"
+	default:
+		return fmt.Sprintf("UNKNOWN(%d)", int32(c))
+	}
+}
+
+func copyStringPtr(src *string) *string {
+	if src == nil {
+		return nil
+	}
+	v := *src
+	return &v
 }
 
 func transformResourceIdentity(proto *corev1.ResourceIdentity) ResourceIdentity {

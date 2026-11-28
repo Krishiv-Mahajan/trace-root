@@ -188,6 +188,192 @@ export interface DiagnosticItem {
   evidence_ids?: string[];
 }
 
+export type OutputStatus = "COMPLETE" | "PARTIAL" | "DEGRADED" | "UNSPECIFIED" | string;
+export type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" | "UNSPECIFIED" | string;
+export type ConfidenceLevel = "LOW" | "MEDIUM" | "HIGH" | "UNSPECIFIED" | string;
+export type ReasonCategory =
+  | "EXPOSURE"
+  | "PROPAGATION"
+  | "RELATIONSHIP"
+  | "EVIDENCE"
+  | "UNCERTAINTY"
+  | "LIMITATION"
+  | "UNSPECIFIED"
+  | string;
+export type RecommendationPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" | "UNSPECIFIED" | string;
+export type RecommendationCategory =
+  | "VALIDATION"
+  | "MONITORING"
+  | "ISOLATION"
+  | "ROLLBACK"
+  | "DEPENDENCY_REVIEW"
+  | "TESTING"
+  | "INVESTIGATION"
+  | "UNSPECIFIED"
+  | string;
+
+export interface AnalysisMetadata {
+  engine_name: string;
+  engine_version: string;
+  schema_version: string;
+}
+
+export interface OutputSummary {
+  target: ResourceIdentity;
+  status: OutputStatus;
+  impacted_count: number;
+  direct_count: number;
+  indirect_count: number;
+  max_depth: number;
+  risk_level: RiskLevel;
+  risk_score: number;
+  confidence_level: ConfidenceLevel;
+  confidence_score: number;
+  recommendation_count: number;
+  warning_count: number;
+}
+
+export interface AssemblyWarning {
+  code: string;
+  message: string;
+}
+
+export interface RiskFactor {
+  rule_id: string;
+  points: number;
+  description: string;
+}
+
+export interface ComponentRisk {
+  resource: ResourceIdentity;
+  depth: number;
+  impact_type: string;
+  score: number;
+  level: RiskLevel;
+  factors: RiskFactor[];
+}
+
+export interface BlastRadiusRisk {
+  target: ResourceIdentity;
+  score: number;
+  level: RiskLevel;
+  summary_factors: RiskFactor[];
+  components: ComponentRisk[];
+}
+
+export interface ConfidenceFactor {
+  rule_id: string;
+  delta: number;
+  description: string;
+}
+
+export interface AnalysisConfidence {
+  target: ResourceIdentity;
+  score: number;
+  level: ConfidenceLevel;
+  summary: string;
+  factors: ConfidenceFactor[];
+}
+
+export interface ExplanationReason {
+  rule_id: string;
+  category: ReasonCategory;
+  text: string;
+}
+
+export interface EvidenceReference {
+  id: string;
+  resolved: boolean;
+  provider?: string | null;
+  collector?: string | null;
+  observation_type?: string | null;
+  observed_at?: string | null;
+}
+
+export interface RelationshipExplanation {
+  source: ResourceIdentity;
+  target: ResourceIdentity;
+  kind: string;
+  category: string;
+  state: string;
+  description: string;
+  evidence_ids: string[];
+}
+
+export interface PropagationExplanation {
+  depth: number;
+  chain: ResourceIdentity[];
+  relationships: RelationshipExplanation[];
+  evidence_references: EvidenceReference[];
+  summary: string;
+}
+
+export interface ComponentExplanation {
+  resource: ResourceIdentity;
+  impact_type: string;
+  depth: number;
+  summary: string;
+  reasons: ExplanationReason[];
+  paths: PropagationExplanation[];
+  relationships: RelationshipExplanation[];
+  evidence_references: EvidenceReference[];
+}
+
+export interface UncertaintyItem {
+  rule_id: string;
+  source: string;
+  message: string;
+}
+
+export interface ImpactExplanation {
+  target: ResourceIdentity;
+  change_type?: string | null;
+  overall_summary: string;
+  components: ComponentExplanation[];
+  propagations: PropagationExplanation[];
+  supporting_evidence: EvidenceReference[];
+  uncertainties_and_limitations: UncertaintyItem[];
+}
+
+export interface RecommendationTrigger {
+  source: string;
+  fact: string;
+}
+
+export interface RecommendationEvidence {
+  evidence_ids: string[];
+  rule_references: string[];
+}
+
+export interface EngineeringRecommendation {
+  rule_id: string;
+  category: RecommendationCategory;
+  priority: RecommendationPriority;
+  title: string;
+  action: string;
+  triggers: RecommendationTrigger[];
+  affected_components: ResourceIdentity[];
+  references?: RecommendationEvidence | null;
+  uncertainty_note?: string | null;
+}
+
+export interface RecommendationSet {
+  target: ResourceIdentity;
+  summary: string;
+  recommendations: EngineeringRecommendation[];
+}
+
+export interface AnalysisIntelligence {
+  metadata?: AnalysisMetadata | null;
+  status: OutputStatus;
+  summary?: OutputSummary | null;
+  risk?: BlastRadiusRisk | null;
+  confidence?: AnalysisConfidence | null;
+  explanation?: ImpactExplanation | null;
+  recommendations?: RecommendationSet | null;
+  warnings: AssemblyWarning[];
+}
+
 export interface ImpactAnswer {
   target: ResourceIdentity;
   summary: ImpactSummary;
@@ -199,6 +385,7 @@ export interface ImpactAnswer {
   change_assessment?: ChangeAssessment;
   completeness?: AnalysisCompleteness;
   diagnostics?: DiagnosticItem[];
+  intelligence?: AnalysisIntelligence | null;
 }
 
 export interface ApiError {

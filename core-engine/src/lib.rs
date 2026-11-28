@@ -24,17 +24,22 @@
 pub mod answer;
 pub mod compat_assessment;
 pub mod compat_evidence;
+pub mod confidence;
 pub mod diagnostic;
 pub mod discovery;
 pub mod evidence;
+pub mod explain;
 pub mod graph;
 pub mod history;
 pub mod impact;
+pub mod output;
 pub mod provenance;
 #[cfg(feature = "ps04-xlsx")]
 pub mod ps04;
+pub mod recommendations;
 pub mod relationship;
 pub mod resource;
+pub mod risk;
 pub mod traversal;
 pub mod version;
 

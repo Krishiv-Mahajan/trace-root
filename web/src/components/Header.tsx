@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div className="brand-titles">
           <h1>
-            WhatBreaks <span className="brand-tag">Impact v1</span>
+            Trace root <span className="brand-tag">Impact v1</span>
           </h1>
           <p className="brand-subtitle">
             Infrastructure Dependency & Blast Radius Engine

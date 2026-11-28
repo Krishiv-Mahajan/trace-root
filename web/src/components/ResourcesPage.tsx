@@ -312,7 +312,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({
                 <AlertCircle size={32} style={{ color: "var(--text-dim)" }} />
                 <div className="empty-state-title">No Kubernetes Cluster Configured</div>
                 <div className="empty-state-sub">
-                  No Kubernetes cluster context is configured for this workspace. Configure a cluster context or start WhatBreaks with Kubernetes discovery enabled.
+                  No Kubernetes cluster context is configured for this workspace. Configure a cluster context or start Trace root with Kubernetes discovery enabled.
                 </div>
               </div>
             );

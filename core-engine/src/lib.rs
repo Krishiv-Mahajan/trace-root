@@ -32,6 +32,7 @@ pub mod explain;
 pub mod graph;
 pub mod history;
 pub mod impact;
+pub mod output;
 pub mod provenance;
 pub mod recommendations;
 pub mod relationship;

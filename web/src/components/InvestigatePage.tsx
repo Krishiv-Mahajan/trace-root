@@ -18,7 +18,6 @@ import {
   Database,
   AlertCircle,
   ChevronRight,
-  ShieldAlert,
   CheckCircle,
   HelpCircle,
 } from "lucide-react";
@@ -33,153 +32,29 @@ import type {
 import { analyzeImpact, listResources, listDependencies } from "../api/client";
 import { DependencyGraph } from "./DependencyGraph";
 import {
-  AssemblyWarningsBanner,
   ConfidencePanel,
-  ExplanationPanel,
-  IntelligenceOverviewCards,
   RecommendationsPanel,
   RiskPanel,
-  formatStatusLabel,
+  getRiskBadgeClass,
 } from "./IntelligencePanels";
+import { InvestigationOverview } from "./InvestigationOverview";
+import { ComponentInvestigationDetail } from "./ComponentInvestigationDetail";
+import {
+  buildAffectedComponentModels,
+  computeRiskDistribution,
+  filterAndSortComponents,
+  type ComponentFilterState,
+} from "./investigationHelpers";
 import { parseProviderID, resourceKey, sameResourceIdentity } from "../utils/resource";
 
 // ── Tab definitions ─────────────────────────────────────────────────────────
-type TabId =
-  | "impacted"
-  | "recommendations"
-  | "risk"
-  | "confidence"
-  | "explanation"
-  | "paths"
-  | "evidence"
-  | "assumptions"
-  | "limitations"
-  | "diagnostics";
+type TabId = "components" | "actions" | "topology" | "evidence";
 
 interface Tab {
   id: TabId;
   label: string;
   count?: number;
 }
-
-// ── Impacted Resources Table ─────────────────────────────────────────────────
-const ImpactedTable: React.FC<{
-  answer: ImpactAnswer;
-  onSelectResource?: (res: ResourceIdentity) => void;
-}> = ({ answer, onSelectResource }) => {
-  if (answer.impacted_resources.length === 0) {
-    return (
-      <div className="empty-state">
-        <CheckCircle size={28} style={{ color: "var(--status-ok)" }} />
-        <div className="empty-state-title">Zero Impact Detected</div>
-        <div className="empty-state-sub">
-          This change has no detectable downstream dependents based on currently discovered relationships.
-          Zero impact does not guarantee zero operational risk if unobserved external clients exist.
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ overflowX: "auto" }}>
-      <table className="impact-table">
-        <thead>
-          <tr>
-            <th>Impacted Resource</th>
-            <th>Type</th>
-            <th>Namespace</th>
-            <th>Cluster</th>
-            <th>Impact Nature</th>
-            <th>Hops</th>
-            <th style={{ width: 24 }}></th>
-          </tr>
-        </thead>
-        <tbody>
-          {answer.impacted_resources.map((ir, i) => {
-            const parsed = parseProviderID(ir.resource.provider_id);
-            const reason =
-              ir.impact_reason ||
-              (ir.impact_type
-                ? ir.impact_type.replace(/_/g, " ")
-                : `Depth ${ir.depth} dependency`);
-            const isDirect = ir.depth === 1;
-
-            return (
-              <tr
-                key={i}
-                onClick={() => onSelectResource && onSelectResource(ir.resource)}
-                style={{ cursor: onSelectResource ? "pointer" : "default" }}
-              >
-                <td>
-                  <div className="cell-resource">
-                    <Database size={12} style={{ color: "var(--text-dim)", flexShrink: 0 }} />
-                    <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 500 }}>
-                      {parsed.name}
-                    </span>
-                  </div>
-                </td>
-                <td className="type-label">{ir.resource.resource_type}</td>
-                <td style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--text-secondary)" }}>
-                  {parsed.namespace || "—"}
-                </td>
-                <td style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--text-dim)" }}>
-                  {parsed.cluster || "—"}
-                </td>
-                <td style={{ fontSize: 12, color: "var(--text-secondary)" }}>{reason}</td>
-                <td>
-                  <span className={`risk-badge ${isDirect ? "high" : "medium"}`}>
-                    {isDirect ? "DIRECT" : `${ir.depth} HOPS`}
-                  </span>
-                </td>
-                <td>
-                  <ChevronRight size={12} style={{ color: "var(--text-dim)" }} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
-// ── Dependency Paths Tab ─────────────────────────────────────────────────────
-const PathsTab: React.FC<{ answer: ImpactAnswer }> = ({ answer }) => {
-  if (!answer.paths || answer.paths.length === 0) {
-    return (
-      <div className="empty-state">
-        <div className="empty-state-title">No dependency paths recorded</div>
-        <div className="empty-state-sub">The analysis traversed no multi-hop paths.</div>
-      </div>
-    );
-  }
-  return (
-    <div className="path-list">
-      {answer.paths.map((p, i) => (
-        <div key={i} className="path-row">
-          <span style={{ color: "var(--text-dim)", minWidth: 20, fontSize: 10 }}>#{i + 1}</span>
-          {p.resources.map((res, j) => {
-            const parsed = parseProviderID(res.provider_id);
-            return (
-              <React.Fragment key={j}>
-                <span className={`path-node${j === 0 ? " target-node" : ""}`} title={res.provider_id}>
-                  {parsed.name}
-                </span>
-                {j < p.relationships.length && (
-                  <>
-                    <span style={{ color: "var(--text-dim)", fontSize: 10 }}>→</span>
-                    <span className="path-edge">{p.relationships[j].kind}</span>
-                    <span style={{ color: "var(--text-dim)", fontSize: 10 }}>→</span>
-                  </>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-};
 
 // ── Evidence Tab ─────────────────────────────────────────────────────────────
 const EvidenceTab: React.FC<{ answer: ImpactAnswer }> = ({ answer }) => {
@@ -396,9 +271,16 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysisTime, setAnalysisTime] = useState<Date | null>(null);
 
-  // Tabs
-  const [activeTab, setActiveTab] = useState<TabId>("impacted");
+  // Tabs & Investigation Workspace State
+  const [activeTab, setActiveTab] = useState<TabId>("components");
   const [explorationTab, setExplorationTab] = useState<"incoming" | "outgoing">("incoming");
+  const [selectedAffectedKey, setSelectedAffectedKey] = useState<string | null>(null);
+  const [componentFilters, setComponentFilters] = useState<ComponentFilterState>({
+    search: "",
+    scope: "all",
+    risk: "all",
+    sortBy: "risk_desc",
+  });
 
   // Immediate neighborhood computation for exploration
   const targetKey = selectedResource ? resourceKey(selectedResource) : "";
@@ -556,41 +438,67 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
     ? parseProviderID(selectedResource.provider_id)
     : null;
 
+  const affectedModels = useMemo(
+    () => (answer ? buildAffectedComponentModels(answer) : []),
+    [answer]
+  );
+
+  const riskDistribution = useMemo(
+    () => computeRiskDistribution(affectedModels),
+    [affectedModels]
+  );
+
+  const filteredAffected = useMemo(
+    () => filterAndSortComponents(affectedModels, componentFilters),
+    [affectedModels, componentFilters]
+  );
+
+  const selectedAffectedComponent = useMemo(() => {
+    if (affectedModels.length === 0) return null;
+    if (selectedAffectedKey) {
+      const exact = affectedModels.find((m) => m.key === selectedAffectedKey);
+      if (exact) return exact;
+    }
+    const defaultSorted = filterAndSortComponents(affectedModels, {
+      search: "",
+      scope: "all",
+      risk: "all",
+      sortBy: "risk_desc",
+    });
+    return defaultSorted[0] ?? null;
+  }, [affectedModels, selectedAffectedKey]);
+
+  const pivotToResource = useCallback(
+    (res: ResourceIdentity) => {
+      const found = resources.find((r) => sameResourceIdentity(r, res));
+      handleSelectResource(
+        found || {
+          provider: res.provider,
+          resource_type: res.resource_type,
+          provider_id: res.provider_id,
+          first_observed_at: "",
+          last_observed_at: "",
+        }
+      );
+    },
+    [resources, handleSelectResource]
+  );
+
   // Tabs for results
   const tabs: Tab[] = answer
     ? [
-        { id: "impacted", label: "Impacted Resources", count: answer.impacted_resources.length },
-        ...(answer.intelligence
-          ? [
-              {
-                id: "recommendations" as TabId,
-                label: "Recommendations",
-                count: answer.intelligence.recommendations?.recommendations.length ?? 0,
-              },
-              {
-                id: "risk" as TabId,
-                label: "Risk",
-                count: answer.intelligence.risk?.components.length ?? 0,
-              },
-              {
-                id: "confidence" as TabId,
-                label: "Confidence",
-                count: answer.intelligence.confidence?.factors.length ?? 0,
-              },
-              {
-                id: "explanation" as TabId,
-                label: "Explanation",
-                count: answer.intelligence.explanation?.components.length ?? 0,
-              },
-            ]
-          : []),
-        { id: "paths", label: "Dependency Paths", count: answer.paths?.length ?? 0 },
-        { id: "evidence", label: "Evidence", count: answer.evidence?.length ?? 0 },
-        { id: "assumptions", label: "Assumptions", count: answer.change_assessment?.assumptions.length ?? 0 },
-        { id: "limitations", label: "Limitations", count: answer.change_assessment?.limitations.length ?? 0 },
-        ...(answer.diagnostics && answer.diagnostics.length > 0
-          ? [{ id: "diagnostics" as TabId, label: "Diagnostics", count: answer.diagnostics.length }]
-          : []),
+        { id: "components", label: "Affected Components", count: answer.impacted_resources.length },
+        {
+          id: "actions",
+          label: "Action Plan",
+          count: answer.intelligence?.recommendations?.recommendations.length ?? 0,
+        },
+        { id: "topology", label: "Topology Graph", count: answer.paths?.length ?? 0 },
+        {
+          id: "evidence",
+          label: "Evidence & Diagnostics",
+          count: (answer.evidence?.length ?? 0) + (answer.diagnostics?.length ?? 0),
+        },
       ]
     : [];
 
@@ -998,151 +906,20 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
       {/* ── Results ── */}
       {!analyzing && answer && (
         <div className="results-section">
-          {/* Header */}
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-              <div>
-                <div className="page-section-label" style={{ marginBottom: 2 }}>Analysis Results</div>
-                <div className="results-resource-name">
-                  {parsedTarget?.name || answer.target.provider_id}
-                </div>
-                <div className="results-resource-meta">
-                  <span>{answer.target.resource_type}</span>
-                  {parsedTarget?.cluster && (
-                    <>
-                      <span className="results-meta-sep">|</span>
-                      <span>cluster: {parsedTarget.cluster}</span>
-                    </>
-                  )}
-                  {parsedTarget?.namespace && (
-                    <>
-                      <span className="results-meta-sep">|</span>
-                      <span>namespace: {parsedTarget.namespace}</span>
-                    </>
-                  )}
-                  <span className="results-meta-sep">|</span>
-                  <span style={{ color: "var(--text-dim)" }}>{answer.target.provider_id}</span>
-                </div>
-              </div>
-              {analysisTime && (() => {
-                const effStatus = answer.intelligence?.status ?? answer.completeness?.status ?? "COMPLETE";
-                const dotColor =
-                  effStatus === "DEGRADED"
-                    ? "var(--status-error)"
-                    : effStatus === "PARTIAL"
-                    ? "var(--status-warn)"
-                    : "var(--status-ok)";
-                return (
-                  <div className="results-status">
-                    <div className="results-status-dot" style={{ background: dotColor }} />
-                    <span className="results-status-label">{formatStatusLabel(effStatus)}</span>
-                    <span className="results-status-time">{timeAgo(analysisTime)}</span>
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-
-          {/* Completeness / Partial notification if applicable */}
-          {answer.completeness && !answer.completeness.is_complete && (
-            <div
-              style={{
-                background: "rgba(245, 158, 11, 0.1)",
-                border: "1px solid var(--status-warn)",
-                color: "#fde68a",
-                padding: "10px 14px",
-                marginBottom: 16,
-                fontSize: 12,
-                display: "flex",
-                gap: 10,
-                alignItems: "center",
-              }}
-            >
-              <ShieldAlert size={16} style={{ flexShrink: 0 }} />
-              <div>
-                <strong>Analysis Completeness: {answer.completeness.status}</strong>
-                {answer.completeness.reasons && answer.completeness.reasons.length > 0 && (
-                  <span style={{ marginLeft: 6 }}>
-                    ({answer.completeness.reasons.join(", ")})
-                  </span>
-                )}
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
-                  Some graph edges may be omitted because discovery collection was partial or degraded.
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Assembly Consistency Warnings (if any) */}
-          <AssemblyWarningsBanner warnings={answer.intelligence?.warnings} />
-
-          {/* Trustworthy Summary Stats (Derived strictly from real API response) */}
-          <div className="summary-grid">
-            <div className="summary-stat">
-              <GitBranch size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{answer.summary.impacted_count}</div>
-                <div className="summary-stat-label">Impacted resources</div>
-                <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 2 }}>
-                  {answer.summary.direct_count} direct · {answer.summary.indirect_count} indirect
-                </div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <Database size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">
-                  {answer.summary.max_depth} {answer.summary.max_depth === 1 ? "hop" : "hops"}
-                </div>
-                <div className="summary-stat-label">Max traversal depth</div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <Database size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{answer.paths?.length ?? 0}</div>
-                <div className="summary-stat-label">Propagation paths</div>
-              </div>
-            </div>
-            <div className="summary-stat">
-              <HelpCircle size={20} className="summary-stat-icon" />
-              <div className="summary-stat-body">
-                <div className="summary-stat-value">{answer.evidence?.length ?? 0}</div>
-                <div className="summary-stat-label">Evidence items</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Analysis Intelligence Overview (Risk vs Confidence) */}
-          {answer.intelligence && (
-            <IntelligenceOverviewCards
-              intelligence={answer.intelligence}
-              onSelectTab={(tab) => setActiveTab(tab)}
-            />
-          )}
-
-          {/* Dependency Graph */}
-          <DependencyGraph
-            target={selectedResource || answer.target}
+          {/* 1. Investigation Overview */}
+          <InvestigationOverview
             answer={answer}
-            allRelationships={dependencies}
-            onSelectNode={(nodeId) => {
-              const found = resources.find((r) => sameResourceIdentity(r, nodeId));
-              handleSelectResource(
-                found || {
-                  provider: nodeId.provider,
-                  resource_type: nodeId.resource_type,
-                  provider_id: nodeId.provider_id,
-                  first_observed_at: "",
-                  last_observed_at: "",
-                }
-              );
-            }}
+            changeType={changeType}
+            changeDetails={details}
+            riskDistribution={riskDistribution}
+            analysisTimeLabel={analysisTime ? timeAgo(analysisTime) : null}
+            onJumpToActions={() => setActiveTab("actions")}
+            onJumpToEvidence={() => setActiveTab("evidence")}
           />
 
-          {/* Tabbed Results */}
+          {/* 2. Workflow Tabs */}
           <div className="results-tabs">
-            <div className="tab-bar" role="tablist" aria-label="Analysis results">
+            <div className="tab-bar" role="tablist" aria-label="Investigation workflow">
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -1165,95 +942,299 @@ export const InvestigatePage: React.FC<InvestigatePageProps> = ({
               id={`tabpanel-${activeTab}`}
               aria-labelledby={`tab-${activeTab}`}
             >
-              {activeTab === "impacted" && (
-                <ImpactedTable
-                  answer={answer}
-                  onSelectResource={(res) => {
-                    const found = resources.find((r) => sameResourceIdentity(r, res));
-                    handleSelectResource(
-                      found || {
-                        provider: res.provider,
-                        resource_type: res.resource_type,
-                        provider_id: res.provider_id,
-                        first_observed_at: "",
-                        last_observed_at: "",
-                      }
-                    );
-                  }}
-                />
+              {activeTab === "components" && (
+                affectedModels.length === 0 ? (
+                  <div className="empty-state">
+                    <CheckCircle size={28} style={{ color: "var(--status-ok)" }} />
+                    <div className="empty-state-title">Zero Impact Detected</div>
+                    <div className="empty-state-sub">
+                      This change has no detectable downstream dependents based on currently discovered relationships.
+                      Zero impact does not guarantee zero operational risk if unobserved external clients exist.
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {/* Filter & Sort Bar */}
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 8,
+                        alignItems: "center",
+                        padding: "10px 12px",
+                        background: "var(--bg-elevated)",
+                        border: "1px solid var(--border)",
+                      }}
+                    >
+                      <div style={{ position: "relative", flex: "1 1 200px" }}>
+                        <Search
+                          size={13}
+                          style={{
+                            position: "absolute",
+                            left: 9,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            color: "var(--text-dim)",
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="details-input"
+                          style={{ width: "100%", paddingLeft: 28, height: 30, fontSize: 12 }}
+                          placeholder="Filter affected components by name, type, reason..."
+                          value={componentFilters.search}
+                          onChange={(e) =>
+                            setComponentFilters((f) => ({ ...f, search: e.target.value }))
+                          }
+                        />
+                      </div>
+
+                      <select
+                        className="details-input"
+                        style={{ width: "auto", height: 30, fontSize: 12 }}
+                        value={componentFilters.scope}
+                        onChange={(e) =>
+                          setComponentFilters((f) => ({
+                            ...f,
+                            scope: e.target.value as ComponentFilterState["scope"],
+                          }))
+                        }
+                        aria-label="Filter by impact scope"
+                      >
+                        <option value="all">All Hops ({affectedModels.length})</option>
+                        <option value="direct">
+                          Direct ({affectedModels.filter((m) => m.isDirect).length})
+                        </option>
+                        <option value="indirect">
+                          Indirect ({affectedModels.filter((m) => !m.isDirect).length})
+                        </option>
+                      </select>
+
+                      <select
+                        className="details-input"
+                        style={{ width: "auto", height: 30, fontSize: 12 }}
+                        value={componentFilters.risk}
+                        onChange={(e) =>
+                          setComponentFilters((f) => ({
+                            ...f,
+                            risk: e.target.value as ComponentFilterState["risk"],
+                          }))
+                        }
+                        aria-label="Filter by risk level"
+                      >
+                        <option value="all">All Risk Levels</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                      </select>
+
+                      <select
+                        className="details-input"
+                        style={{ width: "auto", height: 30, fontSize: 12 }}
+                        value={componentFilters.sortBy}
+                        onChange={(e) =>
+                          setComponentFilters((f) => ({
+                            ...f,
+                            sortBy: e.target.value as ComponentFilterState["sortBy"],
+                          }))
+                        }
+                        aria-label="Sort affected components"
+                      >
+                        <option value="risk_desc">Sort: Highest Risk</option>
+                        <option value="hops_asc">Sort: Closest Hops</option>
+                        <option value="name_asc">Sort: Name (A–Z)</option>
+                      </select>
+                    </div>
+
+                    {/* Split View: Affected List + Component Detail */}
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "minmax(340px, 1.15fr) minmax(320px, 1fr)",
+                        gap: 14,
+                        alignItems: "start",
+                      }}
+                    >
+                      <div style={{ overflowX: "auto", border: "1px solid var(--border)" }}>
+                        <table className="impact-table">
+                          <thead>
+                            <tr>
+                              <th>Component</th>
+                              <th>Risk</th>
+                              <th>Distance</th>
+                              <th>Why Affected</th>
+                              <th style={{ width: 22 }}></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredAffected.length === 0 ? (
+                              <tr>
+                                <td colSpan={5} style={{ textAlign: "center", padding: 20, color: "var(--text-dim)" }}>
+                                  No affected components match the current filters.
+                                </td>
+                              </tr>
+                            ) : (
+                              filteredAffected.map((item) => {
+                                const isSelected = selectedAffectedComponent?.key === item.key;
+                                return (
+                                  <tr
+                                    key={item.key}
+                                    onClick={() => setSelectedAffectedKey(item.key)}
+                                    style={{
+                                      cursor: "pointer",
+                                      background: isSelected ? "rgba(255,255,255,0.06)" : undefined,
+                                    }}
+                                  >
+                                    <td>
+                                      <div className="cell-resource">
+                                        <Database size={12} style={{ color: "var(--text-dim)", flexShrink: 0 }} />
+                                        <div>
+                                          <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 500 }}>
+                                            {item.name}
+                                          </div>
+                                          <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
+                                            {item.resource.resource_type}
+                                            {item.namespace ? ` · ${item.namespace}` : ""}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <span className={`risk-badge ${getRiskBadgeClass(item.riskLevel)}`}>
+                                        {item.riskLevel}
+                                      </span>
+                                    </td>
+                                    <td>
+                                      <span className={`risk-badge ${item.isDirect ? "high" : "medium"}`}>
+                                        {item.isDirect ? "DIRECT" : `${item.depth} HOPS`}
+                                      </span>
+                                    </td>
+                                    <td style={{ fontSize: 11, color: "var(--text-secondary)", maxWidth: 260 }}>
+                                      {item.shortReason}
+                                    </td>
+                                    <td>
+                                      <ChevronRight
+                                        size={13}
+                                        style={{
+                                          color: isSelected ? "var(--text-primary)" : "var(--text-dim)",
+                                        }}
+                                      />
+                                    </td>
+                                  </tr>
+                                );
+                              })
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <ComponentInvestigationDetail
+                        component={selectedAffectedComponent}
+                        targetName={parsedTarget?.name || answer.target.provider_id}
+                        onInspectAsTarget={pivotToResource}
+                        onJumpToActions={() => setActiveTab("actions")}
+                      />
+                    </div>
+                  </div>
+                )
               )}
-              {activeTab === "recommendations" && answer.intelligence && (
+
+              {activeTab === "actions" && (
                 <RecommendationsPanel
-                  recommendations={answer.intelligence.recommendations}
+                  recommendations={answer.intelligence?.recommendations}
                   onSelectResource={(res) => {
-                    const found = resources.find((r) => sameResourceIdentity(r, res));
-                    handleSelectResource(
-                      found || {
-                        provider: res.provider,
-                        resource_type: res.resource_type,
-                        provider_id: res.provider_id,
-                        first_observed_at: "",
-                        last_observed_at: "",
-                      }
-                    );
+                    setSelectedAffectedKey(resourceKey(res));
+                    setActiveTab("components");
                   }}
                 />
               )}
-              {activeTab === "risk" && answer.intelligence && (
-                <RiskPanel
-                  risk={answer.intelligence.risk}
-                  onSelectResource={(res) => {
-                    const found = resources.find((r) => sameResourceIdentity(r, res));
-                    handleSelectResource(
-                      found || {
-                        provider: res.provider,
-                        resource_type: res.resource_type,
-                        provider_id: res.provider_id,
-                        first_observed_at: "",
-                        last_observed_at: "",
-                      }
-                    );
-                  }}
+
+              {activeTab === "topology" && (
+                <DependencyGraph
+                  target={selectedResource || answer.target}
+                  answer={answer}
+                  allRelationships={dependencies}
+                  onSelectNode={pivotToResource}
                 />
               )}
-              {activeTab === "confidence" && answer.intelligence && (
-                <ConfidencePanel
-                  confidence={answer.intelligence.confidence}
-                  explanation={answer.intelligence.explanation}
-                />
+
+              {activeTab === "evidence" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                  {answer.intelligence?.confidence && (
+                    <div>
+                      <div className="page-section-label" style={{ marginBottom: 8 }}>
+                        Evidence Confidence Assessment
+                      </div>
+                      <ConfidencePanel
+                        confidence={answer.intelligence.confidence}
+                        explanation={answer.intelligence.explanation}
+                      />
+                    </div>
+                  )}
+
+                  {answer.intelligence?.risk && (
+                    <div>
+                      <div className="page-section-label" style={{ marginBottom: 8 }}>
+                        Risk Scoring Breakdown
+                      </div>
+                      <RiskPanel
+                        risk={answer.intelligence.risk}
+                        onSelectResource={(res) => {
+                          setSelectedAffectedKey(resourceKey(res));
+                          setActiveTab("components");
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="page-section-label" style={{ marginBottom: 8 }}>
+                      Collected Evidence ({answer.evidence?.length ?? 0})
+                    </div>
+                    <EvidenceTab answer={answer} />
+                  </div>
+
+                  {answer.diagnostics && answer.diagnostics.length > 0 && (
+                    <div>
+                      <div className="page-section-label" style={{ marginBottom: 8 }}>
+                        Diagnostics ({answer.diagnostics.length})
+                      </div>
+                      <DiagnosticsTab diagnostics={answer.diagnostics} />
+                    </div>
+                  )}
+
+                  {(answer.change_assessment?.assumptions.length ||
+                    answer.change_assessment?.limitations.length) ? (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                        gap: 14,
+                      }}
+                    >
+                      <div>
+                        <div className="page-section-label" style={{ marginBottom: 8 }}>
+                          Assumptions ({answer.change_assessment?.assumptions.length ?? 0})
+                        </div>
+                        <TextListTab
+                          items={answer.change_assessment?.assumptions ?? []}
+                          emptyMsg="No assumptions recorded"
+                        />
+                      </div>
+                      <div>
+                        <div className="page-section-label" style={{ marginBottom: 8 }}>
+                          Limitations ({answer.change_assessment?.limitations.length ?? 0})
+                        </div>
+                        <TextListTab
+                          items={answer.change_assessment?.limitations ?? []}
+                          emptyMsg="No limitations recorded"
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               )}
-              {activeTab === "explanation" && answer.intelligence && (
-                <ExplanationPanel
-                  explanation={answer.intelligence.explanation}
-                  onSelectResource={(res) => {
-                    const found = resources.find((r) => sameResourceIdentity(r, res));
-                    handleSelectResource(
-                      found || {
-                        provider: res.provider,
-                        resource_type: res.resource_type,
-                        provider_id: res.provider_id,
-                        first_observed_at: "",
-                        last_observed_at: "",
-                      }
-                    );
-                  }}
-                />
-              )}
-              {activeTab === "paths" && <PathsTab answer={answer} />}
-              {activeTab === "evidence" && <EvidenceTab answer={answer} />}
-              {activeTab === "assumptions" && (
-                <TextListTab
-                  items={answer.change_assessment?.assumptions ?? []}
-                  emptyMsg="No assumptions recorded for this analysis"
-                />
-              )}
-              {activeTab === "limitations" && (
-                <TextListTab
-                  items={answer.change_assessment?.limitations ?? []}
-                  emptyMsg="No limitations recorded for this analysis"
-                />
-              )}
-              {activeTab === "diagnostics" && <DiagnosticsTab diagnostics={answer.diagnostics} />}
             </div>
           </div>
         </div>

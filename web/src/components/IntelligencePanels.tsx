@@ -23,6 +23,7 @@ import type {
   RiskLevel,
 } from "../types";
 import { parseProviderID } from "../utils/resource";
+import { groupRecommendationsByCategory } from "./investigationHelpers";
 
 // ── Pure Formatting & Mapping Helpers ───────────────────────────────────────
 
@@ -707,117 +708,137 @@ export const RecommendationsPanel: React.FC<{
           <div className="empty-state-sub">Standard pre-change checks apply.</div>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {recommendations.recommendations.map((rec, idx) => (
-            <div
-              key={idx}
-              style={{
-                padding: "12px 14px",
-                background: "var(--bg-panel)",
-                border: "1px solid var(--border)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span className={`risk-badge ${getPriorityBadgeClass(rec.priority)}`}>
-                  {rec.priority}
-                </span>
-                <span
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {groupRecommendationsByCategory(recommendations.recommendations).map((group) => (
+            <div key={group.key} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  color: "var(--text-dim)",
+                  borderBottom: "1px solid var(--border)",
+                  paddingBottom: 4,
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span>{group.label}</span>
+                <span>{group.recommendations.length}</span>
+              </div>
+              {group.recommendations.map((rec, idx) => (
+                <div
+                  key={`${group.key}-${idx}`}
                   style={{
-                    fontSize: 10,
-                    fontFamily: "var(--font-mono)",
-                    padding: "2px 6px",
-                    background: "var(--bg-elevated)",
+                    padding: "12px 14px",
+                    background: "var(--bg-panel)",
                     border: "1px solid var(--border)",
-                    color: "var(--text-secondary)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
                   }}
                 >
-                  {rec.category}
-                </span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
-                  {rec.title}
-                </span>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "var(--text-dim)", marginLeft: "auto" }}>
-                  {rec.rule_id}
-                </span>
-              </div>
-
-              <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                {rec.action}
-              </div>
-
-              {rec.triggers.length > 0 && (
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", fontSize: 10 }}>
-                  {rec.triggers.map((t, tIdx) => (
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span className={`risk-badge ${getPriorityBadgeClass(rec.priority)}`}>
+                      {rec.priority}
+                    </span>
                     <span
-                      key={tIdx}
                       style={{
+                        fontSize: 10,
+                        fontFamily: "var(--font-mono)",
                         padding: "2px 6px",
                         background: "var(--bg-elevated)",
                         border: "1px solid var(--border)",
-                        color: "var(--text-dim)",
+                        color: "var(--text-secondary)",
                       }}
                     >
-                      {t.source}: {t.fact}
+                      {rec.category}
                     </span>
-                  ))}
-                </div>
-              )}
-
-              {rec.affected_components.length > 0 && (
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 10 }}>
-                  <span style={{ color: "var(--text-dim)" }}>Affected:</span>
-                  {rec.affected_components.map((c, cIdx) => {
-                    const parsed = parseProviderID(c.provider_id);
-                    return (
-                      <span
-                        key={cIdx}
-                        onClick={() => onSelectResource?.(c)}
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          padding: "1px 6px",
-                          background: "var(--bg-elevated)",
-                          border: "1px solid var(--border-mid)",
-                          color: "var(--text-primary)",
-                          cursor: onSelectResource ? "pointer" : "default",
-                        }}
-                        title={c.provider_id}
-                      >
-                        {parsed.name}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-
-              {rec.references &&
-                (rec.references.rule_references.length > 0 || rec.references.evidence_ids.length > 0) && (
-                  <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
-                    {rec.references.rule_references.length > 0 && (
-                      <span>Rules: {rec.references.rule_references.join(", ")}</span>
-                    )}
-                    {rec.references.rule_references.length > 0 && rec.references.evidence_ids.length > 0 && " · "}
-                    {rec.references.evidence_ids.length > 0 && (
-                      <span>Evidence: {rec.references.evidence_ids.length} ref(s)</span>
-                    )}
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
+                      {rec.title}
+                    </span>
+                    <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "var(--text-dim)", marginLeft: "auto" }}>
+                      {rec.rule_id}
+                    </span>
                   </div>
-                )}
 
-              {rec.uncertainty_note && (
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: "#fde68a",
-                    background: "var(--status-warn-bg)",
-                    border: "1px solid var(--status-warn)",
-                    padding: "6px 10px",
-                  }}
-                >
-                  <strong>Uncertainty:</strong> {rec.uncertainty_note}
+                  <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                    {rec.action}
+                  </div>
+
+                  {rec.triggers.length > 0 && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", fontSize: 10 }}>
+                      {rec.triggers.map((t, tIdx) => (
+                        <span
+                          key={tIdx}
+                          style={{
+                            padding: "2px 6px",
+                            background: "var(--bg-elevated)",
+                            border: "1px solid var(--border)",
+                            color: "var(--text-dim)",
+                          }}
+                        >
+                          {t.source}: {t.fact}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {rec.affected_components.length > 0 && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 10 }}>
+                      <span style={{ color: "var(--text-dim)" }}>Affected:</span>
+                      {rec.affected_components.map((c, cIdx) => {
+                        const parsed = parseProviderID(c.provider_id);
+                        return (
+                          <span
+                            key={cIdx}
+                            onClick={() => onSelectResource?.(c)}
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              padding: "1px 6px",
+                              background: "var(--bg-elevated)",
+                              border: "1px solid var(--border-mid)",
+                              color: "var(--text-primary)",
+                              cursor: onSelectResource ? "pointer" : "default",
+                            }}
+                            title={`Inspect ${c.provider_id}`}
+                          >
+                            {parsed.name}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {rec.references &&
+                    (rec.references.rule_references.length > 0 || rec.references.evidence_ids.length > 0) && (
+                      <div style={{ fontSize: 10, color: "var(--text-dim)" }}>
+                        {rec.references.rule_references.length > 0 && (
+                          <span>Rules: {rec.references.rule_references.join(", ")}</span>
+                        )}
+                        {rec.references.rule_references.length > 0 && rec.references.evidence_ids.length > 0 && " · "}
+                        {rec.references.evidence_ids.length > 0 && (
+                          <span>Evidence: {rec.references.evidence_ids.length} ref(s)</span>
+                        )}
+                      </div>
+                    )}
+
+                  {rec.uncertainty_note && (
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: "#fde68a",
+                        background: "var(--status-warn-bg)",
+                        border: "1px solid var(--status-warn)",
+                        padding: "6px 10px",
+                      }}
+                    >
+                      <strong>Uncertainty:</strong> {rec.uncertainty_note}
+                    </div>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
           ))}
         </div>

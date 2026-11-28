@@ -75,6 +75,26 @@ function formatDelta(a: number, b: number, unit = ""): string {
 
 // ── Layered SVG Propagation Graph ───────────────────────────────────────────
 
+function AnalysisLoading({ subject }: { subject: string }) {
+  return (
+    <div className="ps04-loading" role="status">
+      <span className="ps04-spinner" aria-hidden="true" />
+      <strong>Analysing {subject}</strong>
+      <div>Applying rules R1 to R6 to the workbook dependencies…</div>
+    </div>
+  );
+}
+
+type AnalysisRequest = Parameters<typeof analyzePs04Change>[0];
+
+const MIN_LOADING_VISIBLE_MS = 1000;
+
+function withVisibleLoading<T>(request: Promise<T>): Promise<T> {
+  // Run the timer alongside the request so slower responses incur no extra wait.
+  const minimum = new Promise<void>((resolve) => setTimeout(resolve, MIN_LOADING_VISIBLE_MS));
+  return request.finally(() => minimum);
+}
+
 const Ps04PropagationGraph: React.FC<{
   analysis: Ps04AnalyzeResponse;
   selectedId: string | null;
@@ -500,6 +520,7 @@ export const Ps04DemoPage: React.FC = () => {
   const [compareChangeIdA, setCompareChangeIdA] = useState<string>("");
   const [compareChangeIdB, setCompareChangeIdB] = useState<string>("");
   const [comparing, setComparing] = useState(false);
+  const [lastComparison, setLastComparison] = useState<[string, string] | null>(null);
   const [compareError, setCompareError] = useState<string | null>(null);
   const [comparePair, setComparePair] = useState<{
     a: Ps04AnalyzeResponse;
@@ -507,6 +528,7 @@ export const Ps04DemoPage: React.FC = () => {
   } | null>(null);
 
   const [analyzing, setAnalyzing] = useState(false);
+  const [lastAnalysis, setLastAnalysis] = useState<AnalysisRequest | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Ps04AnalyzeResponse | null>(null);
 
@@ -532,6 +554,8 @@ export const Ps04DemoPage: React.FC = () => {
     setCompareChangeIdB(sel.compareChangeIdB);
     setAnalyzing(false);
     setComparing(false);
+    setLastAnalysis(null);
+    setLastComparison(null);
     setAnalysis(null);
     setAnalysisError(null);
     setComparePair(null);
@@ -602,14 +626,17 @@ export const Ps04DemoPage: React.FC = () => {
     loadDataset();
   }, []);
 
-  const runAnalysis = async (req: { change_id?: string; component_id?: string; change_type?: string }) => {
+  const runAnalysis = async (req: AnalysisRequest) => {
+    if (analyzing) return;
+    setLastAnalysis(req);
+    setAnalysis(null);
     const epoch = datasetEpochRef.current;
     setAnalyzing(true);
     setAnalysisError(null);
     setSelectedCompId(null);
     setImpactDomainFilter("ALL");
     try {
-      const res = await analyzePs04Change(req);
+      const res = await withVisibleLoading(analyzePs04Change(req));
       if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setAnalysis(res);
       setActiveTab("impacts");
@@ -625,17 +652,21 @@ export const Ps04DemoPage: React.FC = () => {
   };
 
   const runComparison = async (idA: string, idB: string) => {
-    if (!canCompareChanges(idA, idB)) return;
+    if (comparing || !canCompareChanges(idA, idB)) return;
+    setLastComparison([idA, idB]);
+    setComparePair(null);
     const epoch = datasetEpochRef.current;
     setComparing(true);
     setCompareError(null);
     try {
-      const [a, b] = await Promise.all([
+      const [a, b] = await withVisibleLoading(Promise.allSettled([
         analyzePs04Change({ change_id: idA }),
         analyzePs04Change({ change_id: idB }),
-      ]);
+      ]));
       if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
-      setComparePair({ a, b });
+      if (a.status === "rejected") throw a.reason;
+      if (b.status === "rejected") throw b.reason;
+      setComparePair({ a: a.value, b: b.value });
     } catch (err) {
       if (!shouldApplyEpochResult(epoch, datasetEpochRef.current)) return;
       setCompareError(err instanceof Error ? err.message : "PS-04 comparison failed");
@@ -857,7 +888,7 @@ export const Ps04DemoPage: React.FC = () => {
                     ))}
                   </select>
                   <button type="submit" className="btn-primary" disabled={analyzing || !selectedChangeId}>
-                    <Play size={13} /> {analyzing ? "Simulating…" : "Run Simulation"}
+                    <Play size={13} /> {analyzing ? "Analysing…" : "Run Simulation"}
                   </button>
                 </>
               ) : mode === "adhoc" ? (
@@ -891,7 +922,7 @@ export const Ps04DemoPage: React.FC = () => {
                     ))}
                   </select>
                   <button type="submit" className="btn-primary" disabled={analyzing || !selectedComponentId}>
-                    <Play size={13} /> {analyzing ? "Simulating…" : "Run Simulation"}
+                    <Play size={13} /> {analyzing ? "Analysing…" : "Run Simulation"}
                   </button>
                 </>
               ) : (
@@ -939,7 +970,7 @@ export const Ps04DemoPage: React.FC = () => {
                     className="btn-primary"
                     disabled={comparing || !canCompareChanges(compareChangeIdA, compareChangeIdB)}
                   >
-                    <Play size={13} /> {comparing ? "Comparing…" : "Compare Changes"}
+                    <Play size={13} /> {comparing ? "Analysing…" : "Compare Changes"}
                   </button>
                 </>
               )}
@@ -962,10 +993,19 @@ export const Ps04DemoPage: React.FC = () => {
           </form>
         )}
 
+        {mode !== "compare" && analyzing && lastAnalysis && (
+          <AnalysisLoading subject={
+            lastAnalysis.change_id
+              ? lastAnalysis.change_id
+              : `${lastAnalysis.component_id} · ${lastAnalysis.change_type}`
+          } />
+        )}
+
         {mode !== "compare" && analysisError && (
-          <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+          <div className="callout callout-danger" role="alert" style={{ marginBottom: 16 }}>
             <ShieldAlert size={18} />
             <span>{analysisError}</span>
+            {lastAnalysis && <button type="button" className="btn-secondary" onClick={() => runAnalysis(lastAnalysis)}>Retry</button>}
           </div>
         )}
 
@@ -973,16 +1013,15 @@ export const Ps04DemoPage: React.FC = () => {
         {mode === "compare" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {compareError && (
-              <div className="callout callout-danger">
+              <div className="callout callout-danger" role="alert">
                 <ShieldAlert size={18} />
                 <span>{compareError}</span>
+                {lastComparison && <button type="button" className="btn-secondary" onClick={() => runComparison(...lastComparison)}>Retry</button>}
               </div>
             )}
 
-            {comparing && (
-              <div className="ps04-command-bar" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                Running PS-04 impact analysis for {compareChangeIdA} and {compareChangeIdB}…
-              </div>
+            {comparing && lastComparison && (
+              <AnalysisLoading subject={`${lastComparison[0]} and ${lastComparison[1]}`} />
             )}
 
             {!comparing && !compareError && !comparePair && (
@@ -1356,7 +1395,7 @@ export const Ps04DemoPage: React.FC = () => {
       </div>
 
       {/* ── Lower Technical Tabs ── */}
-      {mode !== "compare" && dataset && (
+      {mode !== "compare" && !analyzing && !analysisError && dataset && (
         <div className="results-tabs">
           <div className="tab-bar" role="tablist">
             <button

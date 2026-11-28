@@ -93,7 +93,6 @@ export default function App() {
           }
         }}
         onRefreshClusters={refreshClusters}
-        userName="aaradhy"
       />
 
       {/* ── Main area ── */}

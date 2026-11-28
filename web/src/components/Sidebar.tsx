@@ -5,7 +5,6 @@ import {
   GitBranch,
   Activity,
   Layers,
-  ChevronRight,
   RefreshCw,
   X,
 } from "lucide-react";
@@ -25,7 +24,6 @@ interface SidebarProps {
   onWorkspaceChange: (ws: string) => void;
   onClusterChange: (cl: string) => void;
   onRefreshClusters?: () => void;
-  userName: string;
 }
 
 const NAV_ITEMS: { id: NavPage; label: string; Icon: React.FC<{ size?: number }> }[] = [
@@ -56,11 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onWorkspaceChange,
   onClusterChange,
   onRefreshClusters,
-  userName,
 }) => {
-  const initials = userName ? userName[0].toUpperCase() : "?";
-  const roleLabel = "admin";
-
   // Build cluster list prioritizing real cluster data from backend
   const clusters = clustersData?.clusters || [];
   const activeCluster = clusters.find((c) => c.active) || clusters[0];
@@ -227,15 +221,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* User profile */}
-        <div className="sidebar-user" role="button" tabIndex={0} aria-label="User profile">
-          <div className="user-avatar">{initials}</div>
-          <div className="user-info">
-            <span className="user-name">{userName || "unknown"}</span>
-            <span className="user-role">{roleLabel}</span>
-          </div>
-          <ChevronRight size={13} style={{ color: "var(--text-dim)", flexShrink: 0 }} />
-        </div>
       </nav>
     </>
   );

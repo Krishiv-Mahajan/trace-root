@@ -256,58 +256,6 @@ body {
   flex-shrink: 0;
 }
 
-/* ── User profile ─────────────────────────────────────── */
-.sidebar-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--border);
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.sidebar-user:hover {
-  background: var(--bg-hover);
-}
-
-.user-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  background: var(--bg-nav-active);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
-  flex-shrink: 0;
-}
-
-.user-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-  min-width: 0;
-}
-
-.user-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-role {
-  font-size: 11px;
-  color: var(--text-dim);
-}
-
 /* ── Main area ────────────────────────────────────────── */
 .main-area {
   flex: 1;
